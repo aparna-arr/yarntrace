@@ -46,3 +46,9 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Owner's rule: real photos only. Synthetic pipeline retired; PLAN.md steps 2 and 5 and HANDOFF.md steps 3-5 are superseded.
 - Nothing trained. Owner's photos not committed (public repo, and three show a published chart).
 - Dropped v59 (7299f6784cfac0cd) from real_split.json: viewed it, a computer-made knit texture. 19 train photos left.
+
+## 2026-12-21: diagrams viewed, owner answered
+- Viewed 2 diagram sources and 1 photo diagram. Knit and purl crossing order in KNITTING.md is right.
+- Owner: double decrease is ssksp (my k3tog guess was wrong), `\\` is ssk, wrong-side rows purled, top visible row is on the needles.
+- Read the owner's pattern (not committed, copyrighted). Needles are at row 109.
+- Still no training. Next: a real-photo plan, starting from hand-marked yarn paths the owner corrects.

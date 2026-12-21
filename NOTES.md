@@ -33,3 +33,8 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - v143 (turquoise bands): legs marked, V direction not determinable. Joins only scored on staying in the correct row.
 - v0, v126, t117, t98: too ambiguous to annotate honestly. Looked at by eye only.
 - Weak point: 2 photos is a small real test set, annotated by one annotator (Claude), not by a knitter.
+
+## 2026-12-21: owner's lace photos; training stopped
+- 20 photos of one lace project received (not committed). Much clearer than the web photos.
+- Owner: do not run a big model until yarn and knitting are understood; look at diagrams. Stopped at step 500.
+- Wrote KNITTING.md (unverified) and HANDOFF.md. Diagram downloads were rate-limited; none viewed yet.

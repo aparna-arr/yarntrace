@@ -4,7 +4,7 @@ Goal now: photo of knitting -> ordered yarn path(s) through the stitches, with o
 Goal later: find mistakes by reading the path (dropped, twisted, split, extra loops) and explain the fix.
 
 ## Now (2026-12-21)
-strands.py finds visible strands without training. Joins across hidden parts are next. See the end of NOTES.md.
+grid.py finds the stitch repeat, legs and joins without training. The repeat is reliable; legs and joins are not yet. See the end of NOTES.md.
 
 ## Gate (added 2026-12-21)
 No training until KNITTING.md is checked against diagrams and by the knitter. See HANDOFF.md.

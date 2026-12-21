@@ -38,6 +38,8 @@ Checked 2026-12-21. Tags: [S] published source (text), [D] seen in a published d
 - Tested on 12 fabrics in `test_stitches.py`: stockinette, garter, seed, rib, cable, slip stitch and six laces.
 - Not covered: working in the round, bobbles, two-colour strands, short rows, how loops sit in space.
 
+- Joining rule for the knit side: neighbouring legs that lean opposite ways are joined at the ends that point away from each other. At the top of a V the yarn passes behind the next row, between two Vs behind the row below. True either way up. [D] Seen in photo d3866800dad795ce, where the hidden yarn shows between the legs in its own colour.
+
 ## Dropped stitches and repair
 - A dropped stitch leaves one loose strand per undone row and a free loop below them.
 - Pick up the LOWEST strand first, then upwards. Pinning strands out in order keeps them sorted. [S9]

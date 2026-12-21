@@ -86,3 +86,15 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Tried and dropped: cutting at bends (worse), removing yarn colour before measuring width (worse).
 - Weak: colour borders (t131). Extra strands that are not yarn are not counted yet. Garter, rib, cable, lace were only looked at, not scored.
 - Next: join strands across hidden parts, using stitches.py for which joins are possible. Without joins no mistake can be named.
+
+## 2026-12-21: joins across hidden yarn, and the stitch grid
+- joins.py: the joining rule. With the legs marked by hand it gets 43 of 47 joins right, 2 wrong. 33 of the 47 were marked by the same rule, so the real check is the 14 where the hidden yarn is seen: 10 right, 2 wrong, 2 missed.
+- legfind.py: legs as whole short pieces, using light and colour. grid.py: finds the stitch repeat by comparing the photo with shifted copies, then favours legs with a partner half a stitch away.
+- Stitch width and row direction came out right on all 8 photos tried (h2, h4, t131, v143, 3122f, 031c9, d3866, 8c599), with no input. The two held-out ones were run twice; the change between was made on the other six.
+- Legs and joins, all automatic (eval_joins.py): 3122f 14/14 legs, 12/12 joins. 031c9 24/30, 12/21 with 2 wrong, but luck gives 20 legs and 5 joins there. Held out: d3866 4/13, 1/8. 8c599 6/7, 2/6 with 2 wrong. Together held out 10/20 legs, 3/14 joins, 2 wrong.
+- 031c9 began as a test photo and was moved to dev after a first run failed on it.
+- Not good enough to name a mistake: one wrong join looks like a mistake. Many extra legs are drawn that are not yarn, still uncounted.
+- Why it stalls: light, ply and shadow make leg-like shapes, and yarn thickness against stitch width varies (0.22 to 0.45). Hand-set filters don't tell these apart.
+- Photos: Open Images, https://s3.amazonaws.com/open-images-dataset/test/8c59972f6bd4e792.jpg (CC BY 2.0, medea_material); others are in real_split.json.
+- strands.photo_width is superseded by grid.py on whole fabric; strands.py is still the one for close-ups with few stitches.
+- Next: a small learned leg detector on real photos needs the owner's go. Until then: mark legs on more photos.

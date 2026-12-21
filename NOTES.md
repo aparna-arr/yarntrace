@@ -75,3 +75,14 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - examples/mistakes.json: 10 strands on three of the post's photos. All points are on yarn by colour, hole points are not. Being on yarn does not prove which strand it is.
 - Least certain: the yarn over and the stitch above it in picture 5. Not traced: picture 6 (enlarged stitch), its big strand could not be followed with confidence.
 - Not modelled: misplaced decreases, twisted loop faults, edge runs.
+
+## 2026-12-21: strand finder without training
+- strands.py: photo -> visible strands. A strand is a bright ridge one yarn wide, cut where a dark dip shows the yarn diving. No network, no training.
+- legs.py scores against hand-marked legs and against luck (the same strands mirrored and turned). "Own strand" = one strand covers 60% of the leg and is under 1.6x its length.
+- Developed on 28 legs marked on two TECHknitting photos (examples/legs.json). Cutting at dips raised own strand from 13 to 23 of 28 while tuning. Final settings with automatic width: 21 of 28, luck 4.
+- Held-out photos, 53 legs, automatic width: own strand 36 (t131 4/14, v143 32/39), luck 9.6. Width given: 28, luck 6.3. eval_strands.py repeats this.
+- Caveat: the strand settings never saw the held-out photos, but the width method was changed twice after it failed on them. Fresh photos are needed for a clean width test.
+- Width: the strongest ridge is often a rib or colour stripe, so the finest clear peak is used, and the lower quartile of nine patches on a whole photo. On 16 photos with width measured by eye, one patch each: 15 within 0.6-1.6x. The miss is two-colour, 3122f. Automatic widths on t131 and v143 are 8 and 4 px, marked 12 and 8.
+- Tried and dropped: cutting at bends (worse), removing yarn colour before measuring width (worse).
+- Weak: colour borders (t131). Extra strands that are not yarn are not counted yet. Garter, rib, cable, lace were only looked at, not scored.
+- Next: join strands across hidden parts, using stitches.py for which joins are possible. Without joins no mistake can be named.

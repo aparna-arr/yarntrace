@@ -31,7 +31,8 @@ Checked 2026-12-21. Tags: [S] published source (text), [D] seen in a published d
   `stitches.py` holds that table and turns written rows into the full yarn path. No pattern is built in.
 - A yarn over takes no loop: a strand over the gap. The stitch worked into it later is pulled through that strand. [D4, S3]
 - A decrease is one loop pulled through all the loops it takes, one behind the other. [D4, D5]
-- The loop in front is known from sources for k2tog, ssk and skp only. For the double decreases and p2tog it is left open.
+- The loop in front is known from sources for k2tog, ssk and skp, and for cdd (the centre one, order behind it unknown).
+  For the other double decreases and p2tog it is left open in `stitches.py`, and cdd is too.
 - Stacked holes: two strands between them if there is a plain row between the lace rows, one if not. [S11]
 - Checks: every loop must be held by a later one or be on the needle; stitch counts must match.
 - Tested on 12 fabrics in `test_stitches.py`: stockinette, garter, seed, rib, cable, slip stitch and six laces.

@@ -26,11 +26,25 @@ Checked 2026-12-21. Tags: [S] published source (text), [D] seen in a published d
 - Balance: one yarn over per single decrease, two per double. [P: rows 1 and 2 of the chart strip count to 9 and 9]
 - Lace bars are longer than stockinette bars by design. A long strand alone does not prove a mistake.
 
+## Yarn path rules for the mesh (yo, ssk; purl back)
+- Eyelet: the strand over the gap runs straight from one stitch's foot to the next and is pulled through nothing. The two
+  columns beside it lean away, each holding a second loop. [D4]
+- A stitch worked through two loops passes through both; seen from the front, one lies behind the other. [D4, D5]
+- Between two stacked holes there are two strands, because of the plain purl row. [S11]
+- Path, right side, right to left: up through both loops as one ssk, down, across the gap as the yarn over, next ssk.
+- Path, purl row, left to right: purl through the yarn over, purl through the ssk, on to the next yarn over.
+- The purl worked into a yarn over is pulled sideways to the column on its right and sits BEHIND that column's purl,
+  because ssk puts the right stitch on top. [R from S6 and the chart]
+- So up a column the loops alternate: ssk, purl, ssk, purl. Bars meet the column at the base of each ssk.
+- `mesh.py` holds these rules, checks that every loop is held, and works out what a dropped stitch leaves.
+- Photo 6714 fits: bars meet every second V, the Vs between lean left, and a darker strand shows behind them on the left. [P]
+
 ## Dropped stitches and repair
 - A dropped stitch leaves one loose strand per undone row and a free loop below them.
 - Pick up the LOWEST strand first, then upwards. Pinning strands out in order keeps them sorted. [S9]
 - A yarn over dropped before it is worked leaves just a loose strand and NO free loop: nothing is below it. [R; S10 agrees]
-- Laddering down through a decrease frees two (or three) loops, so one ladder becomes several. [R]
+- Laddering through a decrease frees every loop it held. In plain mesh the second one is the purl worked into a yarn over,
+  which comes undone and stops there, so the ladder stays one column wide. [R, computed by mesh.py]
 - A missed yarn over is fixed by lifting the bar between the stitches; it comes out a little tight. [S9, S10]
 - In lace each strand must be reworked as the chart says for that row, or rip back to the lifeline.
 
@@ -49,7 +63,7 @@ Checked 2026-12-21. Tags: [S] published source (text), [D] seen in a published d
 - 6699 is a screenshot of an earlier AI annotation. Not ground truth.
 
 ## Still only reasoning
-- A dropped, unworked yarn over leaves no free loop. Ladders split at decreases. ssksp has its left stitch on top.
+- A dropped, unworked yarn over leaves no free loop. ssksp has its left stitch on top.
 
 ## Data rule (owner, 2026-12-21)
 Real photos only. synth.py, gendata.py and synthetic training are retired; adding lace to the generator is cancelled.
@@ -69,3 +83,5 @@ Real photos only. synth.py, gendata.py and synthetic training are retired; addin
 - D2 Wikimedia Commons, "Knitting knit and purl stitches.png": yarn laid out as one knit and one purl
 - D3 Wikimedia Commons, "Knitting red courses stockinette garter.png": viewed, one course picked out in red
 - Not viewed (rate-limited): Knit-schematic.png, Knitting wales slip stitch.png, Slipped stitch mistake.jpg
+- D4 TopoKnit figure 17: hole made by moving loops sideways, with the simulated yarn. D5 same paper, figure 4: two loops held together
+- S11 tkga.org/article/yarn-overs-in-creating-lace-by-debbie-west

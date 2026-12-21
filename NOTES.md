@@ -52,3 +52,10 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Owner: double decrease is ssksp (my k3tog guess was wrong), `\\` is ssk, wrong-side rows purled, top visible row is on the needles.
 - Read the owner's pattern (not committed, copyrighted). Needles are at row 109.
 - Still no training. Next: a real-photo plan, starting from hand-marked yarn paths the owner corrects.
+
+## 2026-12-21: mesh path worked out from diagrams, first trace
+- Owner: learn the yarn path from diagrams online, not from the owner. Traces are checked against diagrams, not sent for correction.
+- TopoKnit figures 4 and 17 give the eyelet and two-loops-together paths. No diagram found yet of a yo/ssk mesh itself; that is composed from them.
+- mesh.py: path and holding rules, self-check passes. trace_6714.json: 12 loops, 10 bars on a 2-column patch.
+- Every traced point lies on yarn by colour; two hole areas used as a control read 0% and 2% yarn.
+- Weak: hidden joins are inferred. The purl worked into the yarn over is the least certain strand.

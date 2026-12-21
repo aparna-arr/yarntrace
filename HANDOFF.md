@@ -2,6 +2,8 @@
 
 For the knit helpers project, which takes over from the original conversation.
 
+**Update, same day: work moved to the project. See the end of NOTES.md. Synthetic data is ruled out, so steps 3-5 below no longer apply.**
+
 ## Goal
 Trace the yarn path through the stitches in a photo of knitting. Later: find mistakes and explain how to fix them.
 Tracing has to be good first. Personal use only.

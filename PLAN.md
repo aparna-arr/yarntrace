@@ -6,6 +6,9 @@ Goal later: find mistakes by reading the path (dropped, twisted, split, extra lo
 ## Gate (added 2026-12-21)
 No training until KNITTING.md is checked against diagrams and by the knitter. See HANDOFF.md.
 
+## Changed 2026-12-21
+Real photos only (owner's rule). Every synthetic step below is retired; a real-photo plan follows once KNITTING.md is confirmed.
+
 ## Approach
 1. Real photos: Open Images (CC-BY Flickr), labels Knitting / Crochet / Stitch / Wool. Hand-pick
    close-ups where strands are resolvable. Split by photo into train (unlabelled) and test (held out).

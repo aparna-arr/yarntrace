@@ -38,3 +38,11 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - 20 photos of one lace project received (not committed). Much clearer than the web photos.
 - Owner: do not run a big model until yarn and knitting are understood; look at diagrams. Stopped at step 500.
 - Wrote KNITTING.md (unverified) and HANDOFF.md. Diagram downloads were rate-limited; none viewed yet.
+
+## 2026-12-21: knitting notes checked (project thread)
+- KNITTING.md checked against 10 published sources, text only. Image hosts are blocked here, so no diagram viewed yet.
+- Corrected: chart group shifts two squares per row, not one; double-decrease symbol looks like k3tog.
+- Added: which stitch lies on top per decrease, dropped yarn over vs dropped stitch, ladders splitting at decreases.
+- Owner's rule: real photos only. Synthetic pipeline retired; PLAN.md steps 2 and 5 and HANDOFF.md steps 3-5 are superseded.
+- Nothing trained. Owner's photos not committed (public repo, and three show a published chart).
+- Dropped v59 (7299f6784cfac0cd) from real_split.json: viewed it, a computer-made knit texture. 19 train photos left.

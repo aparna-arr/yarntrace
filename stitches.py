@@ -12,7 +12,9 @@ import re
 # counted in the order they are worked (0 = first). None = not claimed, no source found.
 ST = {'k': (1, 1, (0,)), 'p': (1, 1, (0,)), 'yo': (0, 1, ()), 'sl': (1, 0, (0,)),
       'k2tog': (2, 1, (1, 0)), 'ssk': (2, 1, (0, 1)), 'skp': (2, 1, (0, 1)), 'p2tog': (2, 1, None),
-      'k3tog': (3, 1, None), 'sk2p': (3, 1, None), 'ssksp': (3, 1, None), 'cdd': (3, 1, None), 'kfb': (1, 2, (0,))}
+      'k3tog': (3, 1, None), 'sk2p': (3, 1, None), 'ssksp': (3, 1, None), 'cdd': (3, 1, None), 'kfb': (1, 2, (0,)),
+      'ktbl': (1, 1, (0,)), 'm1': (0, 1, ()),                      # twisted: legs cross at the base
+      'drop': (1, 0, (0,))}                                        # mistake: falls off the needle, nothing holds it
 
 def parse(text):
     """'k2, (yo, ssk) x3, c4f' -> list of stitches. cNf / cNb = cable of N stitches, half in front / behind."""
@@ -24,19 +26,22 @@ def parse(text):
     return out
 
 def knit(cast_on, rows):
+    """A row ending in 'turn' leaves the rest unworked (short row), on purpose or by mistake."""
     """-> dict(path, through, face, crossed, live). through[loop] = loops it is pulled through, front first if known."""
-    live = [('co', -1, i) for i in range(cast_on)]
-    path, through, face, crossed = list(live), {l: [] for l in live}, {}, []
+    path = [('co', -1, i) for i in range(cast_on)]
+    through, face, crossed, off = {l: [] for l in path}, {}, [], []
+    left, right = [], list(path)                                 # needle tips: left[0] and right[-1]
     for r, row in enumerate(rows):
         row = parse(row) if isinstance(row, str) else row
-        left, right, n = live[::-1] if r else live[:], [], 0     # turn the work; first row starts at the yarn's end
+        left, right, n = right[::-1], left[::-1], 0              # turn the work
         def make(name, src):
             nonlocal n
             l = (name, r, n); n += 1
             path.append(l); through[l] = src
             face[l] = 'over' if name == 'yo' else 'knit' if (name[0] != 'p') == (r % 2 == 0) else 'purl'
             right.append(l)
-        for s in row:
+        short = row[-1] == 'turn'
+        for s in row[:-1] if short else row:
             if m := re.fullmatch(r'c(\d+)([fb])', s):            # cable: swap halves, then knit
                 a = int(m[1]); h = a // 2; grp = left[:a]; assert len(grp) == a, f'row {r}: too few stitches for {s}'
                 left[:a] = grp[h:] + grp[:h]; crossed.append((r, grp[:h], grp[h:], 'front' if m[2] == 'f' else 'back'))
@@ -46,11 +51,11 @@ def knit(cast_on, rows):
             assert len(left) >= use, f'row {r}: ran out of stitches at {s}'
             got = [left.pop(0) for _ in range(use)]
             if s == 'sl': right += got; continue
+            if s == 'drop': off += got; continue
             if stack: got = [got[i] for i in stack]
             for _ in range(new): make(s, got)
-        assert not left, f'row {r}: {len(left)} stitches not worked'
-        live = right
-    return dict(path=path, through=through, face=face, crossed=crossed, live=live)
+        assert short or not left, f'row {r}: {len(left)} stitches not worked'
+    return dict(path=path, through=through, face=face, crossed=crossed, live=right + left, off=off)
 
 def unheld(f):
     """Loops that nothing holds although they are not on the needle: dropped stitches."""
@@ -69,3 +74,32 @@ def drop(f, loop, rows):
         if x[1] <= loop[1] - rows: free.add(x); continue
         gone.add(x); todo += f['through'][x]
     return gone, free
+
+def column(f, loop):
+    """The loops below a live loop, following the front (or only) loop down, and where the column starts."""
+    out = [loop]
+    while f['through'][out[-1]]: out.append(f['through'][out[-1]][0])
+    return out
+
+def signs(made, plan):
+    """What a knitter could see: compare the fabric made with the fabric planned."""
+    starts = lambda f: sorted(l[0] for l in map(lambda x: column(f, x)[-1], f['live']) if l[0] != 'co')
+    new = starts(made)
+    for x in starts(plan):
+        if x in new: new.remove(x)
+    tall = {len(column(made, x)) for x in made['live']}, {len(column(plan, x)) for x in plan['live']}
+    drops = [x for x in unheld(made) if x[0] != 'yo']            # a dropped yarn over leaves slack, not a loop
+    return dict(count=len(made['live']) - len(plan['live']), free_loops=len(drops), new_columns=new,
+                slack=len([x for x in unheld(made) if x[0] == 'yo']), uneven=len(tall[0]) > len(tall[1]),
+                crossed=[c[3] for c in made['crossed']] != [c[3] for c in plan['crossed']])
+
+def diagnose(s):
+    """Signs -> name of the mistake. The table is TECHknitting's "Hole in my knitting" and cable posts, see KNITTING.md."""
+    if s['crossed']: return 'cable crossed the wrong way'
+    if s['free_loops'] and 'yo' in s['new_columns'] and s['count'] == 0: return 'dropped stitch with accidental yarn over'
+    if s['free_loops'] and s['count'] < 0: return 'dropped stitch'
+    if 'yo' in s['new_columns'] and s['count'] > 0: return 'accidental yarn over'
+    if s['uneven'] and s['count'] == 0: return 'turned mid-row'
+    if s['slack'] and s['count'] == 0: return 'enlarged stitch'
+    if s['count'] < 0: return 'missed yarn over or increase'
+    return 'nothing found' if not any(s.values()) else 'unknown'

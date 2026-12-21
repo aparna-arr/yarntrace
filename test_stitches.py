@@ -1,4 +1,4 @@
-from stitches import knit, unheld, drop
+from stitches import knit, unheld, drop, signs, diagnose
 # name: cast on, repeating rows, expected stitch count after each row. Common public-domain stitch patterns.
 F = {
  'stockinette': (12, ['k12', 'p12'], [12, 12]),
@@ -39,3 +39,28 @@ def test_bad_rows():
         try: knit(5, [row])
         except AssertionError: continue
         raise Exception('wrong count accepted')
+def test_mistakes():
+    """Each published mistake, knitted into several fabrics, must be told apart by what it leaves in the fabric."""
+    grounds = {'stockinette': ('k{n}', 'p{n}'), 'garter': ('k{n}', 'k{n}'), 'reverse': ('p{n}', 'k{n}')}
+    for g, (a, b) in grounds.items():
+        A, B = (lambda n: a.format(n=n)), (lambda n: b.format(n=n)); s = a[0]
+        base = [A(12), B(12)] * 2
+        plan = knit(12, base + [A(12), B(12)] * 2)
+        bad = {
+         'dropped stitch': base + [f'{s}5, drop, {s}6', B(11), A(11), B(11)],
+         'accidental yarn over': base + [f'{s}6, yo, {s}6', B(13), A(13), B(13)],
+         'dropped stitch with accidental yarn over': base + [f'{s}5, drop, yo, {s}6', B(12), A(12), B(12)],
+         'turned mid-row': base + [f'{s}5, turn', f'{b[0]}5', A(12), B(12)],
+         'enlarged stitch': base + [f'{s}6, yo, {s}6', f'{b[0]}6, drop, {b[0]}6', A(12), B(12)],
+         'nothing found': base + [A(12), B(12)] * 2}
+        for want, rows in bad.items():
+            got = diagnose(signs(knit(12, rows), plan)); assert got == want, (g, want, got)
+    lace = ['k2, (k2tog, yo) x4, k2', 'p12']
+    assert diagnose(signs(knit(12, lace), knit(12, lace))) == 'nothing found'       # planned holes are not mistakes
+    miss = knit(12, ['k2, (k2tog, yo) x3, k2tog, k2', 'p11'])
+    assert diagnose(signs(miss, knit(12, lace))) == 'missed yarn over or increase'
+    c = lambda x: knit(12, ['p4, k4, p4', 'k4, p4, k4', f'p4, c4{x}, p4', 'k4, p4, k4'])
+    assert diagnose(signs(c('b'), c('f'))) == 'cable crossed the wrong way'
+def test_yarn_over_stops_a_run():
+    f = knit(12, ['k12', 'p12', 'k6, yo, k6', 'p13', 'k13']); gone, free = drop(f, f['live'][6], 99)
+    assert not free and [l[1] for l in sorted(gone, key=lambda l: l[1])] == [2, 3, 4]

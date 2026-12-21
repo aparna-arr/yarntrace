@@ -1,0 +1,21 @@
+{
+ "note": "Strands read by eye on TECHknitting's pictures, in percent of the picture width (x right, y down). Pictures are copyrighted: open the post, do not commit them. The cause of each hole is the post's statement; the strand names are this project's reading. Only visible strands are marked.",
+ "post": "https://techknitting.blogspot.com/2021/04/hole-in-my-knitting-help.html",
+ "pictures": {
+  "dropped stitch": {"picture": 2, "strands": {
+    "free loop, nothing through it": [[41,76],[40,68],[43,60],[49,57],[55,60],[59,67]],
+    "left neighbour, right leg": [[34,48],[38,39],[44,32],[48,25]],
+    "right neighbour, left leg": [[54,28],[58,36],[62,44],[66,50]]},
+   "hole": [[50,42],[52,46]]},
+  "accidental yarn over": {"picture": 4, "strands": {
+    "yarn over, head": [[45,24],[48,24]],
+    "next stitch, left leg": [[37,13],[40,22],[41,32]],
+    "next stitch, right leg": [[57,14],[55,24],[54,33]]},
+   "hole": [[47,42],[49,52],[47,58]]},
+  "dropped stitch with accidental yarn over": {"picture": 5, "strands": {
+    "free loop, nothing through it": [[47,77],[47,70],[51,65],[57,62],[62,65],[64,70]],
+    "yarn over, head": [[50,21],[55,22],[61,22]],
+    "next stitch, left leg": [[42,4],[43,12],[44,21]],
+    "next stitch, right leg": [[62,4],[64,12],[65,20]]},
+   "hole": [[50,33],[60,36],[52,48]]}}
+}

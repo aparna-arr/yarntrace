@@ -47,6 +47,27 @@ Checked 2026-12-21. Tags: [S] published source (text), [D] seen in a published d
 - A missed yarn over is fixed by lifting the bar between the stitches; it comes out a little tight. [S9, S10]
 - In lace each strand must be reworked as the chart says for that row, or rip back to the lifeline.
 
+## Mistakes: what each one leaves in the yarn path
+Rows marked * are checked in stitches.py (`signs`, `diagnose`). Count is stitches compared with the plan.
+
+| Mistake | Yarn path | Looks like | Count |
+|---|---|---|---|
+| Dropped stitch * [T1] | one loop has nothing through it; its neighbours close over the gap | triangular hole, loop visible at the base; can run | -1 |
+| Accidental yarn over * [T1] | the strand between two stitches went over the needle and was worked | roundish hole, wider at the top, new column above | +1 |
+| Dropped stitch, then yarn over above it * [T1] | free loop below, new column above | large hole, loop at the base | 0 |
+| Turned mid-row * [T1] | every loop held; one side has two more rows | tall hole | 0 |
+| Enlarged stitch * [T1] | every loop held; one has too much yarn, e.g. a yarn over dropped on the next row | one big stitch | 0 |
+| Missed yarn over * [T2] | strand between stitches never became a loop | no hole where one is due | -1 |
+| Decrease or increase in the wrong place [T3] | loops held, but stacked in the wrong column | lean or hole shifted | 0 |
+| Cable crossed the wrong way * [T5] | loops held; the other arm is in front | rope turns the wrong way | 0 |
+| Twisted loop, or a planned one left open [T7] | feet of the loop cross, or fail to | crossed base, or a hole | 0 |
+| Run at the side edge [T6] | edge rows come out as large loops, two rows each | tangle, not a ladder | minus the columns lost |
+
+- Hole shape alone is not enough: look for a free loop, then a new column, then compare rows on each side.
+- A dropped accidental yarn over runs only as far as the yarn over. *
+- Garter and seed runs: one strand per row; each loop is drawn through from the side its neighbours show. [T4]
+- Seeing count, new columns or a wrong cross needs the plan or enough clean fabric around the spot.
+
 ## The sample project (test only: nothing here is a general rule)
 - Chart strip, bottom to top: mesh of O and \ pairs. The OO + double-decrease group moves TWO squares to the right per
   charted row and replaces one O\ pair each time, leaving plain squares behind it. (Earlier note said one stitch: wrong.)
@@ -84,3 +105,4 @@ Real photos only. synth.py, gendata.py and synthetic training are retired; addin
 - Not viewed (rate-limited): Knit-schematic.png, Knitting wales slip stitch.png, Slipped stitch mistake.jpg
 - D4 TopoKnit figure 17: hole made by moving loops sideways, with the simulated yarn. D5 same paper, figure 4: two loops held together
 - S11 tkga.org/article/yarn-overs-in-creating-lace-by-debbie-west
+- T1-T7 are TECHknitting posts, https://techknitting.blogspot.com/ plus: T1 2021/04/hole-in-my-knitting-help.html; T2 2021/03/missed-yarn-over-help.html; T3 2007/06/correcting-errors-in-rows-below-part-1.html (also -2, -3); T4 2012/01/fixing-run-in-garter-or-seed-stitch.html; T5 2022/10/fixing-miscrossed-cables-unlatching-and.html; T6 2007/10/fixing-errors-at-sides-edges-of-your.html; T7 2021/03/knitted-increases-based-on-twisted-tail.html. Copyrighted: link only.

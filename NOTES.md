@@ -72,6 +72,6 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - KNITTING.md has a mistakes table. stitches.py knits mistakes and names them from count, free loops, new columns and uneven rows.
 - Tested: five hole types in stockinette, garter and reverse stockinette, plus a missed yarn over in lace and a wrong cable cross. All told apart, no false alarm on correct fabric.
 - Limit: the rules and the tests come from the same posts, and they compare known stitches. They do not read photos.
-- examples/mistakes.json: 11 strands on three of the post's photos. All points are on yarn by colour, hole points are not. Being on yarn does not prove which strand it is.
+- examples/mistakes.json: 10 strands on three of the post's photos. All points are on yarn by colour, hole points are not. Being on yarn does not prove which strand it is.
 - Least certain: the yarn over and the stitch above it in picture 5. Not traced: picture 6 (enlarged stitch), its big strand could not be followed with confidence.
 - Not modelled: misplaced decreases, twisted loop faults, edge runs.

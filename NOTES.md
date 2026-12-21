@@ -59,3 +59,10 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - mesh.py: path and holding rules, self-check passes. trace_6714.json: 12 loops, 10 bars on a 2-column patch.
 - Every traced point lies on yarn by colour; two hole areas used as a control read 0% and 2% yarn.
 - Weak: hidden joins are inferred. The purl worked into the yarn over is the least certain strand.
+
+## 2026-12-21: general rules instead of one mesh
+- Owner: do not over-fit to the shawl. mesh.py removed; stitches.py describes single stitches and builds any flat pattern.
+- 12 fabrics pass. Also tested: a lost loop is reported, a wrong count is refused, and drops through plain columns, yarn overs and decreases.
+- photo_sets.json: one learn and one test photo per fabric, no overlap with real_split.json. The shawl is test only.
+- The 6714 trace is kept as a worked example in examples/; it shaped no rule in stitches.py. The table came from diagrams and stitch descriptions.
+- These tests check yarn connections only. Reading strands from photos is still untested.

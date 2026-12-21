@@ -26,29 +26,27 @@ Checked 2026-12-21. Tags: [S] published source (text), [D] seen in a published d
 - Balance: one yarn over per single decrease, two per double. [P: rows 1 and 2 of the chart strip count to 9 and 9]
 - Lace bars are longer than stockinette bars by design. A long strand alone does not prove a mistake.
 
-## Yarn path rules for the mesh (yo, ssk; purl back)
-- Eyelet: the strand over the gap runs straight from one stitch's foot to the next and is pulled through nothing. The two
-  columns beside it lean away, each holding a second loop. [D4]
-- A stitch worked through two loops passes through both; seen from the front, one lies behind the other. [D4, D5]
-- Between two stacked holes there are two strands, because of the plain purl row. [S11]
-- Path, right side, right to left: up through both loops as one ssk, down, across the gap as the yarn over, next ssk.
-- Path, purl row, left to right: purl through the yarn over, purl through the ssk, on to the next yarn over.
-- The purl worked into a yarn over is pulled sideways to the column on its right and sits BEHIND that column's purl,
-  because ssk puts the right stitch on top. [R from S6 and the chart]
-- So up a column the loops alternate: ssk, purl, ssk, purl. Bars meet the column at the base of each ssk.
-- `mesh.py` holds these rules, checks that every loop is held, and works out what a dropped stitch leaves.
-- Photo 6714 fits: bars meet every second V, the Vs between lean left, and a darker strand shows behind them on the left. [P]
+## Yarn path rules (any flat knitting)
+- Every stitch is described by three things: how many loops it takes, how many it makes, and which taken loop lies in front.
+  `stitches.py` holds that table and turns written rows into the full yarn path. No pattern is built in.
+- A yarn over takes no loop: a strand over the gap. The stitch worked into it later is pulled through that strand. [D4, S3]
+- A decrease is one loop pulled through all the loops it takes, one behind the other. [D4, D5]
+- The loop in front is known from sources for k2tog, ssk and skp only. For the double decreases and p2tog it is left open.
+- Stacked holes: two strands between them if there is a plain row between the lace rows, one if not. [S11]
+- Checks: every loop must be held by a later one or be on the needle; stitch counts must match.
+- Tested on 12 fabrics in `test_stitches.py`: stockinette, garter, seed, rib, cable, slip stitch and six laces.
+- Not covered: working in the round, bobbles, two-colour strands, short rows, how loops sit in space.
 
 ## Dropped stitches and repair
 - A dropped stitch leaves one loose strand per undone row and a free loop below them.
 - Pick up the LOWEST strand first, then upwards. Pinning strands out in order keeps them sorted. [S9]
 - A yarn over dropped before it is worked leaves just a loose strand and NO free loop: nothing is below it. [R; S10 agrees]
-- Laddering through a decrease frees every loop it held. In plain mesh the second one is the purl worked into a yarn over,
-  which comes undone and stops there, so the ladder stays one column wide. [R, computed by mesh.py]
+- Laddering through a decrease frees every loop it held. Loops that started at a yarn over come undone and stop there;
+  the others carry on down their own columns. So the width depends on the pattern. [R, computed by stitches.py]
 - A missed yarn over is fixed by lifting the bar between the stitches; it comes out a little tight. [S9, S10]
 - In lace each strand must be reworked as the chart says for that row, or rip back to the lifeline.
 
-## The sample project
+## The sample project (test only: nothing here is a general rule)
 - Chart strip, bottom to top: mesh of O and \ pairs. The OO + double-decrease group moves TWO squares to the right per
   charted row and replaces one O\ pair each time, leaving plain squares behind it. (Earlier note said one stitch: wrong.)
 - Symbols: `\` = ssk, `/` = k2tog, long "/" with stem and short leg = ssksp, its mirror = sk2p, purple square = bead. [O]

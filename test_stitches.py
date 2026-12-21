@@ -1,0 +1,41 @@
+from stitches import knit, unheld, drop
+# name: cast on, repeating rows, expected stitch count after each row. Common public-domain stitch patterns.
+F = {
+ 'stockinette': (12, ['k12', 'p12'], [12, 12]),
+ 'garter': (12, ['k12'], [12]),
+ 'seed': (12, ['(k, p) x6', '(k, p) x6'], [12, 12]),
+ 'rib 2x2': (12, ['(k2, p2) x3', '(k2, p2) x3'], [12, 12]),
+ 'cable 4 front': (12, ['p4, k4, p4', 'k4, p4, k4', 'p4, c4f, p4', 'k4, p4, k4'], [12] * 4),
+ 'mesh yo ssk': (12, ['k, (yo, ssk) x5, k', 'p12'], [12, 12]),
+ 'mesh k2tog yo': (12, ['k, (k2tog, yo) x5, k', 'p12'], [12, 12]),
+ 'mesh, no plain row': (12, ['k, (yo, k2tog) x5, k'], [12]),
+ 'feather and fan': (18, ['k18', 'p18', 'k2tog, k2tog, k2tog, (yo, k) x6, k2tog, k2tog, k2tog', 'k18'], [18] * 4),
+ 'centred eyelets': (13, ['k2, (k, yo, cdd, yo, k2) x1, k5', 'p13'], [13, 13]),
+ 'chevron, changing count': (9, ['k, yo, k7, yo, k', 'p11', 'k, ssk, k5, k2tog, k', 'p9'], [11, 11, 9, 9]),
+ 'slip stitch': (9, ['(k, sl) x4, k', 'p9'], [9, 9]),
+}
+def test_all():
+    for name, (n, rows, want) in F.items():
+        try:
+            for i, w in enumerate(want): assert len(knit(n, rows[:i + 1])['live']) == w, (i, w)
+            f = knit(n, rows * 3)
+            assert not unheld(f), 'loop held by nothing'
+            assert len(f['path']) == len(set(f['path']))
+        except AssertionError as e: raise AssertionError(f'{name}: {e}')
+def test_faces():
+    f = knit(4, ['k4', 'p4']); assert set(f['face'].values()) == {'knit'}
+    f = knit(4, ['k4', 'k4']); assert {f['face'][l] for l in f['path'] if l[1] == 1} == {'purl'}
+def test_lost_double_yarn_over():
+    good = knit(4, ['k2, yo, yo, k2', 'p2, k, p, p2']); assert not unheld(good) and len(good['live']) == 6
+def test_drop():
+    f = knit(5, ['k5', 'p5'] * 3); gone, free = drop(f, f['live'][2], 3)
+    assert len(gone) == 3 and len(free) == 1                     # one strand per row, one free loop
+    f = knit(5, ['k5', 'p5', 'k2, yo, k3', 'p6']); gone, free = drop(f, f['live'][3], 4)
+    assert not free and {l[0] for l in gone} == {'p', 'yo'}      # a yarn over runs down to nothing
+    f = knit(6, ['k6', 'p6', 'k2, k2tog, k2', 'p5']); gone, free = drop(f, f['live'][2], 3)
+    assert len(free) == 2                                        # through a decrease: two loops, two columns
+def test_bad_rows():
+    for row in ('k3', 'k6'):
+        try: knit(5, [row])
+        except AssertionError: continue
+        raise Exception('wrong count accepted')

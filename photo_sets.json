@@ -1,0 +1,5 @@
+{
+ "rule": "Rules and any later training may use 'learn' only. 'test' photos are never used to write rules, tune or train. The owner's shawl is one project: all 20 photos stay in test together. IDs are Open Images; see real_split.json for the earlier 25.",
+ "learn": {"stockinette": ["1394d33e13a762f4"], "garter": ["afddb1e0b061482e"], "rib": ["991af141ad5e7af3"], "cable": ["730bca44d9eb1c36"], "lace": ["1bce40ca2cb81a00"], "colorwork": ["bfecaef4d2fc61af"]},
+ "test": {"stockinette": ["9a91a602806c0258"], "garter": ["60f342dcb0de8b01"], "rib": ["0d97560630540836"], "cable": ["8b58ce108ece3ac5"], "lace": ["cbdbf9883eb51e7c", "owner's shawl (6696-6715)"], "colorwork": ["7da4ee5b5eda3ae9"], "knit-purl texture": ["5f872c76f749cedb"]}
+}

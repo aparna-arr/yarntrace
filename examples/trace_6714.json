@@ -1,7 +1,7 @@
 {
  "photo": "6714 (owner's photo, not in this repo), 1661x2212 px",
  "by": "Claude, from diagrams; not checked by a knitter",
- "note": "S = ssk, P = purl above it, bars run behind the columns. left/right are the loop's legs, top to bottom. Row 3 joins follow mesh.py. Q strands (purl worked into the yarn over) are only partly visible: medium confidence.",
+ "note": "S = ssk, P = purl above it, bars run behind the columns. left/right are the loop's legs, top to bottom. Row 3 joins follow the stitch rules. Q strands (purl worked into the yarn over) are only partly visible: medium confidence.",
  "loops": {
   "L1": {
    "type": "S",

@@ -1,0 +1,33 @@
+{
+ "source": "Open Images, https://s3.amazonaws.com/open-images-dataset/<split>/<id>.jpg",
+ "test": {
+  "v0": "test_01674b205cf00f17",
+  "t131": "train_050148202f67b675",
+  "v126": "test_d3866800dad795ce",
+  "v143": "test_eda0d2fb1261deb8",
+  "t117": "train_031c9a871e6e26c7",
+  "t98": "train_01b4de956fe956ca"
+ },
+ "train_unlabelled": {
+  "t120": "train_037768bc4ac2f00f",
+  "t151": "train_09036b1fd9b33a02",
+  "t191": "train_6259017b00e6010a",
+  "v104": "test_acc4e788d344af68",
+  "v22": "test_3122f16026310c3e",
+  "v113": "test_b7665c38b42baed0",
+  "v12": "test_23056f3d22960941",
+  "v132": "test_de7237629d67a2fa",
+  "t171": "train_1288346f2685d678",
+  "v23": "test_32cf96751bc7ab03",
+  "v59": "test_7299f6784cfac0cd",
+  "v18": "test_2c21ffd3daa9c470",
+  "v67": "test_80966de04a1e98cb",
+  "v83": "test_91acda21acab327f",
+  "v161": "validation_0e3407d7288bbf34",
+  "v162": "validation_0f97587d99e1e5ff",
+  "t182": "train_2d1ca7c8d14bf652",
+  "t133": "train_052cb1876ec3bb06",
+  "t159": "train_0ba358839f5d17c0",
+  "t181": "train_252958f26cfa395a"
+ }
+}

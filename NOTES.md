@@ -1,0 +1,35 @@
+# Lab notes
+
+Running log: what was tried, what was seen, what was decided. Newest at the bottom.
+
+## 2026-12-21: setup and research
+- No published method found that traces yarn from ordinary photos of knitting. Nearest:
+  - CT2Yarn (arxiv.org/abs/2609.06950): crochet from CT; skeleton fragments + graph repair + human help.
+  - Reverse knitting (arxiv.org/abs/2504.14007), Neural Inverse Knitting (deepknitting.csail.mit.edu):
+    photo -> stitch labels, no yarn path.
+  - HANDLOOM (CoRL 2023): cable tracing through crossings, ~30k simulated + 568 real images.
+    Closest template, hence synthetic training first.
+  (Read from search summaries, not the full papers.)
+- Image source: Open Images. Labels available: Knitting, Crochet, Stitch, Wool, Needlework, Woolen.
+- Not reachable from this environment: Wikimedia, Flickr, Hugging Face, download.pytorch.org.
+  PyTorch comes from PyPI instead.
+- CPU only (4 cores), so the network and image tiles must stay small.
+- Photos are not committed; only their IDs, source URLs and licences will be.
+
+## 2026-12-21: photos
+- Open Images "Knitting": 222 validation/test photos plus 205 training photos (labels Knitting or Stitch). The other
+  689 training photos 404 on the S3 copy; they exist only on Flickr, which is blocked here.
+- Mostly finished garments shot from too far away. 26 photos have strands that can be resolved.
+  Few show work on the needles, and in those the needle loops are only a few pixels wide.
+- Split by photo before any model existed: 6 test, 20 train (real_split.json).
+
+## 2026-12-21: synthetic generator
+- First version had vertical stockinette legs. Loop lean `a` must exceed 0.125 to form the V. Now 0.13-0.27.
+
+## 2026-12-21: ground truth on real photos (made before any model ran)
+- In stockinette the legs that touch are NOT joined. Yarn runs behind to the far leg. So "looks connected" is the wrong cue,
+  and joins need their own prediction (the network outputs a jump vector at each point where yarn dives).
+- t131 (yellow stripes): V direction is certain, because specks of yellow show above and below. 14 legs, 12 joins.
+- v143 (turquoise bands): legs marked, V direction not determinable. Joins only scored on staying in the correct row.
+- v0, v126, t117, t98: too ambiguous to annotate honestly. Looked at by eye only.
+- Weak point: 2 photos is a small real test set, annotated by one annotator (Claude), not by a knitter.

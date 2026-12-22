@@ -215,3 +215,9 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 ## Shawl's dropped column
 - Counting round it can't work: the drop runs up to the needle, so there is no knitting above to count. Free stitches on the needle would have to be counted instead.
 - Tried and dropped: "a patch much bigger than the holes round about". Marks the gap in 5 of 9 views, but also background beside the needle, swatch 1, and wrong places in 6 of 16 plain knitting photos.
+
+## Open: the shawl's string is wrong between the columns (2026-12-22)
+- Seen on the overlay after c006e74: the lean of the decreases and the columns are right, but a slanting leg is drawn across the open holes. It is a leg of the purl worked into the yarn over. In the photo no strand leaves the middle of the bar: that loop sits against the next column and the bar looks like one or two strands side by side.
+- "Sure" on the shawl therefore means the lean only, not the whole path.
+- Tried with ssk/k2tog meshes on 7 crops, scored by the legs seen: stretch 1 to 1.6 wide, 1 to 1.5 tall; yarn over 1.4 to 2.4; purl into it 2.4 to 6.0. None beat what is in place (ssk, yo 2.7 for 1.0 x 1.2, 1.4), and the slant stays. A longer purl moves it only part of the way.
+- Next: ends of a crop pulled as real blocking does it, with yarn free to slip from loop to loop (equal tension) in place of a fixed length per loop; then strands marked on openly licensed yarn over mesh with purl rows, since the swatches here have none of this kind.

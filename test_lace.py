@@ -52,7 +52,7 @@ def test_a_repeat_laid_side_by_side_joins_up():
     """Yarn runs on from one copy of the repeat to the next, and the crossings inside are those of the piece it was cut from."""
     for m in lace.KNOWN:
         f, X, T, M = lace.tiled(m, 4, 4); L = f['path']; d = np.linalg.norm(np.diff(X, axis=0), axis=1); same = np.array([L[a][1] == L[b][1] for a, b in zip(T[:-1], T[1:])]); assert d[same].max() < .3, m
-        assert len(M) == 4 * 4 * sum('yo' in r for r in lace.KNOWN[m][1])
+        assert len(M) == 4 * 4 * lace.holes_each(m) * sum('yo' in r for r in lace.KNOWN[m][1])
 
 def test_brick_order_holes_sit_a_third_over():
     """Pulled tight, holes that take turns don't sit halfway between those below. Aelder's swatch of this mesh shows the same thirds."""

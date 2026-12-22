@@ -235,3 +235,11 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Covered holes: 24 of 29 found (was 22), 1 false mark.
 - Strands: 15 of 18, 16 of 20, and 20 of 20 on the knitca mesh (6 by luck there; those were marked after the string had been seen, so weaker proof).
 - Weak spot: k3, yo, cdd, yo (knitca) fits ssk, yo well (19.5), only the lead of .6 keeps it from being claimed. More patterns in KNOWN would settle such cases.
+
+## Three more lace patterns (2026-12-22)
+- Added: k3, yo, cdd, yo with rows taking turns (two holes to a repeat, `holes_each`); ssk, yo twice, k2tog ladder; yo, k2tog with yo, p2tog on the way back. Written from the stated patterns, nothing tuned to the photos.
+- knitca photos, first try: cdd with 3 between reads right, sure, lead 74 (before: ssk, yo at 19.5, not sure). Ladder reads right, sure, lead 99. On the enlarged overlays the columns, the decreases and the twisted bars of the ladder lie on the yarn.
+- Turkish rib and the second ladder photo (stitchbibliotheka): can't tell. Few of their holes are found.
+- The other photos (swatches, blind set, shawl) give the same answers as before. 45 tests pass.
+- Patterns with four and more stitches count as different when their width or rows differ, not only their decreases.
+- Next: purl and rib from photos.

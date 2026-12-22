@@ -179,3 +179,14 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Same photos after the rewrite, NOT blind any more: runs in 3 of 7 run photos; 1 false (foam mat with a printed grid under the knitting). In the earlier photos all 6 run columns still found, no sound photo marked.
 - Tried and dropped: counting round every spot where the build doesn't match, to catch loops with no hole. 0 found, 2 false.
 - Speed: matching done piece by piece, neighbours looked up by tree. 243 s -> 70 s on a 444x410 crop. eval_follow unchanged: 45 right, 0 wrong, 6 not followed.
+
+## Lace on light ground, and holes in brick order (2026-12-22)
+- Photos: seven mesh swatches with the pattern written out, jolieaelder 2015/08 (symmetrical-yarn-over-net-pattern). Link only. First run with the old code: 0 of 4 read, holes were found in the yarn instead of the light ground.
+- `by_colour`: two colours fitted to the photo, the rarer is the ground. Nearly every hole in 6 swatches found. The better grid of `holes` and `by_colour` is used.
+- `net`: grows surest step first, each step judged by the holes placed round about. Swatch 1: 68 of 68 holes on one grid (was 35).
+- `tiled`: a big piece pulled at once crumpled. Now one repeat from the middle of a small pulled piece is laid side by side.
+- New patterns: yo/k2tog and yo/ssk with holes in brick order (every second hole row moved over).
+- Pulling the brick mesh tight put its holes .3 and .7 over, not half. The swatch shows .34 and .70. Nobody put that in. It tells which hole row is which; without it the string sat a third of a stitch off and the wrong lean won.
+- Swatch 1 (stated yo, k2tog): read as k2tog, sure, lead 5.6. One photo, seen while building. The 5 swatches with patterns not in KNOWN and the machine knit: all "can't tell", as they should.
+- Shawl, looked at only: 4 of 10 crops sure, all ssk (chart says ssk). Best leads 12.3 and 8.9, were at most about 4. Mirrored and shrunk copies of these: 9 sure answers, 9 right (mirrored photo turns ssk into k2tog). Tilted 7 degrees: "not sure" or "can't tell" every time.
+- The chart rows must be numbered from the first repeat; over many rows the columns lean and rounding slipped a stitch.

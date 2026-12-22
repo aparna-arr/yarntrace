@@ -33,3 +33,20 @@ def test_a_wrong_crossing_knots_the_lace():
 def test_pulled_tight_it_is_still_one_strand():
     for m in lace.KNOWN:
         f, X, T, M = lace.made(m, 3, 3); assert f3.one_strand(X, f3.crossings(X, T)), m
+
+def test_a_repeat_laid_side_by_side_joins_up():
+    """Yarn runs on from one copy of the repeat to the next, and the crossings inside are those of the piece it was cut from."""
+    for m in lace.KNOWN:
+        f, X, T, M = lace.tiled(m, 4, 4); L = f['path']; d = np.linalg.norm(np.diff(X, axis=0), axis=1); same = np.array([L[a][1] == L[b][1] for a, b in zip(T[:-1], T[1:])]); assert d[same].max() < .3, m
+        assert len(M) == 4 * 4 * sum('yo' in r for r in lace.KNOWN[m][1])
+
+def test_brick_order_holes_sit_a_third_over():
+    """Pulled tight, holes that take turns don't sit halfway between those below. Aelder's swatch of this mesh shows the same thirds."""
+    M = lace.made('yo, k2tog moved over', 5, 3)[3]; R = {}; [R.setdefault(l[1], []).append(p[0]) for l, p in M.items()]; rows = sorted(R)[1:-1]; w = np.median([np.diff(sorted(R[r])).mean() for r in rows]); d = np.diff([np.median(R[r]) for r in rows]) / w % 1; assert all(abs(min(x, 1 - x) - .3) < .12 for x in d), d
+
+def test_grid_is_read_with_rows_across_whatever_steps_were_seen():
+    B = np.array([[2, 0], [-1, 2]]); A = np.array([[45., 1], [-1, -22]])
+    for q in ([[1, 0], [0, 1]], [[1, 1], [0, 1]], [[0, 1], [1, 1]]): t, u = np.array(q) @ B @ A; G = lace.ways(B, t, u)[0][1]; assert np.allclose(np.abs(np.linalg.inv(G) @ np.stack([t, u])), np.abs(A), atol=1.5)
+
+def test_light_ground_is_found_by_colour():
+    rng = np.random.default_rng(0); im = np.full((500, 500, 3), (90, 40, 180), np.uint8); at = [(60 + 90 * i, 60 + 90 * j) for i in range(5) for j in range(5)]; import cv2; [cv2.circle(im, p, 14, (235, 230, 235), -1) for p in at]; H = lace.by_colour(np.clip(im + rng.normal(0, 14, im.shape), 0, 255).astype(np.uint8)); assert len(H) == 25 and max(min(np.hypot(x - a, y - b) for a, b in at) for x, y, _ in H) < 3

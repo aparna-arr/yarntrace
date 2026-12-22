@@ -9,12 +9,15 @@ Knit and purl are named as worked; `face` says how a loop looks from the right s
 import re
 
 # name: (loops used, loops made, stack). stack = used loops from front to back as seen from the side being worked,
-# counted in the order they are worked (0 = first). None = not claimed, no source found.
+# counted in the order they are worked (0 = first). On a wrong side row the right side shows the reverse. Sources in KNITTING.md; those marked ? are derived from the needle's path, not seen in a diagram.
 ST = {'k': (1, 1, (0,)), 'p': (1, 1, (0,)), 'yo': (0, 1, ()), 'sl': (1, 0, (0,)),
-      'k2tog': (2, 1, (1, 0)), 'ssk': (2, 1, (0, 1)), 'skp': (2, 1, (0, 1)), 'p2tog': (2, 1, None),
-      'k3tog': (3, 1, None), 'sk2p': (3, 1, None), 'ssksp': (3, 1, None), 'cdd': (3, 1, None), 'kfb': (1, 2, (0,)),
-      'ktbl': (1, 1, (0,)), 'm1': (0, 1, ()),                      # twisted: legs cross at the base
+      'k2tog': (2, 1, (1, 0)), 'ssk': (2, 1, (0, 1)), 'skp': (2, 1, (0, 1)), 'p2tog': (2, 1, (1, 0)), 'ssp': (2, 1, (0, 1)),
+      'k3tog': (3, 1, (2, 1, 0)), 'sssk': (3, 1, (0, 1, 2)), 'sk2p': (3, 1, (0, 2, 1)), 'ssksp': (3, 1, (2, 0, 1)), 'cdd': (3, 1, (1, 0, 2)),      # ? except the top loop
+       'kfb': (1, 2, (0,)),
+      'ktbl': (1, 1, (0,)), 'm1': (0, 1, ()),                      # ktbl twists the loop it is worked into; m1 (backward loop) is itself twisted
       'drop': (1, 0, (0,))}                                        # mistake: falls off the needle, nothing holds it
+
+PURLS = {'p', 'p2tog', 'ssp'}                                     # worked as a purl
 
 def parse(text):
     """'k2, (yo, ssk) x3, c4f' -> list of stitches. cNf / cNb = cable of N stitches, half in front / behind."""
@@ -26,19 +29,19 @@ def parse(text):
     return out
 
 def knit(cast_on, rows):
-    """A row ending in 'turn' leaves the rest unworked (short row), on purpose or by mistake."""
-    """-> dict(path, through, face, crossed, live). through[loop] = loops it is pulled through, front first if known."""
+    """A row ending in 'turn' leaves the rest unworked (short row), on purpose or by mistake.
+    -> dict(path, through, face, crossed, live). through[loop] = loops it is pulled through, front first if known."""
     path = [('co', -1, i) for i in range(cast_on)]
     through, face, crossed, off = {l: [] for l in path}, {}, [], []
     left, right = [], list(path)                                 # needle tips: left[0] and right[-1]
     for r, row in enumerate(rows):
         row = parse(row) if isinstance(row, str) else row
         left, right, n = right[::-1], left[::-1], 0              # turn the work
-        def make(name, src):
+        def make(name, src, turned=False):
             nonlocal n
             l = (name, r, n); n += 1
             path.append(l); through[l] = src
-            face[l] = 'over' if name == 'yo' else 'knit' if (name[0] != 'p') == (r % 2 == 0) else 'purl'
+            face[l] = 'over' if name == 'yo' else 'knit' if ((name not in PURLS) == (r % 2 == 0)) != turned else 'purl'
             right.append(l)
         short = row[-1] == 'turn'
         for s in row[:-1] if short else row:
@@ -53,7 +56,7 @@ def knit(cast_on, rows):
             if s == 'sl': right += got; continue
             if s == 'drop': off += got; continue
             if stack: got = [got[i] for i in stack]
-            for _ in range(new): make(s, got)
+            for q in range(new): make(s, got, turned=q == 1)               # kfb: its second stitch is worked through the back and shows as a purl bump
         assert short or not left, f'row {r}: {len(left)} stitches not worked'
     return dict(path=path, through=through, face=face, crossed=crossed, live=right + left, off=off)
 

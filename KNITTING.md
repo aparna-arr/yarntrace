@@ -1,7 +1,7 @@
 # How knitting works, as the tracer needs to understand it
 
 Checked 2026-12-21. Tags: [S] published source (text), [D] seen in a published diagram, [P] seen in the owner's photos,
-[O] confirmed by the owner or stated in the owner's pattern, [R] reasoning only. **No training until the owner says go.**
+[O] confirmed by the owner or stated in the owner's pattern, [R] reasoning only. Real photos only for training.
 
 ## One yarn, loops through loops
 - Flat knitting is one strand; rows alternate direction. [S1]
@@ -11,7 +11,7 @@ Checked 2026-12-21. Tags: [S] published source (text), [D] seen in a published d
 - Knit side: new legs in front of the old head, new feet behind the old legs. Four crossings per interlock,
   two per side. [D1, D2; synth.py's formula gives the same]
 - Purl is the same interlock seen from the other face: new legs behind the old head, new feet in front. [S1, D2]
-- Legs that touch in a photo are usually not neighbours along the yarn.
+- Legs that touch in a photo are usually not neighbours along the yarn. Exception: the two crossed legs of a single decrease are, joined at the bottom. [D, TECHknitting]
 
 ## Lace
 - Yarn over: yarn wrapped over the needle, through nothing. New stitch and a hole. [S3]
@@ -32,13 +32,35 @@ Checked 2026-12-21. Tags: [S] published source (text), [D] seen in a published d
 - A yarn over takes no loop: a strand over the gap. The stitch worked into it later is pulled through that strand. [D4, S3]
 - A decrease is one loop pulled through all the loops it takes, one behind the other. [D4, D5]
 - The loop in front is known from sources for k2tog, ssk and skp, and for cdd (the centre one, order behind it unknown).
-  For the other double decreases and p2tog it is left open in `stitches.py`, and cdd is too.
+  For the others the order is derived from the needle's path (table below).
 - Stacked holes: two strands between them if there is a plain row between the lace rows, one if not. [S11]
 - Checks: every loop must be held by a later one or be on the needle; stitch counts must match.
 - Tested on 12 fabrics in `test_stitches.py`: stockinette, garter, seed, rib, cable, slip stitch and six laces.
 - Not covered: working in the round, bobbles, two-colour strands, short rows, how loops sit in space.
 
-- Joining rule for the knit side: neighbouring legs that lean opposite ways are joined at the ends that point away from each other. At the top of a V the yarn passes behind the next row, between two Vs behind the row below. True either way up. [D] Seen in photo d3866800dad795ce, where the hidden yarn shows between the legs in its own colour.
+- Joining rule for the knit side: neighbouring legs that lean opposite ways are joined at the ends that point away from each other. At the top of a V the yarn passes behind the next row, between two Vs behind the row below. True either way up. [D] Beside a decrease both legs of a stitch can lean the same way, so there the column decides, not the lean. Seen in photo d3866800dad795ce, where the hidden yarn shows between the legs in its own colour.
+
+## Loop geometry (textile science)
+- Centre line: x = s + LEAN sin 4πs, y = -(TALL/2) cos 2πs, z = -DEEP cos 4πs. This is Crane's published curve. The constants .205, 1.80, .115 come from
+  solving for the loop of least bending at Munden's proportions (row height .76 of the stitch width, yarn per stitch about 3.7 widths). [S, computed]
+- Row height over stitch width: .76 for relaxed machine knits (Munden), .56 to .77 in hand knitting. [S]
+- Yarn squashes: seen it is .4 to .5 of a stitch wide, its hard core .13 to .24. [S]
+- Legs lean 20 to 27 degrees off the column. Rows tilted against columns by up to 10 degrees are common, over 30 is rare. [S]
+- Purl = the same loop mirrored front to back, but the mirror belongs to the crossing between two rows, not to the whole loop. [S]
+
+## What the slip knot test does and does not prove
+- Ravels from the working end = could be knitting. Holds with the needle in = no loose loop. A dropped stitch ravels but does not hold. [S, computed]
+- Of 16 ways a loop can cross another, 2 are pulled through (knit, purl), 4 lie loose, 10 are impossible to knit. A single misread crossing is nearly
+  always impossible, so it is noticed, but not located. [computed]
+- Knit and dropped differ only at the head of the lower loop: is anything in front of it? The legs look the same.
+- It checks the built string, not the photo. How well the string matches the photo is a separate number (follow.match).
+
+## Decreases, front to back as the knitter sees them (0 = first worked)
+- cdd 1,0,2 [S]; k2tog 1,0; ssk 0,1 [S]. Derived, not seen: k3tog 2,1,0; sssk 0,1,2; sk2p 0,2,1; ssksp 2,0,1; p2tog 1,0; ssp 0,1.
+- Worked on the wrong side, the right side shows the reverse order.
+- kfb: the second stitch hangs on the far leg inside the first, with the opposite face, which is the little bar.
+- ktbl twists the loop it is worked into, not the loop it makes.
+- What a stitch did shows on the loops of the row BELOW it. Matching a chart to a photo is off by one row otherwise.
 
 ## Dropped stitches and repair
 - A dropped stitch leaves one loose strand per undone row and a free loop below them.
@@ -91,6 +113,9 @@ Rows marked * are checked in stitches.py (`signs`, `diagnose`). Count is stitche
 Real photos only. synth.py, gendata.py and synthetic training are retired; adding lace to the generator is cancelled.
 
 ## Sources
+- Fuller research notes with sources for the sections on geometry, slip knot and decreases are in the owner's project library (reference/yarn-path-research). Main ones:
+  Crane, cs.cmu.edu/~kmcrane/Projects/Other/YarnCurve.pdf; Singal et al., arXiv 2302.13467; Poincloux et al., arXiv 1801.08355; Kuzbary et al., arXiv 2510.08384;
+  Markande & Matsumoto, arXiv 2002.01497; Shimamoto et al., arXiv 2506.22369; Hofmann et al., KnitPicking, par.nsf.gov/servlets/purl/10191362.
 - S1 TopoKnit, ar5iv.labs.arxiv.org/html/2101.04560
 - S2 NPTEL, archive.nptel.ac.in, "Plain or single jersey" ("four binding zones, two around needle loop, two around the base")
 - S3 ysolda.com/blogs/journal/learn-to-knit-yarn-over

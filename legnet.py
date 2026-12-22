@@ -65,7 +65,7 @@ def find(net, im, pitch, thr=.3, sizes=(1., 1.3, 1.7)):
             e = f[2] - f[0]; L = np.hypot(*e); e = e / L; d = l[1] - f[1]; p, q = abs(d @ e), abs(d @ [-e[1], e[0]]); w = .3 * L
             if np.hypot(p, q) < .7 * w or q < w and p < .6 * L and abs(e @ u) > .7 * np.hypot(*u): keep = False; break
         if keep: out.append((v, b, l))
-    return dict(fragments=[l for _, b, l in out if not b], bars=[l for _, b, l in out if b], strength=[v for v, b, _ in out if not b], joins=[], width=.3 * pitch)
+    return dict(fragments=[l for _, b, l in out if not b], bars=[l for _, b, l in out if b], strength=[v for v, b, _ in out if not b], bar_strength=[v for v, b, _ in out if b], joins=[], width=.3 * pitch)
 
 def stitch(net, im, lo=11., steps=1.3):
     """Stitch width in px, found by the network: its marks are densest and surest when the photo is shown at the size it learned.

@@ -128,3 +128,15 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Lace marks are few: 2 Commons photos and 1 Open Images photo. That is the likely limit.
 - No joins were marked this round.
 - Next: many more bars and lace legs from different yarns; let the network's own bar map decide in lace; keep bars out of the leg joining rule there; mark a new blind set.
+
+## 2026-12-22: the yarn as one string, fitted from how knitting is built
+- Owner's direction: follow the path as one unbroken string, start from how knitting works in 3D, "essentially one very complex slip knot". Detection only supports the fit.
+- fabric3d.py: the known build of plain fabric as one 3D string, and ravel()/held(), the slip knot test. test_fabric3d.py: plain, rib, garter, lace and kfb ravel; every flipped crossing in plain fabric is caught.
+- follow.py: fits that string to a photo. legnet's legs pin it down; order, front/behind and hidden yarn come from the build. Plain knit side only.
+- Research (four parallel searches: how knitters read fabric, loop geometry, topology, earlier work) found no published system that follows yarn in a hand-knit photo. It corrected the loop
+  constants, wrong-side decreases, stack orders and kfb. It also found why blurry photos failed: the right row direction was never tried, and the score could not tell a fabric from a coarser one inside it.
+- Now: steps proposed from the photo's own repeat (grid.shifts) and from legs, with halves and doubles; one pool of legs for all sizes; a likelihood that charges for legs left over and for legs missing;
+  row height expected near .72 of the width; "sure" = nats per leg, below .3 the answer is "can't tell".
+- eval_follow.py: 66 steps along marked rows on 7 crops of 6 photos kept out of training. These were looked at many times while building this, and .3 was picked with them in view, so they are not a blind test.
+  - first version: 42 right, 0 wrong, 24 not followed. Now all readings: 51 right, 1 wrong, 14 not followed. Only where it says it is sure (4 of 7 crops): 45 right, 0 wrong, 6 not followed.
+- On training photos: plain knitting sure .3 to 1.3; lace .06 and a slanted fuzzy one .14 come out as "can't tell".

@@ -4,7 +4,7 @@ Goal now: photo of knitting -> ordered yarn path(s) through the stitches, with o
 Goal later: find mistakes by reading the path (dropped, twisted, split, extra loops) and explain the fix.
 
 ## Now (2026-12-22)
-legnet.py finds legs with a small network trained on real photos only; grid.py gives it the stitch size. Legs are good on plain knitting, joins are weak, lace is not usable yet. See the end of NOTES.md.
+legnet.py finds stitch size, legs and bars with a small network trained on real photos only. Legs are good on plain knitting, joins are about half found, bars work outside lace, lace is not usable yet. See the end of NOTES.md.
 
 ## Gate (added 2026-12-21)
 Met: KNITTING.md is checked, and the owner approved training on real photos on 2026-12-22.

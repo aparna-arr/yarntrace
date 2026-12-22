@@ -113,3 +113,18 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - grid.py took the column for the row on one shawl crop, since lace repeats as strongly both ways. legnet.across turns the step when the mean leg axis disagrees (a V leans equally both ways). Test scores unchanged. A second crop, with a diagonal step, is still wrong.
 - Weights are not in git: library, knitting-helpers/yarn-tracer-model/legnet.pth. Run: python3 legnet.py legnet.pth in.jpg out.jpg.
 - Next: mark open fabric (lace, dropped stitches, bars between columns) in training photos as its own class, and mark joins on more photos. Joins are now the weak part.
+
+## 2026-12-22: lace, bars, and the stitch size
+- New photos: 336 more from Open Images found by title, and lace close-ups from Wikimedia Commons (its servers allow about one download a minute). Pages, authors and licences are in the marks files. 7299f6784cfac0cd (computer-made) turned up again and was left out again.
+- Marks: legs_train.json now 645 legs, 74 bars and 46 places that are not yarn, on 32 photos. A bar is yarn along the row: ladder rung, strand under a yarn over, purl bump. legs_check.json: 6 photos, 84 legs, 22 bars. legs_fresh.json: 3 photos, 48 legs, 7 bars.
+- Round 3 (bars as a sixth map) on legs_check, first and only blind run: 49/84 legs, 0/22 bars. The round 2 network got 50/84. So round 2's 63/73 on the first four photos did not carry over.
+- Cause: grid.py's stitch size was 3 to 4 times too big on lace and on one plain photo. Holes repeat more strongly than stitches. The network finds nothing at the wrong size.
+- Fix: legnet.stitch scans sizes and takes the peak in how many sure marks the network makes per stitch. Within about 35% of the marked size on 15 of 17 training and validation crops, grid.py on 10. If there is no peak, grid.py's size is used.
+- Bars were found but called legs. column() takes the column from all marks (V legs lean equally to both sides, bars lie across), and sort_kinds relabels by direction when the marks agree. This works on ribbing, garter and ladders, not on lace.
+- After both fixes, round 4 network: legs_check 69/84 legs, 5/22 bars (no longer blind, the fixes were chosen on it). First four photos 65/73 legs, 13/26 joins right, 1 wrong.
+- Blind run on legs_fresh, once: 40/48 legs, 0/7 bars. Round 2 network with the same code 36/48. Hand-written rules 40/48. Both plain photos are good (25/28 and 15/15). The lace photo fails: 0/5 legs, 0/7 bars.
+- So on clear plain knitting the network is no better than the rules at finding legs, but draws fewer (577 against 661 marks). It is better on small or blurry stitches.
+- Owner's shawl, looked at only: the Vs in the columns are now mostly found and many are joined right. Bars are found but called legs, and joins from bars to legs are wrong. The lifeline is still taken for legs.
+- Lace marks are few: 2 Commons photos and 1 Open Images photo. That is the likely limit.
+- No joins were marked this round.
+- Next: many more bars and lace legs from different yarns; let the network's own bar map decide in lace; keep bars out of the leg joining rule there; mark a new blind set.

@@ -243,3 +243,16 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - The other photos (swatches, blind set, shawl) give the same answers as before. 45 tests pass.
 - Patterns with four and more stitches count as different when their width or rows differ, not only their decreases.
 - Next: purl and rib from photos.
+
+## Purl, ribbing and garter from photos (2026-12-22)
+- `texture.py`: a stitch grid is laid over the marks the network finds; each stitch is read as knit (two legs) or purl (two arcs across the row, half a stitch apart). What each shows, and where, comes from build3d. Nothing is trained. Then the repeat is found, the piece is built as one string and laid on the photo.
+- The network was never taught purl well, but it marks purl bumps as pieces lying across the row. Its own leg/bar label is not used.
+- Knit and purl differ only where a loop comes through the one below. So a lone knit row between purl rows shows short legs half a row away from where plain knitting has them. Leaving that out made stretched garter come out as k2, p1 rows.
+- Purl columns between knit ones can sink in and show nothing. They are found when they repeat (TECHknitting's scarf, every fourth column: k3, p1, right), otherwise the answer says they would not show.
+- Knit columns look the same upside down, half a stitch over. Purls beside them give it away, so both ways up are tried. The scarf photo is upside down: 435 against 336 nats.
+- Blind, once (examples/texture_blind.json, 25 photos, truth by eye): 9 claims, 5 right, 2 wrong, 2 not settled by eye; 16 can't tell. Wrong: a see-through mesh called purl, a rib with sunk purls called plain. A 26th picture was the computer-made v59, left out.
+- Changed after that, so no longer blind: a hole grid scoring .5 (was .6) with 12 holes goes to lace.py, a limit that the mesh only just meets; the wording on sunk purls; purl side or garter is only decided when rows are clearly low (under .64) or high (over .95); narrow rows down to .45 allowed. Now 9 of 25 claimed, none known to be wrong, 1 not settled.
+- 23 lace photos and crops: no claims.
+- Weak: small stitches (under about 20 px), turned photos (over about 30 degrees), basketweave from the library (20 px stitches) and tight garter: can't tell. A reversed single stitch shows up in the built test but sound stitches in photos do too (at the limit used, 9 nats, 3 or so in 3000), so `odd` is a hint, not a finding. Slow: about 10 to 60 s per crop.
+- Wikimedia Commons has labelled purl, rib and garter photos but refused downloads (429, thumbnails on a host not allowed here).
+- Next: a second blind set; ribs from k2, p2 up on clear photos; mistakes in ribbing.

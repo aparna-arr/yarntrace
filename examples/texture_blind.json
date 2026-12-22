@@ -1,0 +1,255 @@
+{
+"note": "Open Images photos (CC BY 2.0) used once for the blind test of texture.py on 2026-12-22. crop: x, y, side in the 1024 px copy. eye: what it is, by eye, written down before the run (the notes on 231, 386 and 251 after enlarging). blind: what texture.py claimed; null = not sure.",
+"photos": [
+{
+"id": "00991bb6939c0773",
+"crop": [
+560,
+200,
+220
+],
+"eye": "k1, p1 rib",
+"blind": "k1, p1 rib"
+},
+{
+"id": "03d58c301e64a78e",
+"crop": [
+440,
+650,
+250
+],
+"eye": "garter, unclear",
+"blind": null
+},
+{
+"id": "dbd8a435810b94cc",
+"crop": [
+450,
+300,
+300
+],
+"eye": "knit",
+"blind": "knit"
+},
+{
+"id": "02ec8f85c54f7441",
+"crop": [
+350,
+640,
+260
+],
+"eye": "garter or purl side",
+"blind": "purl side"
+},
+{
+"id": "423eadc505089884",
+"crop": [
+330,
+560,
+250
+],
+"eye": "knit where read",
+"blind": "knit"
+},
+{
+"id": "47e775b17030d5b8",
+"crop": [
+330,
+650,
+250
+],
+"eye": "knit",
+"blind": "knit"
+},
+{
+"id": "518c4e78705fe570",
+"crop": [
+180,
+170,
+250
+],
+"eye": "welts",
+"blind": null
+},
+{
+"id": "c84bfc218bb48a4d",
+"crop": [
+350,
+480,
+300
+],
+"eye": "knit",
+"blind": "knit"
+},
+{
+"id": "d157c3ac74e10c9c",
+"crop": [
+300,
+260,
+220
+],
+"eye": "knit",
+"blind": null
+},
+{
+"id": "c800d2eb16c6bce0",
+"crop": [
+130,
+560,
+170
+],
+"eye": "garter",
+"blind": null
+},
+{
+"id": "dccf2259fdf2243e",
+"crop": [
+240,
+420,
+220
+],
+"eye": "garter, turned",
+"blind": null
+},
+{
+"id": "049e06c5003efe39",
+"crop": [
+230,
+330,
+240
+],
+"eye": "ribbing",
+"blind": null
+},
+{
+"id": "4d3db5dfe7384aff",
+"crop": [
+400,
+380,
+200
+],
+"eye": "knit below, rib above",
+"blind": "k2, p1 rib"
+},
+{
+"id": "02980fc36f01950f",
+"crop": [
+350,
+450,
+300
+],
+"eye": "knit",
+"blind": null
+},
+{
+"id": "02980fc36f01950f",
+"crop": [
+250,
+60,
+170
+],
+"eye": "ribbing",
+"blind": null
+},
+{
+"id": "0dcc116ede73be7e",
+"crop": [
+250,
+350,
+250
+],
+"eye": "knit above, rib below",
+"blind": null
+},
+{
+"id": "668bbedc52dd7a2b",
+"crop": [
+250,
+500,
+250
+],
+"eye": "garter ridges between knit",
+"blind": null
+},
+{
+"id": "285c553bd693d2f3",
+"crop": [
+450,
+250,
+300
+],
+"eye": "another texture",
+"blind": null
+},
+{
+"id": "aaa8828679c90297",
+"crop": [
+380,
+450,
+250
+],
+"eye": "mesh",
+"blind": "purl or garter"
+},
+{
+"id": "06f61d0a48331fa1",
+"crop": [
+330,
+230,
+250
+],
+"eye": "ribbing, fuzzy",
+"blind": null
+},
+{
+"id": "056efb2c47844b74",
+"crop": [
+130,
+150,
+250
+],
+"eye": "ribbing, purls sunk",
+"blind": "knit"
+},
+{
+"id": "c8af1dd7eda27562",
+"crop": [
+500,
+200,
+220
+],
+"eye": "knit",
+"blind": null
+},
+{
+"id": "664000b04d85d1a0",
+"crop": [
+470,
+330,
+250
+],
+"eye": "ribbing, turned",
+"blind": null
+},
+{
+"id": "08fdb25057b19f38",
+"crop": [
+200,
+420,
+200
+],
+"eye": "ribbing, turned",
+"blind": null
+},
+{
+"id": "9628fba50e5a5b2e",
+"crop": [
+350,
+200,
+250
+],
+"eye": "knit",
+"blind": null
+}
+]
+}

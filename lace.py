@@ -3,13 +3,15 @@
 Every hole of a known lace pattern is a yarn over, at a known place in the build (build3d.py). The holes found in the photo are put on the grid
 the pattern says they lie on, which fixes where each loop is. The legs seen then decide which pattern it is (which way its decreases lean).
 """
-import numpy as np, cv2
+import json, pathlib, numpy as np, cv2
 from scipy.spatial import cKDTree
 import stitches as st, build3d as b3
 
 # patterns with one hole to a repeat: stitches wide, rows
 KNOWN = {'yo, ssk': (2, ['yo, ssk', 'p2']), 'ssk, yo': (2, ['ssk, yo', 'p2']), 'k2tog, yo': (2, ['k2tog, yo', 'p2']), 'yo, k2tog': (2, ['yo, k2tog', 'p2']), 'yo, k2tog every row': (2, ['yo, k2tog'] * 2),
-         'yo, k2tog moved over': (2, ['yo, k2tog', 'p2', 'k2tog, yo', 'p2']), 'yo, ssk moved over': (2, ['yo, ssk', 'p2', 'ssk, yo', 'p2'])}          # the second mesh is TECHknitting's and Aelder's basic net: holes in brick order
+         'yo, k2tog moved over': (2, ['yo, k2tog', 'p2', 'k2tog, yo', 'p2']), 'yo, ssk moved over': (2, ['yo, ssk', 'p2', 'ssk, yo', 'p2']),
+         'cdd, double yo': (3, ['cdd, yo, yo', 'k, p2', 'k3', 'p3', 'yo, yo, cdd', 'p, k, p', 'k3', 'p3']), 'k2tog, ssk, double yo': (4, ['yo, k2tog, ssk, yo', 'p3, k', 'k4', 'p4', 'ssk, yo, yo, k2tog', 'p, k, p2', 'k4', 'p4']),
+         'ssk, k2tog, double yo': (4, ['yo, ssk, k2tog, yo', 'p3, k', 'k4', 'p4', 'k2tog, yo, yo, ssk', 'p, k, p2', 'k4', 'p4'])}          # the second mesh is TECHknitting's and Aelder's basic net: holes in brick order
 
 def holes(im, lo=.03, hi=.3):
     """Where the ground shows: patches without yarn texture. Sizes are shares of the shorter side. -> [(x, y, radius)]"""
@@ -67,31 +69,36 @@ def middle(f, X, T, thick=.3, res=20):
     """The hole that belongs to each yarn over: the point furthest from any yarn, close to it. -> {loop: (x, y)}"""
     lo = X[:, :2].min(0) - 1; q = np.round((X[:, :2] - lo) * res).astype(int); m = np.full((q[:, 1].max() + res, q[:, 0].max() + res), 255, np.uint8); cv2.polylines(m, [q.reshape(-1, 1, 2)], False, 0, max(1, int(thick * res))); D = cv2.distanceTransform(m, cv2.DIST_L2, 5); out = {}
     for i, l in enumerate(f['path']):
-        if l[0] != 'yo': continue
-        x, y = ((X[T == i][:, :2].mean(0) - lo) * res).astype(int); r = int(.8 * res); y0, x0 = max(0, y - r), max(0, x - r); w = D[y0:y + r, x0:x + r]; k = np.unravel_index(w.argmax(), w.shape); out[l] = np.array([x0 + k[1], y0 + k[0]]) / res + lo
+        if l[0] != 'yo' or i and f['path'][i - 1][:2] == l[:2]: continue
+        # two yarn overs side by side make one big hole
+        two = f['path'][i + 1:i + 2] and f['path'][i + 1][:2] == l[:2]; x, y = ((X[(T == i) | (T == i + 1) & bool(two)][:, :2].mean(0) - lo) * res).astype(int); r = int((1.2 if two else .8) * res); y0, x0 = max(0, y - r), max(0, x - r); w = D[y0:y + r, x0:x + r]; k = np.unravel_index(w.argmax(), w.shape); out[l] = np.array([x0 + k[1], y0 + k[0]]) / res + lo
     return out
 
-_made = {}
-def made(name, w, h, wide=1.3, tall=1.4):
+_made = {}; OVERS = 1.8, 1.4                                     # yarn in a yarn over, in stitch widths: knitters differ, and it changes how the lace hangs, so both are tried
+def made(name, w, h, over=OVERS[0], wide=1., tall=1.2):
     """A piece of the pattern w repeats wide and h high, pulled into shape. -> f, X, T, holes"""
-    if (name, w, h) not in _made:
+    if (name, w, h, over) not in _made:
         from relax import relax
-        a, rows = KNOWN[name]; b = len(rows); f = st.knit(a * w + 4, [f"k2, ({rows[r % b]}) x{w}, k2" if r % 2 == 0 else f"p2, ({rows[r % b]}) x{w}, p2" for r in range(b * h)]); X, T, _ = b3.string(f); X, T = relax(f, X, T, wide, tall, rounds=600); _made[name, w, h] = f, X, T, middle(f, X, T)
-    return _made[name, w, h]
+        a, rows = KNOWN[name]; b = len(rows); f = st.knit(a * w + 4, [f"k2, ({rows[r % b]}) x{w}, k2" if r % 2 == 0 else f"p2, ({rows[r % b]}) x{w}, p2" for r in range(b * h)]); X, T, _ = b3.string(f); X, T = relax(f, X, T, wide, tall, rounds=600, over=over); _made[name, w, h, over] = f, X, T, middle(f, X, T)
+    return _made[name, w, h, over]
 
-_tile = {}
-def tiled(name, w, h):
+_tile = {}; TILES = pathlib.Path(__file__).parent / 'examples' / 'lace_tiles.json'
+def tiled(name, w, h, over=OVERS[0]):
     """The same, any size: one repeat from the middle of a small pulled piece, laid side by side. A big piece pulled at once crumples, and in the middle of real lace every repeat looks alike.
     -> path (what stitch each loop is), X, T, holes"""
     a, rows = KNOWN[name]; b = len(rows)
-    if name not in _tile:
-        u, v = 5, -(-10 // b); f, X, T, M = made(name, u, v); at = {}
+    if not _tile and TILES.exists():                             # pulling takes minutes, so the repeats are kept; `python3 lace.py tiles` makes them anew after a change to KNOWN, build3d.py or relax.py
+        for n, t in json.loads(TILES.read_text()).items():
+            n, o = n.rsplit(' @', 1)
+            if KNOWN.get(n) == (t['wide'], t['rows']): _tile[n, float(o)] = {(r, s): (k, np.array(P), None if m is None else np.array(m)) for r, s, k, P, m in t['loops']}, np.array(t['across']), np.array(t['up']), *t['at']
+    if (name, over) not in _tile:
+        u, v = 5, max(3, -(-10 // b)); f, X, T, M = made(name, u, v, over); at = {}
         for i, l in enumerate(f['path']):
             if l[1] < 0 or not 2 <= l[2] < 2 + a * u: continue
             q, s = divmod(l[2] - 2, a); at[u - 1 - q if l[1] % 2 == 0 else q, l[1] // b, l[1] % b, s] = i           # right side rows run right to left
         mean = {k: X[T == i].mean(0) for k, i in at.items()}; inner = lambda k: 0 < k[0] < u - 1 and 1 < k[1] * b + k[2] < b * v - 2; step = lambda i, j: np.median([mean[k[0] + i, k[1] + j, *k[2:]] - mean[k] for k in mean if inner(k) and inner((k[0] + i, k[1] + j, *k[2:]))], 0); dx, dy = step(1, 0), step(0, 1); kx, ky = u // 2, v // 2
-        _tile[name] = {(r, s): (f['path'][at[kx, ky, r, s]][0], X[T == at[kx, ky, r, s]] - kx * dx - ky * dy, M.get(f['path'][at[kx, ky, r, s]])) for r in range(b) for s in range(a)}, dx * [1, 1, 0], dy * [1, 1, 0], kx, ky
-    C, dx, dy, kx, ky = _tile[name]; L, X, T, M = [], [], [], {}
+        _tile[name, over] = {(r, s): (f['path'][at[kx, ky, r, s]][0], X[T == at[kx, ky, r, s]] - kx * dx - ky * dy, M.get(f['path'][at[kx, ky, r, s]])) for r in range(b) for s in range(a)}, dx * [1, 1, 0], dy * [1, 1, 0], kx, ky
+    C, dx, dy, kx, ky = _tile[name, over]; L, X, T, M = [], [], [], {}
     for r in range(b * h):
         for n in range(a * w):
             q, s = divmod(n, a); q = w - 1 - q if r % 2 == 0 else q; kind, P, m = C[r % b, s]; l = (kind, r, n); d = q * dx + r // b * dy; X.append(P + d); T += [len(L)] * len(P); L.append(l)
@@ -102,7 +109,7 @@ def chart(name, M):
     """Where the pattern has its holes. M: from made(). -> {(stitch, row): place in the piece}, and the two steps that lead from hole to hole"""
     a, rows = KNOWN[name]; R = {}
     for l in M: R.setdefault(l[1], []).append(M[l])
-    r0 = min(R); gap = np.median([np.diff(sorted(p[0] for p in v)).mean() for v in R.values()]) / a; mid = {r: np.mean([p[0] for p in v]) for r, v in R.items()}; b = len(rows); off = {r: int(round((mid[r0 + (r - r0) % b] - mid[r0]) / gap)) for r in R}; r1 = sorted(R)[1]          # told from the first repeat: over many rows the columns lean
+    r0 = min(R); gap = np.median([np.diff(sorted(p[0] for p in v)).mean() for v in R.values()]) / a; mid = {r: np.mean([p[0] for p in v]) for r, v in R.items()}; b = len(rows); many = len({r % b for r in R}); off = {r: a / many * min((k for k in range(-3 * many, 3 * many + 1) if (k % many == 0) == ((r - r0) % b == 0)), key=lambda k: abs((mid[r0 + (r - r0) % b] - mid[r0]) / gap / a * many - k)) for r in R}; r1 = sorted(R)[1]          # told from the first repeat: over many rows the columns lean. Rows of holes share the repeat out evenly, by halves of a stitch if need be; they are names of places, how far over the holes really sit is in the piece
     return {(a * k + off[r], r): p for r, v in R.items() for k, p in enumerate(sorted(v, key=lambda p: p[0]))}, np.array([[a, 0], [off[r1], r1 - r0]])
 
 def ways(B, t, u):
@@ -115,10 +122,10 @@ def ways(B, t, u):
         if x[0] > .7 * nx and y[1] < -.7 * ny and .35 < ny / nx < 1.7 and abs(x @ y) < .5 * nx * ny: out.append((abs(x @ y) / nx / ny + abs(np.log(ny / nx / .8)), G))
     return sorted(out, key=lambda g: g[0])
 
-def fit(im, F, sure, H, at, name, thick=.3, D=.6, spread=.17, ang=np.radians(20), G=None):
+def fit(im, F, sure, H, at, name, thick=.3, D=.6, spread=.17, ang=np.radians(20), G=None, over=OVERS[0]):
     """Lays the pattern over the holes at grid places `at`. G: from ways(). -> dict(score, X in the photo, T, f, ...). Score: nats by which the legs seen speak for it."""
     from follow import spots
-    a, rows = KNOWN[name]; b = len(rows); ij = np.array(list(at.values())) @ G; w, h = np.ptp(ij, 0); f, X, T, M = tiled(name, int(-(-w // a)) + 4, int(-(-h // b)) + 3); S = np.zeros(len(X)); W = b3.seen(X, T, S, thick, longest=1.); Y, B = chart(name, M); K = {k: v * [1, -1] for k, v in Y.items()}; ok = []
+    a, rows = KNOWN[name]; b = len(rows); ij = np.array(list(at.values())) @ G; w, h = np.ptp(ij, 0); f, X, T, M = tiled(name, int(-(-w // a)) + 4, int(-(-h // b)) + 3, over); S = np.zeros(len(X)); W = b3.seen(X, T, S, thick, longest=1.); Y, B = chart(name, M); K = {k: v * [1, -1] for k, v in Y.items()}; ok = []
     for m in range(-60, 60):                                     # slide the holes onto the piece, away from its edges
         for n in range(-60, 60):
             q = ij - ij[0] + np.array(min(K)) + [m, n] @ B
@@ -143,17 +150,25 @@ def draw(im, R, size=1000):
         for k in (i - 4, i): cv2.polylines(v, [N[k]], False, tuple(int(x) for x in lut[int(20 + 215 * (k - lo) / (hi - lo + 1))]), w, cv2.LINE_AA, 3) if k in N else None
     return v
 
+def decreases(name):
+    """What sets one mesh apart from another: how it decreases, not in which order or where."""
+    return tuple(s for s in st.parse(KNOWN[name][1][0]) if st.ST[s][0] > 1)
+
 def trace(net_, im):
     """-> the best pattern fitted (see fit), with `lead`: nats by which it beats the best pattern whose decreases lean the other way, and `sure`: may the answer be given?
     None if too few holes lie on a grid. A photo turned on its side fits badly all round and comes out as not sure."""
-    import follow
+    import follow, legnet
     H, G = max(((H, net(H, im.shape)) for H in (holes(im), by_colour(im)) if len(H) > 5), key=lambda x: x[1][0][0] if x[1] else 0, default=(None, []))
     if not G or G[0][0] < .4 or len(G[0][1]) < 12: return None
-    kind = lambda r: 'ssk' in r['name']; net_score = lambda r: r['score'] - r['slots']; at = G[0][1]; W = {m: ways(chart(m, made(m, 3, 3)[3])[1], *G[0][2:]) for m in KNOWN}; W = {m: w[0] for m, w in W.items() if w}
+    kind = lambda r: decreases(r['name']); net_score = lambda r: r['score'] - r['slots']; at = G[0][1]; W = {m: ways(chart(m, tiled(m, 3, 3)[3])[1], *G[0][2:]) for m in KNOWN}; W = {m: w[0] for m, w in W.items() if w}
     if not W: return None
-    low = min(w[0] for w in W.values()); W = {m: w[1] for m, w in W.items() if w[0] < low + .5}; stitch = np.median([np.hypot(*(np.linalg.inv(g) @ np.stack(G[0][2:]))[0]) for g in W.values()]); F, sure = follow.pool(net_, im, [stitch]); R = [r for r in (fit(im, F, sure, H, at, m, G=g) for m, g in W.items()) if r]; R.sort(key=net_score, reverse=True)
+    low = min(w[0] for w in W.values()); W = {m: w[1] for m, w in W.items() if w[0] < low + .5}; size = {m: np.hypot(*(np.linalg.inv(g) @ np.stack(G[0][2:]))[0]) for m, g in W.items()}; p, known, _ = legnet.stitch(net_, im)
+    if known and any(abs(np.log(s / p)) < .3 for s in size.values()): W = {m: W[m] for m, s in size.items() if abs(np.log(s / p)) < .3}          # the same holes can be a mesh of small stitches or of big ones: the legs seen tell their size
+    else: p = np.median(list(size.values()))
+    F, sure = follow.pool(net_, im, [p]); R = [max(r, key=net_score) for r in ([r for r in (fit(im, F, sure, H, at, m, G=g, over=o) for o in OVERS) if r] for m, g in W.items()) if r]; R.sort(key=net_score, reverse=True)
     if not R: return None
-    other = max((net_score(r) for r in R if kind(r) != kind(R[0])), default=-1e9); lead = net_score(R[0]) - other; return dict(R[0], lead=lead, sure=lead >= 3 and net_score(R[0]) > -12, grid=G[0], holes=H, all=[(r['name'], round(net_score(r), 1)) for r in R])
+    other = max((net_score(r) for r in R if kind(r) != kind(R[0])), default=None); lead = 0. if other is None else net_score(R[0]) - other          # nothing to weigh it against: no answer
+    return dict(R[0], lead=lead, sure=lead >= 3 and net_score(R[0]) > -12, grid=G[0], holes=H, stitch=p, known=known, all=[(r['name'], round(net_score(r), 1)) for r in R])
 
 def places(at, c, b):
     """Where the holes round about say grid place b is. -> (x, y), how many of its eight neighbours are holes that were seen"""
@@ -187,8 +202,13 @@ def faults(im):
         out.append(dict(at=c[i], size=H[i, 2] * 1.3, name='a hole the pattern does not have: an accidental yarn over or a dropped stitch'))
     return out
 
+def tile(a): tiled(a[0], 1, 1, a[1]); return _tile[a]
+
 if __name__ == '__main__':                                       # python3 lace.py weights.pth in.jpg out.jpg
     import sys, eval_legs
+    if sys.argv[1:] == ['tiles']:
+        TILES.unlink(missing_ok=True); from concurrent.futures import ProcessPoolExecutor as Pool; J = [(n, o) for n in KNOWN for o in OVERS]; _tile.update(zip(J, Pool().map(tile, J)))
+        TILES.write_text(json.dumps({f'{n} @{o}': dict(wide=KNOWN[n][0], rows=KNOWN[n][1], loops=[(r, s, k, P.round(3).tolist(), None if m is None else np.round(m, 3).tolist()) for (r, s), (k, P, m) in C.items()], across=dx.tolist(), up=dy.tolist(), at=[kx, ky]) for (n, o), (C, dx, dy, kx, ky) in _tile.items()})); sys.exit()
     im = cv2.imread(sys.argv[2]); R = trace(eval_legs.load(sys.argv[1]), im)
     if R is None: sys.exit("can't tell: the holes don't lie on a grid, or there are fewer than 12")
     cv2.imwrite(sys.argv[3], draw(im, R)); print(len(R['grid'][1]), 'holes on the grid;', 'pattern: ' + R['name'] if R['sure'] else "can't tell which way the decreases lean", R['all'])

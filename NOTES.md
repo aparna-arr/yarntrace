@@ -169,7 +169,7 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Runs: all three in one photo and all three in another marked, each in pieces; one purl-like column also marked. In the photo with runs one sound spot was called a mistake (dark purple yarn).
 - Sound knitting: 17 crops of 15 training photos plus 3 blog photos. No mistake named on the 14 that are followed surely enough to judge; 6 declined.
 - Shawl: 4 crops at the loose strands, all "can't tell". follow.py reads plain knitting only, so the count needs a lace version first.
-- Wikimedia has one openly licensed photo of a run (File:Szemlefutas vetulekrendszeru kotott kelmeben.jpg, CC BY-SA 4.0, name has accents); download refused with 429 three times. Use it as the first blind test.
+- Correction: the Wikimedia file Szemlefutas (CC BY-SA 4.0) is a diagram of a run, not a photo. It shows the strands lying straight across, as KNITTING.md says. No use as a blind test.
 
 ## First blind test of faults.py, and faster tracing (2026-12-22)
 - Photos: 10 crops with a stated dropped stitch or run, 6 of sound knitting, from posts not used before. Links only, nothing copied: closeknitportland 2010/07 (drop-it), knitterspride 2019/04 (fixing-3-common-mistakes), dianne-jones 2012/10 (how-to-pick-up), handmadebystefanie (fix live mistakes, dropped), TECHknitting posts 42 and 43. Crops picked before running.
@@ -198,3 +198,20 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Shawl: no marks on 4 crops, "can't tell" on 6. The dropped column is not found: beside it the grid is too crooked. A count round the spot like faults.walk, on the lace grid, is the next step.
 - Tried and dropped: letting `net` itself allow rows that take turns. It helped a drawing and gave one wrong sure answer on the shawl.
 - No true yarn paths marked on openly licensed lace yet: the ones at hand are patterns the tracer can't build, so marks would test nothing. First add the double yarn over and double decrease meshes; the swatches above have both.
+
+## Double yarn overs, double decreases, and how far lace is stretched (2026-12-22)
+- Added to KNOWN from the written patterns of swatches 2 to 4 (jolieaelder 2015/08): centred double decrease with double yarn over; k2tog, ssk pair with double yarn over; the same pair as ssk, k2tog. Second yarn over of a pair is worked k then p on the way back.
+- A repeat must start where the decreases don't straddle it. First version of the pair worked k2tog into the k2tog and ssk column below; in the real pattern each decrease takes one decrease and one yarn over. Fixing that alone moved the score of the right pattern from -65 to +16.
+- relax.py: big pieces crumpled because the stretch was put on the frame only and took too long to reach the middle. Now the whole piece is stretched step by step.
+- relax.py: early in the pull strands slipped through each other in the pair patterns (3 to 4 places in the middle). Now every slip is found and taken back: 0 left, both pair pieces come out as one unknotted strand. The cdd piece is miscrossed at its slanting edges only; its middle is right and only the middle is used.
+- Stretch was too strong (1.3 x 1.4, 2.6 of yarn per yarn over). 1.0 x 1.2 with 1.4 or 1.8 fits every swatch and most shawl crops better. Chosen on these photos. Both lengths are tried, the better one counts.
+- The same holes can be a mesh of small or big stitches. legnet.stitch tells the size; patterns more than a third off are left out.
+- No other lean to compare with: never sure. (A sideways shawl crop had been wrongly sure.)
+- Pulled repeats are kept in examples/lace_tiles.json: `python3 lace.py tiles` after a change to KNOWN, build3d.py or relax.py.
+- Results, swatches seen while building: 1 k2tog lead 17, 2 cdd lead 91, 3 k2tog, ssk lead 8: sure and right. 4 (ssk, k2tog): can't tell, the wrong order leads by 2.8, just under the limit of 3. 5 and 6 (3 into 2 decrease, not in KNOWN): not claimed. Shawl 4 of 10 sure, all ssk. Mirrored, shrunk, tilted, cut copies: 20 sure, 20 right. The order inside a pair is the weak spot.
+- Real strands: 38 marked by eye before looking at the string (examples/lace_paths.json, eval_lace.py). The string, placed by the holes alone, runs along 32 (15 of 18, 17 of 20); laid elsewhere at random 17. Misses: the purl bumps above the holes sit about a quarter stitch higher in the photo, and single legs beside the holes.
+- Not blind. Next: lace photos with stated patterns from another source, untouched code.
+
+## Shawl's dropped column
+- Counting round it can't work: the drop runs up to the needle, so there is no knitting above to count. Free stitches on the needle would have to be counted instead.
+- Tried and dropped: "a patch much bigger than the holes round about". Marks the gap in 5 of 9 views, but also background beside the needle, swatch 1, and wrong places in 6 of 16 plain knitting photos.

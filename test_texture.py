@@ -59,7 +59,15 @@ def test_columns_leaning_far_over_are_not_believed():
 
 def test_two_sizes_that_disagree_give_no_answer(monkeypatch):
     """The large size says garter, not surely enough; the likely size says something else."""
-    import legnet
     say = {80.: dict(sure=True, share=.5, nats=60., name='garter stitch, stretched'), 50.: dict(sure=True, share=.48, nats=40., name='rows'), 51.: dict(sure=True, share=.48, nats=40., name='garter stitch, stretched')}
-    monkeypatch.setattr(tx, 'marks', lambda net, im, z: (np.zeros((20, 2)), np.zeros(20), np.ones(20), z)); monkeypatch.setattr(tx, 'read', lambda c, a, w, z, *_: dict(say[z])); monkeypatch.setattr(legnet, 'sizes', lambda *_: ([50.], True, {}))
-    for small, sure in ((50., False), (51., True)): monkeypatch.setattr(legnet, 'span', lambda *_: [80., small]); assert tx.whole(None, np.zeros((9, 9, 3)))['sure'] == sure
+    monkeypatch.setattr(tx, 'marks', lambda net, im, z: (np.zeros((20, 2)), np.zeros(20), np.ones(20), z)); monkeypatch.setattr(tx, 'read', lambda c, a, w, z, *_: dict(say[z]))
+    for small, sure in ((50., False), (51., True)): assert tx.whole([tx.marks(None, None, z) for z in (80., small)], 9, 9)['sure'] == sure
+
+@pytest.mark.parametrize('faces, row', [((C + (R > 7)) % 2, 8), ((C + 2 * (R > 6)) // 2 % 2, 7), (C % 2, None), (C // 2 % 2, None), (0 * R, None), (R % 2, None), ((R + C) % 2, None)])
+def test_ribbing_out_of_step(faces, row):
+    """Knit and purl swap from one row on. Found in its place, and not where there is none."""
+    import step
+    K = step.read(*shown(faces, turn=2.))
+    if row is None: assert K is None; return
+    assert abs(K['step']['row'] - row) <= 1 and ', out of step by ' in K['name']; F, n = K['faces'], K['step']['row']; assert (F[:n] == F[0]).all() and (F[n:] == F[-1]).all() and (F[0] != F[-1]).all()
+    assert f3.one_strand(K['X'], f3.crossings(K['X'], K['T'])) if len(K['X']) < 1500 else True

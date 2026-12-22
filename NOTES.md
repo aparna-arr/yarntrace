@@ -315,3 +315,17 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Slower: up to four readings a photo when unsure, 1 to 3 minutes.
 - Still can't tell: k2, p2 in plied yarn with columns that bend; purl side in a strip of under 4 rows.
 - Next: ribbing out of step from some row on; photos turned over 30 degrees; fabric with two textures in one photo.
+
+## Ribbing out of step from some row on: step.py (2026-12-22, late)
+- What happens: a row is begun with the wrong stitch, or on the wrong side, and from there on every knit column goes on as a purl column. The columns themselves can't move: each loop comes through the one below. So knit columns standing over the gaps of those below mean swapped knit and purl, and also show that there are purl columns in the gaps, even where none is in sight.
+- Why it wasn't found: one grid over the whole patch. It slid over, or saw plain knitting. Bands of 3 stitch sizes that lie wholly on one side fit k1, p1 with 40 to 50 nats, bands across the row 8 to 25.
+- `find`: ribbing fitted to bands in up to 6 strips across the photo; two bands above each other with the same repeat, offset .3 to .5 of a repeat, bands between them worse. The strips (at least 2, and half of them) have to agree about height and offset; together 50 nats. `height`: the row where the marks go over from one ribbing to the other. `read`: grid below, the grid above started from it, each knit column on its purl column; one string right through. Columns whose halves miss each other by .6 stitch sideways are marked as not inside.
+- Known cuff (Cockleshell): right row, k1, p1, 67 nats (tight crop), 93 (loose crop).
+- Unseen, once: 1 step, missed; 6 without a step, none reported. Cause of the miss: the likely stitch size was too large (52 px; at 24 to 42 px the step gets 69 to 150 nats). Now every size from legnet.sizes is tried, and .85 of it: found, 122 nats. Not blind any more.
+- Same run, not about steps: the sound cuff is called "k6, p2 to 3" (wrong, share .57; it is k1, p1), and ribbing joined to plain knitting is called "knit stitches only". Both open.
+- False alarms on earlier photos (none has a step): 117 with the first version: 0, next best 44 nats (garter, no longer tried). The 63 of them on which the finished program looks for a step, with all sizes: 0, not even below the limit.
+- Built fabric: 8 of 8 steps found, within one row (the cast-on edge counts as a row). No step claimed in ribbing, plain, garter, seed.
+- Marks of 10 real ribbing photos with the upper half moved over by half a repeat: 4 found (k1, p1; k2, p2 twice; one more ribbing only just, 51 nats), 0 false before the move. Missed: photos with under 6 stitches in height or 5 across, and k3, p3 (a strip holds under two repeats).
+- Limits: only half a repeat (k2, p2 one stitch over isn't looked for); a step that starts in the middle of a row; the string over the far right of the cuff.
+- Not a mistake but looks alike: stitches picked up and knitted the other way sit half a STITCH over, a quarter of a k1, p1 repeat, under the limit.
+- Next: wrong sizes in drawn-in k1, p1 (called k6, p2); two textures in one photo; photos turned over 30 degrees.

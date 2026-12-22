@@ -171,11 +171,15 @@ def starts(c, a, w, p, H, W, near=30):
     for q in sorted(S, key=lambda q: -q[0]): best.setdefault(None if q[3] is None else (len(q[3]), int((q[3][:, 1:] == [0, 1]).all(1).sum())), q)
     S = list(best.values()); return [q for q in S if q[0] > S[0][0] - near][:3]
 
-def cover(c, a, w, H, W, start):
-    """Grids for the whole photo (H x W) from its marks: carries a start on from patch to patch, letting it bend. -> dict(patches: [(centre, grid, nats per mark)], ...)"""
+def cover(c, a, w, H, W, start, more=()):
+    """Grids for the whole photo (H x W) from its marks: carries a start on from patch to patch, letting it bend. more: further places to go on from, [(centre, grid)], on the same grid lines. -> dict(patches: [(centre, grid, nats per mark)], ...)"""
     v, m, G, D = start; P = np.hypot(*G[1]); r = min(3 * P, min(H, W) / 2); step = 1.5 * P; I, size = patch(c, m, r, H, W)
     if I.sum() < 6: return None                                  # the stitches came out so small that next to nothing is left round the start
-    tight = 1 if D is None else D[:, 0].max(); first = climb(G, c[I], a[I], w[I], size, P * tight, W=D); done = {(0, 0): (m, first[1], first[0] / max(w[I].sum(), 1))}; todo = [(0, 0)]
+    tight = 1 if D is None else D[:, 0].max(); first = climb(G, c[I], a[I], w[I], size, P * tight, W=D); done = {(0, 0): (m, first[1], first[0] / max(w[I].sum(), 1))}
+    for n, B in more:
+        q = tuple(np.round((n - m) / step).astype(int).tolist()); I, size = patch(c, n, r, H, W)
+        if q not in done and w[I].sum() >= 8: u, B = climb(B, c[I], a[I], w[I], size, P * tight, start=.06, keep=25., W=D); done[q] = n, B, u / w[I].sum()
+    todo = list(done)
     while todo:                                                  # best explained patches first
         k = max(todo, key=lambda q: done[q][2]); todo.remove(k); _, G, g = done[k]
         if g < .1: continue
@@ -245,18 +249,25 @@ TWIST = np.radians(20)                                            # knitting yar
 
 def trace(net, im, p=None):
     """-> dict: name, sure (may it be believed), X, T, f: the yarn as one string (x, y in the photo, z towards the viewer, in stitches), faces, odd: stitches that look the other way round than the repeat says. None if nothing fits, or for lace."""
-    import lace
-    R = whole(net, im, p)
+    import lace, legnet
+    Z = legnet.sizes(net, im) if p is None else None; M = [marks(net, im, z) for z in ([p] if p else legnet.span(*Z[::2]))]; R = whole(M, *im.shape[:2])
+    if not (R and R['sure'] and (R['share'] > .9 or 'ribbing' not in R['name'] and 'knit stitches only' not in R['name'])): R = stepped([marks(net, im, z) for z in sorted({q * f for q in ([p] if p else Z[0]) for f in (1, .85)}) if z > 12], *im.shape[:2]) or R          # ribbing out of step; a grid that fits all over, or rows of purl, leave no room for that. Short bands need the right size, and the likely one is often too large for drawn-in ribbing, so smaller ones are tried too
     if not any(g[0] >= .5 and len(g[1]) >= 12 for g, _ in lace.grids(im)) or R and R['sure'] and R['share'] > .9 and np.ptp(R['faces']) == 0: return R
     return None                                                  # holes in a grid are yarn overs: lace.py. In plain fabric the dark gaps between stitches can look the same, but there the stitches fit all over; ladders of holes between knit columns pass for ribbing, so ribbing isn't let through
 
-def whole(net, im, p=None):
-    """The reading of the photo at the size and twist that fit: trace() without the check for lace."""
-    import legnet
-    Z = [p] if p else legnet.span(*legnet.sizes(net, im)[::2]); M = [marks(net, im, z) for z in Z]; best = {}; weak = None
+def stepped(M, H, W):
+    """Ribbing that changes step at some row: step.py. The clearest of the sizes and twists."""
+    import step
+    A = [(q['proof'], n, t) for n, (c, a, w, z) in enumerate(M) for t in (0., TWIST) for q in [step.find(c, a - t, w, z, H, W)] if q]
+    if not A: return None
+    _, n, t = max(A); c, a, w, z = M[n]; return step.read(c, a - t, w, z, H, W)
+
+def whole(M, H, W):
+    """The reading of the photo at the size and twist that fit, from its marks at each size: trace() without the check for lace and for a step."""
+    best = {}; weak = None
     for twist in (0., TWIST):                                    # close up, the marks are strands of the yarn rather than the yarn
         for n, (c, a, w, z) in enumerate(M):
-            R = read(c, a - twist, w, z, *im.shape[:2]) if len(c) else None
+            R = read(c, a - twist, w, z, H, W) if len(c) else None
             if R and R['sure'] and (n not in best or R['nats'] > best[n]['nats']) and weak in (None, R['name'].split(' to ')[0]):
                 if n == len(M) - 1 or R['share'] > .55: return R    # there are fewer stray marks at the larger size, so more is asked of it
                 weak = R['name'].split(' to ')[0]                # not enough to believe by itself, but enough to doubt a reading that says something else

@@ -316,5 +316,94 @@
     "after": "purl side or garter stitch"
    }
   ]
+ },
+ "step": {
+  "about": "ribbing out of step, run once with the first version of step.py (blind); after: with smaller stitch sizes tried too",
+  "swatches": [
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/kaycockleshellsleeves.jpg",
+    "crop": [
+     60,
+     100,
+     680,
+     285
+    ],
+    "stated": "k1, p1 cuff, one stitch out of step from one row on",
+    "blind": null,
+    "after": "step at the right row"
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/kaycockleshellsleeves.jpg",
+    "crop": [
+     60,
+     560,
+     640,
+     400
+    ],
+    "stated": "k1, p1 cuff, in step",
+    "blind": "WRONG: ribbing k6, p2 to 3 (no step)",
+    "after": "the same"
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/kaycockleshellcorrectsleeve.jpg",
+    "crop": [
+     90,
+     120,
+     610,
+     400
+    ],
+    "stated": "k1, p1 cuff, in step",
+    "blind": null,
+    "after": null
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/sites/1/2022/01/1x1.jpg",
+    "crop": [
+     0,
+     0,
+     470,
+     603
+    ],
+    "stated": "k1, p1 ribbing below plain knitting",
+    "blind": "knit stitches only (half right)",
+    "after": "the same"
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/3x2.jpg",
+    "crop": [
+     0,
+     0,
+     450,
+     600
+    ],
+    "stated": "k3, p2 ribbing below plain knitting",
+    "blind": "knit stitches only (half right)",
+    "after": "the same"
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Top-Down-Before.jpg",
+    "crop": [
+     0,
+     0,
+     465,
+     602
+    ],
+    "stated": "k1, p1 ribbing above plain knitting",
+    "blind": "knit stitches only (half right)",
+    "after": "the same"
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Top-Down-After.jpg",
+    "crop": [
+     0,
+     0,
+     490,
+     601
+    ],
+    "stated": "k1, p1 ribbing above plain knitting",
+    "blind": "knit stitches only (half right)",
+    "after": "the same"
+   }
+  ]
  }
 }

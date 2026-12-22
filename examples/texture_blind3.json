@@ -227,5 +227,94 @@
     "blind": null
    }
   ]
+ },
+ "purl side": {
+  "note": "Stated by the source (Kate Atherley and Patty Lyons on Modern Daily Knitting, oolongknits). Unseen, run once after the size rule. after: once dark gaps between stitches no longer counted as lace, so not blind.",
+  "swatches": [
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley.Measure.1.knit_stitch.jpeg",
+    "crop": [
+     0,
+     0,
+     800,
+     570
+    ],
+    "stated": "knit",
+    "blind": null,
+    "after": "knit stitches only"
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley.Measure.2.rev_st_st_st.jpeg",
+    "crop": [
+     0,
+     0,
+     800,
+     515
+    ],
+    "stated": "purl side",
+    "blind": "purl side or garter stitch",
+    "after": "purl side or garter stitch"
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley.Measure.3.knit_st_in_garter.jpeg",
+    "crop": [
+     60,
+     150,
+     600,
+     440
+    ],
+    "stated": "garter",
+    "blind": "garter stitch, stretched",
+    "after": null
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley.Measure.6.garter_count_ridges.jpeg",
+    "crop": [
+     150,
+     60,
+     500,
+     440
+    ],
+    "stated": "garter",
+    "blind": "garter stitch, pulled together",
+    "after": "garter stitch, pulled together"
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/3.-Bamboo-purlbumps-plyons.jpg",
+    "crop": [
+     60,
+     150,
+     250,
+     200
+    ],
+    "stated": "purl side",
+    "blind": null,
+    "after": "purl side or garter stitch"
+   },
+   {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgsDv8dMzKvXzIAWWRUZaGsoV3TaPweeDuRFGl4yJKbHfH7-IMQqTi5r_tKVa6IELp_HBunRZqxeQ50Y_X4pC1hccjt4OSfcAwDz0lXSeVafcgeZtghanw5Ob5GPoFqP5vRCq4o0geIYv0/s1600/R0015058.jpg",
+    "crop": [
+     500,
+     300,
+     600,
+     600
+    ],
+    "stated": "knit",
+    "blind": null,
+    "after": "knit stitches only"
+   },
+   {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiUI35_ixFAwVdUvHTZx371-N_cVIzeX-zzSvPMVzvvsjjM1KWHJfoMAQQkMfTTnfawNwWTi0hzJJvW6B1fgYHCna-Bok3x5bOjAoDp-DmK1w16HuNXzQ3qUFRd_L1JxhOxzIXYdOER4HQ/s1600/R0015057.jpg",
+    "crop": [
+     500,
+     300,
+     600,
+     600
+    ],
+    "stated": "purl side",
+    "blind": "purl side or garter stitch",
+    "after": "purl side or garter stitch"
+   }
+  ]
  }
 }

@@ -303,4 +303,15 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Unseen, 4 crops of 2 swatches in plied yarn, run once: 2 claims, both right (knit; k3, p2 as "k3, p1 to 2"); k2, p2 and purl side can't tell. k3, p2 in `f3x2` reads right but stays unsure.
 - Slower when unsure: up to twice the time.
 - Not handled: yarn plied the other way; mirrored photos.
-- Next: purl side in plied yarn; ribbing out of step from some row on; photos turned over 30 degrees.
+
+## Purl side in thick yarn, and which size to read at (2026-12-22, night)
+- Purl bumps of plied yarn were read at too small a size: right at 75 to 95 px a stitch, not at 50 to 60. The network marks strands at the small end of its range and stitches at the large end.
+- `legnet.span`: the texture is read first at the largest size at which the marks are still dense (80% of the most), then at the likely size. Without twist first, then with. The first sure reading counts; .55 nats per mark are asked at the large size, .4 at the likely one.
+- On 57 earlier photos where the size changes: nats per mark mostly up (k2, p1 swatch 1.84 to 2.14, plain 1.24 to 2.07). Newly right: k1, p2 swatch, purl side in green plied yarn, two plain ones.
+- A repeat must be seen one and a half times. Three columns of a close-up had been called k2, p1.
+- Unseen, stitch stated by the source, run once: 7 crops, 4 answers, all right (purl side twice as "purl side or garter", garter twice). The other 3 (knit twice, purl side) were passed to lace: dark gaps between stitches lay on a grid. Now plain fabric that fits all over (over .9 nats per mark, all knit or all purl) isn't taken for lace: these 3 read right (not blind). Ribbing isn't let through, a ladder lace fits it too well (1.4). Lace crops never got past .42 with a sure all-knit reading.
+- 116 photos and crops with the final search, not blind. It turned up two wrong answers, both "knit stitches only": a lace mesh turned 35 degrees and k2, p2 in plied yarn. Since then: columns may lean 30 degrees at most; at the large size .55 nats per mark are asked, and a weaker sure reading there blocks another answer from the smaller size. Both are "can't tell" now, and so are two that were right (a garter close-up from the unseen set, a plain one leaning 34 degrees).
+- Left standing, doubtful: open-work with knit columns (training photo) as "knit stitches only"; broken rib as k1, p2.
+- Slower: up to four readings a photo when unsure, 1 to 3 minutes.
+- Still can't tell: k2, p2 in plied yarn with columns that bend; purl side in a strip of under 4 rows.
+- Next: ribbing out of step from some row on; photos turned over 30 degrees; fabric with two textures in one photo.

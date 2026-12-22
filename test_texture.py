@@ -52,4 +52,14 @@ def test_a_repeat_only_partly_in_the_photo_still_gets_a_name():
 
 def test_marks_on_the_strands_of_plied_yarn(monkeypatch):
     """Close up the network marks the strands, which slant across the yarn to one side all over. The first reading then isn't sure and the twist has to be taken out."""
-    c, a, w, p, H, W = shown(C // 2 % 2, turn=0.); monkeypatch.setattr(tx, 'marks', lambda *_: (c, a + np.radians(28), w, p)); R = tx.trace(None, np.random.default_rng(0).integers(100, 130, (int(H), int(W), 3), np.uint8)); assert R['sure'] and R['name'].split(' to ')[0] in ('ribbing: k2, p2', 'ribbing: k2, p1')
+    c, a, w, p, H, W = shown(C // 2 % 2, turn=0.); monkeypatch.setattr(tx, 'marks', lambda *_: (c, a + np.radians(28), w, p)); R = tx.trace(None, np.random.default_rng(0).integers(100, 130, (int(H), int(W), 3), np.uint8), p); assert R['sure'] and R['name'].split(' to ')[0] in ('ribbing: k2, p2', 'ribbing: k2, p1')
+
+def test_columns_leaning_far_over_are_not_believed():
+    K = tx.read(*shown(0 * R, turn=36.)); assert not K or not K['sure']
+
+def test_two_sizes_that_disagree_give_no_answer(monkeypatch):
+    """The large size says garter, not surely enough; the likely size says something else."""
+    import legnet
+    say = {80.: dict(sure=True, share=.5, nats=60., name='garter stitch, stretched'), 50.: dict(sure=True, share=.48, nats=40., name='rows'), 51.: dict(sure=True, share=.48, nats=40., name='garter stitch, stretched')}
+    monkeypatch.setattr(tx, 'marks', lambda net, im, z: (np.zeros((20, 2)), np.zeros(20), np.ones(20), z)); monkeypatch.setattr(tx, 'read', lambda c, a, w, z, *_: dict(say[z])); monkeypatch.setattr(legnet, 'sizes', lambda *_: ([50.], True, {}))
+    for small, sure in ((50., False), (51., True)): monkeypatch.setattr(legnet, 'span', lambda *_: [80., small]); assert tx.whole(None, np.zeros((9, 9, 3)))['sure'] == sure

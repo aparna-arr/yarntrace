@@ -90,6 +90,10 @@ def sizes(net, im, lo=11., steps=1.3):
         V.append(np.mean(sorted(v)[-3:]))                          # the clearest parts of the photo
     return *judge(P, V), dict(zip(P.round(1).tolist(), np.round(V, 3).tolist()))
 
+def span(Z, V):
+    """From sizes: the largest size at which the marks are still dense, if that is well above the likely one, then the likely one. There the network sees stitches and few of the strands."""
+    P, V = np.array(list(V)), np.array(list(V.values())); m = .8 * V.max(); k = int(np.flatnonzero(V >= m)[-1]); big = float(P[k] if k == len(V) - 1 or not m else P[k] * (P[k + 1] / P[k]) ** ((V[k] - m) / (V[k] - V[k + 1]))); return ([big] if big > 1.2 * Z[0] else []) + Z[:1]
+
 def stitch(net, im): Z, sure, V = sizes(net, im); return Z[0], sure, V
 
 def column(legs, bars=()):

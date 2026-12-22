@@ -67,18 +67,30 @@ def find(net, im, pitch, thr=.3, sizes=(1., 1.3, 1.7)):
         out.append(c); cell.setdefault(tuple(at[n]), []).append(n)
     return dict(fragments=[l for _, b, l in out if not b], bars=[l for _, b, l in out if b], strength=[v for v, b, _ in out if not b], bar_strength=[v for v, b, _ in out if b], joins=[], width=.3 * pitch)
 
-def stitch(net, im, lo=11., steps=1.3):
+END = 1.45                                                       # the marks are down to half at this many times the stitch width (1.3 to 1.55 on 22 of 26 photos that are read surely)
+
+def judge(P, V):
+    """Stitch sizes from how dense the marks are (V) when the photo is shown as if stitches were P px wide. -> as sizes"""
+    V = np.array(V); K = [k for k in range(1, len(V) - 1) if V[k] >= V[k - 1] and V[k] > V[k + 1] and V[k] > .1]; i = max(K, key=lambda k: V[k]) if K else int(np.argmax(V)); d = 0.; sure = bool(K)          # a true size is a peak; noise only grows towards the smallest size
+    if 0 < i < len(V) - 1: a, b, c = V[i - 1:i + 2]; d = .5 * (a - c) / (a - 2 * b + c) if a - 2 * b + c else 0.
+    Z = [P[i] * (P[1] / P[0]) ** d]; k = int(np.flatnonzero(V >= V.max() / 2)[-1]) if V.max() > 0 else len(V) - 1
+    if k < len(V) - 1:                                           # shown too large, the strands of thick yarn pass for legs; shown too small, nothing does. So the large end tells the size where the peak is off
+        end = P[k] * (P[1] / P[0]) ** ((V[k] - V.max() / 2) / (V[k] - V[k + 1])) / END; Z = [end] + Z if end > 1.2 * Z[0] else Z          # or the picture holds two sizes, as a close-up set into it does
+    return [float(z) for z in Z], sure
+
+def sizes(net, im, lo=11., steps=1.3):
     """Stitch width in px, found by the network: its marks are densest and surest when the photo is shown at the size it learned.
-    grid.py needs a regular fabric; this also works where holes repeat instead of stitches."""
+    grid.py needs a regular fabric; this also works where holes repeat instead of stitches.
+    -> ([the likely size, another if there is doubt], is there a peak at all, {size: how dense})"""
     h, w = im.shape[:2]; P = np.geomspace(lo, min(h, w) / 2.2, max(2, int(round(np.log(min(h, w) / 2.2 / lo) / np.log(steps))) + 1)); V = []
     for p in P:
         s = int(min(6 * p, h, w)); v = []; X, Y = (sorted({int(round(c * (n - s))) for c in ((.5,) if n < 1.6 * s else (.2, .5, .8))}) for n in (w, h)); T = [(x, y) for y in Y for x in X]
         for x, y in T[::2] if len(T) > 5 else T:
             M = maps(net, cv2.resize(im[y:y + s, x:x + s], None, fx=PITCH / p, fy=PITCH / p, interpolation=cv2.INTER_AREA if p > PITCH else cv2.INTER_CUBIC), ((0, 0),)); g = cv2.GaussianBlur(M[0], (0, 0), .7); v.append(g[(g == cv2.dilate(g, np.ones((3, 3)))) & (g > .3)].sum() / (s / p) ** 2)
         V.append(np.mean(sorted(v)[-3:]))                          # the clearest parts of the photo
-    V = np.array(V); K = [k for k in range(1, len(V) - 1) if V[k] >= V[k - 1] and V[k] > V[k + 1] and V[k] > .1]; i = max(K, key=lambda k: V[k]) if K else int(np.argmax(V)); d = 0.; sure = bool(K)          # a true size is a peak; noise only grows towards the smallest size
-    if 0 < i < len(V) - 1: a, b, c = V[i - 1:i + 2]; d = .5 * (a - c) / (a - 2 * b + c) if a - 2 * b + c else 0.
-    return float(P[i] * (P[1] / P[0]) ** d), sure, dict(zip(P.round(1).tolist(), V.round(3).tolist()))
+    return *judge(P, V), dict(zip(P.round(1).tolist(), np.round(V, 3).tolist()))
+
+def stitch(net, im): Z, sure, V = sizes(net, im); return Z[0], sure, V
 
 def column(legs, bars=()):
     """Unit vector up the column, and 0..1 how well the marks agree on it. Two legs of a V lean equally to both sides of it, and bars lie across it."""

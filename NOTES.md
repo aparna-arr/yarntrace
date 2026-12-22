@@ -285,3 +285,12 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Tried and taken back: letting ribbing with a grid of dark gaps past the lace check. A ladder lace (ssk, yo twice, k2tog) then came out as k2, p1 ribbing.
 - Next: ribbing out of step from some row on; turned photos (over 30 degrees); a run whose strands hang in arcs (Atherley's marker photo) isn't seen as a run.
 - `name` crashed on a 2 by 2 repeat only partly in the photo: fixed.
+
+## Stitch size in thick yarn (2026-12-22, night)
+- The size was taken where the network's marks are densest. In thick or loosely spun yarn the strands inside the yarn look like legs when the photo is shown too large, which adds marks at small sizes: k1, p1 with stitches of 22 px came out at 11, k3, p2 with 63 at 44.
+- Shown too small, nothing looks like a leg. So the size at which the marks are down to half doesn't depend on the yarn. On photos read surely it is 1.3 to 1.55 times the densest size (22 of 26). `legnet.judge`: that size / 1.45 is used where it is more than 1.2 times the densest.
+- Result on the 25 of about 90 photos where it is off by 1.1 or more: no wrong claims; the unseen k1, p1 in thick yarn (`pq`) now reads k1, p1 to 2, lead 275 nats, but .31 nats per mark is under the .4 needed, so still "can't tell"; one plain knitting photo more is read; k3, p2 comes out as k3, p1, not sure. Not blind: these photos showed the fault.
+- Limit 1.2 instead of 1.1: at 1.1 one right answer was lost. Picked on the same photos.
+- Lace and shawl, 23 crops, 8 with another size: sure answers unchanged. Two known patterns now come first (cdd, 3 between; ladder), not sure.
+- follow.py tries both sizes: a picture with close-ups set into an overview holds two, and the larger alone lost the overview. Marked rows: 45 steps right, 0 wrong where sure, as before. 15 photos with a changed size: no mistake named.
+- Next: why ribbing in thick yarn stays under .4 nats per mark (marks on strands count against the grid); ribbing out of step from some row on; photos turned over 30 degrees.

@@ -27,3 +27,8 @@ def test_bars_are_told_by_direction():
     L = [np.array([[x, y], [x + s * 8, y + 25.]]) for x in range(0, 90, 30) for y in (0, 30) for s in (-1, 1)]; B = [np.array([[0, 50.], [25, 52]])]
     R = legnet.sort_kinds(dict(fragments=L + B, bars=[]), np.array([30., 0])); assert len(R['bars']) == 1 and len(R['fragments']) == 12
     P = [b[:, ::1] + [0, k * 9] for b in B for k in range(8)]; assert abs(legnet.column([], P)[0][1]) > .99       # purl side: only bars, the column is still upright
+
+def test_stitch_size_where_strands_pass_for_legs():
+    """Measured on two ribbing photos: one with stitches about 22 px wide whose yarn shows its strands, one where they don't disturb."""
+    (z, *_), known = legnet.judge(np.geomspace(11, 60, 7), [.304, .267, .266, .199, .037, 0, 0]); assert 18 < z < 25 and not known
+    Z, known = legnet.judge(np.geomspace(11, 190.9, 12), [.275, .391, .582, .814, 1.092, .46, 0, 0, 0, 0, 0, 0]); assert len(Z) == 1 and 27 < Z[0] < 32 and known

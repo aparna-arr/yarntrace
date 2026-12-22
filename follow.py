@@ -177,12 +177,12 @@ def steps(im, F, sure, p):
 def trace(net, im, tried=None):
     """Many readings of stitch size and row direction are fitted; the one in which knitting explains the photo best wins. sure: nats per leg of the build; low means the photo can't tell."""
     import grid
-    p = float(np.hypot(*legnet.trace(net, im, joins=False)['pitch'])); Z = [p]
+    N, known, _ = legnet.sizes(net, im); N = [float(np.hypot(*legnet.trace(net, im, q, joins=False)['pitch'])) for q in (N if known else [None])]; p = N[0]; Z = N[:]
     for _, x, y in grid.shifts(im, 6, 6):
         n = np.hypot(x, y)
         if .5 * p < n < 2 * p and all(abs(np.log(n / z)) > .25 for z in Z): Z.append(n)
     F, sure = pool(net, im, Z); best, done = [], []
-    for t in [None, *steps(im, F, sure, p)] if len(F) > 5 else []:
+    for p, t in [(q, t) for q in N for t in [None, *steps(im, F, sure, q)]] if len(F) > 5 else []:
       for rho in (True, False):
         E, *_, P, Q = frame(F, p if t is None else float(np.hypot(*t)), sure, t, rho); q = np.array([*E[0] * 2, np.log(P), np.log(Q)])
         if any(np.abs(q - o).max() < .08 for o in done): continue

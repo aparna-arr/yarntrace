@@ -58,6 +58,14 @@ def test_brick_order_holes_sit_a_third_over():
     """Pulled tight, holes that take turns don't sit halfway between those below. Aelder's swatch of this mesh shows the same thirds."""
     M = lace.made('yo, k2tog moved over', 5, 3)[3]; R = {}; [R.setdefault(l[1], []).append(p[0]) for l, p in M.items()]; rows = sorted(R)[1:-1]; w = np.median([np.diff(sorted(R[r])).mean() for r in rows]); d = np.diff([np.median(R[r]) for r in rows]) / w % 1; assert all(abs(min(x, 1 - x) - .3) < .12 for x in d), d
 
+def test_rows_that_take_turns_make_one_grid():
+    """Each row a third over from the last and back: counted along steady steps, every second row one column on."""
+    c = np.array([[60 + 67 * i + (23 if j % 2 else 0), 420 - 43 * j, 12] for i in range(6) for j in range(9)], float); g = [r for r in lace.net(c, (480, 480))][0]; at, t, u = g[1:]; assert len(at) == 54
+    A = np.array([a for a in at.values()]); odd = c[list(at), :2] - A @ np.stack([t, u]); assert np.ptp(odd, 0).max() < 26          # nothing but the turn itself is left over
+
+def test_small_gaps_are_told_from_holes():
+    H = np.array([[0, 0, r] for r in [10, 11, 12, 10.5, 11.5, 12.5, 4, 5, 4.5, 5.5]]); assert len(lace.big(H)) == 6 and len(lace.big(H[:6])) == 6
+
 def test_grid_is_read_with_rows_across_whatever_steps_were_seen():
     B = np.array([[2, 0], [-1, 2]]); A = np.array([[45., 1], [-1, -22]])
     for q in ([[1, 0], [0, 1]], [[1, 1], [0, 1]], [[0, 1], [1, 1]]): t, u = np.array(q) @ B @ A; G = lace.ways(B, t, u)[0][1]; assert np.allclose(np.abs(np.linalg.inv(G) @ np.stack([t, u])), np.abs(A), atol=1.5)

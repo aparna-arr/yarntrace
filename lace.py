@@ -63,7 +63,33 @@ def net(H, size):
             if len(best) < 4: continue
             A = np.array(list(best.values()), float); X = np.c_[A, np.ones(len(A))]; m, *_ = np.linalg.lstsq(X, c[list(best)], rcond=None); res = np.sqrt(((X @ m - c[list(best)]) ** 2).sum(1).mean()) / p; cells = abs(np.linalg.det(m[:2])); skew = abs(np.linalg.det(m[:2])) / np.hypot(*m[0]) / np.hypot(*m[1]); fill = len(best) * cells / (size[0] * size[1])
             out.append((len(best) / n * np.exp(-(res / .35) ** 2) * min(1, fill / .5) * skew, best, m[0], m[1]))
-    return sorted(out, key=lambda r: -r[0])
+            if skew > .3 and (two := taking_turns(c, best, m[:2])): out.append((len(two) / n * np.exp(-(res / .35) ** 2) * min(1, len(two) * cells / 2 / (size[0] * size[1]) / .5) * skew, *rows_of(c, two), 'turns'))
+    plain = max((r[0] for r in out if len(r) < 5), default=0); return sorted((r[:4] for r in out if len(r) < 5 or r[0] > 1.25 * plain), key=lambda r: -r[0])          # one steady grid if that will do
+
+def taking_turns(c, at, m):
+    """Rows of holes that take turns, each a third over from the last and back, are two grids in one. Finds the second: holes left over that all lie at the same place between the first. -> {hole: (column, row)} for both, or None"""
+    on = list(at); left = [i for i in range(len(c)) if i not in at]; B = np.linalg.inv(m)
+    if len(left) < .5 * len(on): return None
+    near = [on[k] for k in cKDTree(c[on]).query(c[left])[1]]; f = np.array([at[j] for j in near]) + (c[left] - c[near]) @ B; g = f - np.floor(f); d = (g[:, None] - g[None] + .5) % 1 - .5; ok = np.hypot(*np.moveaxis(d, 2, 0)) < .2; k = int(ok.sum(1).argmax()); s = g[k] + d[ok[k], k].mean(0)
+    if not .3 < s[1] < .7: return None
+    two = {i: (a, 2 * b) for i, (a, b) in at.items()}; have = set(two.values())
+    for i, a, e in sorted(zip(left, np.round(f - s).astype(int), np.hypot(*(f - s - np.round(f - s)).T)), key=lambda x: x[2]):
+        q = (int(a[0]), 2 * int(a[1]) + 1)
+        if e < .25 and q not in have: two[i] = q; have.add(q)
+    return two if len(two) >= 1.5 * len(on) else None
+
+def rows_of(c, at):
+    """-> the same places counted along two steady steps, as in chart(), and those steps"""
+    A = np.array(list(at.values()), float); odd = A[:, 1] % 2; m, *_ = np.linalg.lstsq(np.c_[A, np.ones(len(A)), odd], c[list(at)], rcond=None); n = int(round(-2 * m[3] @ m[0] / (m[0] @ m[0]))); return {i: (x + y // 2 * n, y) for i, (x, y) in at.items()}, m[0], m[1] - n * m[0] / 2
+
+def big(H):
+    """Only the big holes, where there are clearly two sizes: the small ones may be gaps between strands."""
+    if len(H) < 9: return H
+    o = np.argsort(H[:, 2]); r = np.log(H[o, 2]); k = min(range(1, len(r)), key=lambda k: r[:k].var() * k + r[k:].var() * (len(r) - k)); return H[o[k:]] if np.median(r[k:]) - np.median(r[:k]) > np.log(1.6) else H
+
+def grids(im):
+    """-> [(best grid, holes)] for each way of finding holes that sees one, best first"""
+    S = [h for f in (holes, by_colour) for h in [f(im)] if len(h) > 5]; S += [b for h in S for b in [big(h)] if 5 < len(b) < len(h)]; return sorted(((g, h) for h in S for g in net(h, im.shape)[:1]), key=lambda x: -x[0][0])
 
 def middle(f, X, T, thick=.3, res=20):
     """The hole that belongs to each yarn over: the point furthest from any yarn, close to it. -> {loop: (x, y)}"""
@@ -151,24 +177,31 @@ def draw(im, R, size=1000):
     return v
 
 def decreases(name):
-    """What sets one mesh apart from another: how it decreases, not in which order or where."""
-    return tuple(s for s in st.parse(KNOWN[name][1][0]) if st.ST[s][0] > 1)
+    """What sets one mesh apart from another: how it decreases, not in which order or where. (Which of a pair comes first is too close to call: small changes to a photo turn it round.)"""
+    return tuple(sorted(s for s in st.parse(KNOWN[name][1][0]) if st.ST[s][0] > 1))
 
 def trace(net_, im):
     """-> the best pattern fitted (see fit), with `lead`: nats by which it beats the best pattern whose decreases lean the other way, and `sure`: may the answer be given?
     None if too few holes lie on a grid. A photo turned on its side fits badly all round and comes out as not sure."""
     import follow, legnet
-    H, G = max(((H, net(H, im.shape)) for H in (holes(im), by_colour(im)) if len(H) > 5), key=lambda x: x[1][0][0] if x[1] else 0, default=(None, []))
-    if not G or G[0][0] < .4 or len(G[0][1]) < 12: return None
-    kind = lambda r: decreases(r['name']); net_score = lambda r: r['score'] - r['slots']; at = G[0][1]; W = {m: ways(chart(m, tiled(m, 3, 3)[3])[1], *G[0][2:]) for m in KNOWN}; W = {m: w[0] for m, w in W.items() if w}
+    A = [(g, h) for g, h in grids(im) if g[0] >= .4 and len(g[1]) >= 12]
+    if not A: return None
+    p, known, _ = legnet.stitch(net_, im); legs = {}; T = [t for t in (on_grid(net_, im, g, h, p if known else None, legs) for g, h in A) if t]          # which grid is the pattern's is not known beforehand either: the legs decide
+    return dict(max(T, key=lambda t: t['all'][0][1]), known=known) if T else None
+
+def on_grid(net_, im, grid, H, p, legs):
+    """The best pattern on one grid of holes. p: stitch size if known. legs: found so far, by stitch size."""
+    import follow
+    at, t, u = grid[1:]; kind = lambda r: decreases(r['name']); net_score = lambda r: r['score'] - r['slots']; W = {m: ways(chart(m, tiled(m, 3, 3)[3])[1], t, u) for m in KNOWN}; W = {m: w[0] for m, w in W.items() if w}
     if not W: return None
-    low = min(w[0] for w in W.values()); W = {m: w[1] for m, w in W.items() if w[0] < low + .5}; size = {m: np.hypot(*(np.linalg.inv(g) @ np.stack(G[0][2:]))[0]) for m, g in W.items()}; p, known, _ = legnet.stitch(net_, im)
-    if known and any(abs(np.log(s / p)) < .3 for s in size.values()): W = {m: W[m] for m, s in size.items() if abs(np.log(s / p)) < .3}          # the same holes can be a mesh of small stitches or of big ones: the legs seen tell their size
-    else: p = np.median(list(size.values()))
-    F, sure = follow.pool(net_, im, [p]); R = [max(r, key=net_score) for r in ([r for r in (fit(im, F, sure, H, at, m, G=g, over=o) for o in OVERS) if r] for m, g in W.items()) if r]; R.sort(key=net_score, reverse=True)
+    low = min(w[0] for w in W.values()); W = {m: w[1] for m, w in W.items() if w[0] < low + .5}; size = {m: np.hypot(*(np.linalg.inv(g) @ np.stack([t, u]))[0]) for m, g in W.items()}
+    if p and any(abs(np.log(s / p)) < .3 for s in size.values()): W = {m: W[m] for m, s in size.items() if abs(np.log(s / p)) < .3}          # the same holes can be a mesh of small stitches or of big ones: the legs seen tell their size
+    else: p = float(np.median(list(size.values())))
+    if p not in legs: legs[p] = follow.pool(net_, im, [p])
+    F, sure = legs[p]; R = [max(r, key=net_score) for r in ([r for r in (fit(im, F, sure, H, at, m, G=g, over=o) for o in OVERS) if r] for m, g in W.items()) if r]; R.sort(key=net_score, reverse=True)
     if not R: return None
     other = max((net_score(r) for r in R if kind(r) != kind(R[0])), default=None); lead = 0. if other is None else net_score(R[0]) - other          # nothing to weigh it against: no answer
-    return dict(R[0], lead=lead, sure=lead >= 3 and net_score(R[0]) > -12, grid=G[0], holes=H, stitch=p, known=known, all=[(r['name'], round(net_score(r), 1)) for r in R])
+    return dict(R[0], lead=lead, sure=lead >= 5 and net_score(R[0]) > -12, grid=grid, holes=H, stitch=p, all=[(r['name'], round(net_score(r), 1)) for r in R])
 
 def places(at, c, b):
     """Where the holes round about say grid place b is. -> (x, y), how many of its eight neighbours are holes that were seen"""
@@ -180,11 +213,11 @@ def places(at, c, b):
 def faults(im):
     """What doesn't fit the grid of holes, whatever the pattern: every hole is a yarn over, so a place without one or a hole in between is a departure. -> [dict(at, size, name)], or None if the holes don't lie on a grid.
     Judged only where at least six of the eight places round about are as they should be."""
-    A = [(g, h) for h in (holes(im), by_colour(im)) if len(h) > 5 for g in net(h, im.shape)[:1]]; A = [(g, h) for g, h in A if g[0] >= .4]          # a finder that sees no grid sees no holes
+    A = grids(im); full = [h for g, h in A if g[0] >= .6 and not any(len(h) < len(k) and np.isin(h[:, 0], k[:, 0]).all() for _, k in A)]; A = [a for a in A if a[0][0] >= .4]             # a finder that sees no grid sees no holes
     if not A: return None
-    G, H = max(A, key=lambda x: x[0][0])
+    G, H = A[0]
     if len(G[1]) < 12: return None
-    lab = cv2.cvtColor(cv2.GaussianBlur(im, (0, 0), 1.5), cv2.COLOR_BGR2LAB).astype(float); at, c = G[1], H[:, :2]; t, u = G[2:]; near = min(np.hypot(*t), np.hypot(*u), np.hypot(*(t + u)), np.hypot(*(t - u))); usual = np.median(H[list(at), 2]); have = {q: i for i, q in at.items()}; out = []; lo, hi = np.min(list(have), 0), np.max(list(have), 0); every = np.concatenate([h for _, h in A])
+    lab = cv2.cvtColor(cv2.GaussianBlur(im, (0, 0), 1.5), cv2.COLOR_BGR2LAB).astype(float); at, c = G[1], H[:, :2]; t, u = G[2:]; near = min(np.hypot(*t), np.hypot(*u), np.hypot(*(t + u)), np.hypot(*(t - u))); usual = np.median(H[list(at), 2]); have = {q: i for i, q in at.items()}; out = []; lo, hi = np.min(list(have), 0), np.max(list(have), 0); every = np.concatenate([H, *full])
     off = {q: np.hypot(*(places(at, c, q)[0] - c[i])) / near for i, q in at.items()}; calm = lambda b: np.median([d for q, d in off.items() if max(abs(q[0] - b[0]), abs(q[1] - b[1])) < 2]) < .13          # where the grid itself is crooked nothing is concluded
     if sum(H[i, 2] > .6 * usual for i in range(len(H)) if i not in at) > .25 * len(at): return None          # too many holes left over: not the pattern's grid
     for b in ((x, y) for x in range(lo[0], hi[0] + 1) for y in range(lo[1], hi[1] + 1)):
@@ -211,4 +244,4 @@ if __name__ == '__main__':                                       # python3 lace.
         TILES.write_text(json.dumps({f'{n} @{o}': dict(wide=KNOWN[n][0], rows=KNOWN[n][1], loops=[(r, s, k, P.round(3).tolist(), None if m is None else np.round(m, 3).tolist()) for (r, s), (k, P, m) in C.items()], across=dx.tolist(), up=dy.tolist(), at=[kx, ky]) for (n, o), (C, dx, dy, kx, ky) in _tile.items()})); sys.exit()
     im = cv2.imread(sys.argv[2]); R = trace(eval_legs.load(sys.argv[1]), im)
     if R is None: sys.exit("can't tell: the holes don't lie on a grid, or there are fewer than 12")
-    cv2.imwrite(sys.argv[3], draw(im, R)); print(len(R['grid'][1]), 'holes on the grid;', 'pattern: ' + R['name'] if R['sure'] else "can't tell which way the decreases lean", R['all'])
+    cv2.imwrite(sys.argv[3], draw(im, R)); print(len(R['grid'][1]), 'holes on the grid;', 'pattern: ' + R['name'] + (' (or the pair the other way round)' if len(decreases(R['name'])) > 1 else '') if R['sure'] else "can't tell which way the decreases lean", R['all'])

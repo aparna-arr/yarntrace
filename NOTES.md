@@ -223,3 +223,15 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Next: ends of a crop pulled as real blocking does it, with yarn free to slip from loop to loop (equal tension) in place of a fixed length per loop; then strands marked on openly licensed yarn over mesh with purl rows, since the swatches here have none of this kind.
 - Tried next, none helped (legs and yarn/ground silhouette, same 7 crops): yarn slipping between loops to even out tension; pulling the lace upright in 3D instead of only skewing the result; moving the string bodily (best shift .1 to .2 stitch, silhouette .70 -> .70 to .74). So the holes are matched to the right places; the shape between them is what differs.
 - Reading of the enlarged photo: each bar is the yarn over and a leg of the purl into it lying together, rising a little to the right. In the model the yarn over lies level and the leg rises on its own. Yarn that clings to yarn is not in the model. Not pursued further.
+
+## First blind test on lace, and staggered rows (2026-12-22)
+- 14 photos from posts not used before, link only, crops picked before running: knitca 2013/04 (5 lace stitches), suanknits 2008/02 (big net), makedoandmendnovice 2018/03 (lace mesh), 2019/08 (trellis), 2022/04 (Turkish rib), stitchbibliotheka front page (ladders, bird's eye, cat's eye). Only one, the knitca mesh (yo, k2tog moved over), is a pattern in KNOWN.
+- Untuned (1736ca0): 0 wrong sure answers in 14; the known one "can't tell". lace.faults marked 2 sound photos (8 and 11 marks).
+- Causes: gaps between strands were put on the grid as holes; rows that take turns (a third over and back) don't lie on one steady grid, so half of them were left out.
+- `big`: where holes come in two clear sizes, the big ones alone are tried too. `taking_turns`, `rows_of`: finds the second set of rows and counts it along steady steps. `trace` fits on every grid found and lets the legs decide.
+- Which of a pair (k2tog, ssk or ssk, k2tog) comes first is no longer claimed: small changes to a photo turn it round. "Sure" now needs a lead of 5, was 3: at 3 a tilted shawl crop was surely wrong.
+- Same photos after the fix, NOT blind any more: knitca mesh k2tog, sure, lead 9.4; the other 13 not claimed; 0 false marks.
+- Swatches 1 to 4 all sure and right (3 and 4 as "a pair"). Altered copies: 21 sure, 21 right. Shawl: 1 of 10 crops sure (ssk), 4.4 and 4.2 on two more, also ssk.
+- Covered holes: 24 of 29 found (was 22), 1 false mark.
+- Strands: 15 of 18, 16 of 20, and 20 of 20 on the knitca mesh (6 by luck there; those were marked after the string had been seen, so weaker proof).
+- Weak spot: k3, yo, cdd, yo (knitca) fits ssk, yo well (19.5), only the lead of .6 keeps it from being claimed. More patterns in KNOWN would settle such cases.

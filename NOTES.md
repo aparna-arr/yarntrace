@@ -190,3 +190,11 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Swatch 1 (stated yo, k2tog): read as k2tog, sure, lead 5.6. One photo, seen while building. The 5 swatches with patterns not in KNOWN and the machine knit: all "can't tell", as they should.
 - Shawl, looked at only: 4 of 10 crops sure, all ssk (chart says ssk). Best leads 12.3 and 8.9, were at most about 4. Mirrored and shrunk copies of these: 9 sure answers, 9 right (mirrored photo turns ssk into k2tog). Tilted 7 degrees: "not sure" or "can't tell" every time.
 - The chart rows must be numbered from the first repeat; over many rows the columns lean and rounding slipped a stitch.
+
+## Departures from the lace grid (lace.faults, 2026-12-22)
+- Works on the grid of holes alone, so the pattern need not be known. Missing hole = missed or closed yarn over; a hole in between = accidental yarn over or dropped stitch. Six (eight for an extra) of the eight places round about must be as they should be, the grid there must be regular, and the spot must have the yarn's colour.
+- Six sound swatches (no fault stated): 0 marks. The same swatches with one hole covered by yarn copied from beside it (an edited photo, a check only, not training): 22 of 29 found, 1 false mark.
+- Extra holes: tested on a drawing only. No real lace photo with a stated missed yarn over was found on hosts open to us.
+- Shawl: no marks on 4 crops, "can't tell" on 6. The dropped column is not found: beside it the grid is too crooked. A count round the spot like faults.walk, on the lace grid, is the next step.
+- Tried and dropped: letting `net` itself allow rows that take turns. It helped a drawing and gave one wrong sure answer on the shawl.
+- No true yarn paths marked on openly licensed lace yet: the ones at hand are patterns the tracer can't build, so marks would test nothing. First add the double yarn over and double decrease meshes; the swatches above have both.

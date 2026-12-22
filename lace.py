@@ -155,6 +155,38 @@ def trace(net_, im):
     if not R: return None
     other = max((net_score(r) for r in R if kind(r) != kind(R[0])), default=-1e9); lead = net_score(R[0]) - other; return dict(R[0], lead=lead, sure=lead >= 3 and net_score(R[0]) > -12, grid=G[0], holes=H, all=[(r['name'], round(net_score(r), 1)) for r in R])
 
+def places(at, c, b):
+    """Where the holes round about say grid place b is. -> (x, y), how many of its eight neighbours are holes that were seen"""
+    N = [(q, i) for i, q in at.items() if max(abs(q[0] - b[0]), abs(q[1] - b[1])) <= 2 and q != b]
+    if len(N) < 3: return c.mean(0), 0
+    q = np.array([k for k, _ in N], float) - b; w = np.exp(-(q ** 2).sum(1) / 3); o = (-1.) ** np.abs(q); X = np.c_[np.ones(len(q)), q, 1 - o, 1 - o.prod(1)] * w[:, None]          # rows that take turns may sit unevenly
+    return np.linalg.solve(X.T @ X + np.diag([1e-6, 1e-6, 1e-6, .3, .3, .3]), X.T @ (c[[i for _, i in N]] * w[:, None]))[0], sum(max(abs(k[0]), abs(k[1])) == 1 for k in q)
+
+def faults(im):
+    """What doesn't fit the grid of holes, whatever the pattern: every hole is a yarn over, so a place without one or a hole in between is a departure. -> [dict(at, size, name)], or None if the holes don't lie on a grid.
+    Judged only where at least six of the eight places round about are as they should be."""
+    A = [(g, h) for h in (holes(im), by_colour(im)) if len(h) > 5 for g in net(h, im.shape)[:1]]; A = [(g, h) for g, h in A if g[0] >= .4]          # a finder that sees no grid sees no holes
+    if not A: return None
+    G, H = max(A, key=lambda x: x[0][0])
+    if len(G[1]) < 12: return None
+    lab = cv2.cvtColor(cv2.GaussianBlur(im, (0, 0), 1.5), cv2.COLOR_BGR2LAB).astype(float); at, c = G[1], H[:, :2]; t, u = G[2:]; near = min(np.hypot(*t), np.hypot(*u), np.hypot(*(t + u)), np.hypot(*(t - u))); usual = np.median(H[list(at), 2]); have = {q: i for i, q in at.items()}; out = []; lo, hi = np.min(list(have), 0), np.max(list(have), 0); every = np.concatenate([h for _, h in A])
+    off = {q: np.hypot(*(places(at, c, q)[0] - c[i])) / near for i, q in at.items()}; calm = lambda b: np.median([d for q, d in off.items() if max(abs(q[0] - b[0]), abs(q[1] - b[1])) < 2]) < .13          # where the grid itself is crooked nothing is concluded
+    if sum(H[i, 2] > .6 * usual for i in range(len(H)) if i not in at) > .25 * len(at): return None          # too many holes left over: not the pattern's grid
+    for b in ((x, y) for x in range(lo[0], hi[0] + 1) for y in range(lo[1], hi[1] + 1)):
+        if b in have: continue
+        p, n = places(at, c, b)
+        if n < 6 or not calm(b) or not (.25 * near < p).all() or not (p < np.array(im.shape[1::-1]) - .25 * near).all(): continue
+        d = np.hypot(*(every[:, :2] - p).T); r = max(2, int(.4 * usual)); see = lambda x, y: np.median(lab[max(0, int(y) - r):int(y) + r + 1, max(0, int(x) - r):int(x) + r + 1].reshape(-1, 3), 0); bare = [see(*c[have[k]]) for k in have if max(abs(k[0] - b[0]), abs(k[1] - b[1])) == 1]; yarn = [see(*((c[have[k]] + c[have[m]]) / 2)) for k in have for m in have if k < m and max(abs(k[0] - b[0]), abs(k[1] - b[1]), abs(m[0] - b[0]), abs(m[1] - b[1])) == 1 and max(abs(k[0] - m[0]), abs(k[1] - m[1])) == 1]; here = see(*p)
+        if np.linalg.norm(here - np.median(bare, 0)) < np.linalg.norm(here - np.median(yarn, 0)): continue          # bare ground, though no hole was made out
+        if (d < np.maximum(.35 * near, every[:, 2])).any(): continue                       # a hole is there, only smaller or not quite in place
+        out.append(dict(at=p, size=near / 2, name='no hole where the pattern has one: a yarn over was missed or closed up'))
+    for i in range(len(H)):
+        if i in at or H[i, 2] < .6 * usual: continue
+        q = np.array([a for a in at.values()]); k = np.argsort(np.hypot(*(c[list(at)] - c[i]).T))[0]; b = tuple(q[k]); _, n = places(at, c, b)
+        if n < 8 or not calm(b) or min(np.hypot(*(c[j] - c[i])) for j in at) < 1.1 * (usual + H[i, 2]) / 2: continue
+        out.append(dict(at=c[i], size=H[i, 2] * 1.3, name='a hole the pattern does not have: an accidental yarn over or a dropped stitch'))
+    return out
+
 if __name__ == '__main__':                                       # python3 lace.py weights.pth in.jpg out.jpg
     import sys, eval_legs
     im = cv2.imread(sys.argv[2]); R = trace(eval_legs.load(sys.argv[1]), im)

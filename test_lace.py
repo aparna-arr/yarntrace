@@ -19,3 +19,17 @@ def test_lace_opens_when_stretched():
 
 def test_holes_go_on_a_grid():
     c = np.array([[100 + 60 * i + 8 * j, 400 - 45 * j + 5 * i, 12] for i in range(5) for j in range(4)], float) + np.random.default_rng(0).normal(0, 2, (20, 3)); G = lace.net(c, (480, 480)); assert len(G[0][1]) == 20
+
+def test_every_build_is_one_unknotted_strand():
+    """Pull both ends of real knitting and it comes out as a plain strand. A decrease whose foot comes forward too early, or loops held together that swap sides, knots it."""
+    more = {'k2tog twice': (12, ['k4, k2tog, yo, k6', 'p12'] * 2 + ['k12']), 'ssk twice': (12, ['k4, yo, ssk, k6', 'p12'] * 2 + ['k12']), 'cdd': (11, ['k3, yo, cdd, yo, k5', 'p11'] * 2), 'sk2p': (11, ['k3, yo, sk2p, yo, k5', 'p11'] * 2), 'every row': (10, ['k2, (yo, k2tog) x3, k2'] * 4)}
+    for name, (n, rows) in (PIECES | more).items():
+        X, T, _ = b3.string(st.knit(n, rows)); assert f3.one_strand(X, f3.crossings(X, T)), name
+
+def test_a_wrong_crossing_knots_the_lace():
+    X, T, _ = b3.string(st.knit(8, ['k2, (k2tog, yo) x2, k2', 'p8'] * 2)); C = f3.crossings(X, T); K = [k for k, (p, q) in enumerate(C) if T[int(p)] != T[int(q)]][20:60:4]
+    assert sum(not f3.one_strand(X, C[:k] + [C[k][::-1]] + C[k + 1:], 1) for k in K) >= 7
+
+def test_pulled_tight_it_is_still_one_strand():
+    for m in lace.KNOWN:
+        f, X, T, M = lace.made(m, 3, 3); assert f3.one_strand(X, f3.crossings(X, T)), m

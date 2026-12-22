@@ -11,6 +11,9 @@ from fabric3d import LEAN, TALL, DEEP
 from stitches import PURLS
 
 RHO = .72
+RISE = .2                                                        # how far along a decrease comes through to its own face; a plain loop does so at .125
+HEAD, START = .45, .4                                            # how far apart in depth loops held together lie, and how far below the middle that begins
+TURN = .3                                                        # how far the yarn swings out where the work is turned
 CLOSE, FOOT, LOW = (.95, .95), (.8, 1.), (.2, .1)                                           # how far loops held together close up, how much wider the foot gets; chosen so that every crossing comes out as the rules say
 
 def layout(f, side=1.):
@@ -39,18 +42,18 @@ def string(f, N=None, n=24):
         q = np.maximum(y, 0)
         if l in order and len(f['through'][kid[l]]) > 1: q = np.clip((y + LOW[len(f['through'][kid[l]]) > 2]) / .5, 0, 1); q = CLOSE[len(f['through'][kid[l]]) > 2] * q * q * (3 - 2 * q)          # heads held together close up below the place where they are held
         c = N[i] + np.where(y[:, None] < 0, y[:, None] * low, np.c_[q * high[0], y * high[1]]); g = 1 if f['face'].get(l, 'knit') != 'purl' else -1; h = 1 if l not in kid or f['face'][kid[l]] != 'purl' else -1
-        t = np.clip((np.minimum(s, 1 - s) - .19) / .12, 0, 1); t = t * t * (3 - 2 * t); z = DEEP * d * (g * (1 - t) + h * t)
-        if l in order: z = z + .45 * DEEP * order[l] * np.clip((y + .1) / .4, 0, 1)
+        w = np.minimum(s, 1 - s); t = np.clip((w - .19) / .12, 0, 1); t = t * t * (3 - 2 * t); e = d if len(S) < 2 else -np.cos(4 * np.pi * np.interp(w, (0, RISE, .25, .5), (0, .125, .25, .5))); z = DEEP * e * (g * (1 - t) + h * t)       # a decrease must stay behind all the loops it goes through until it is inside every one of them
+        if l in order: z = z + HEAD * DEEP * order[l] * np.clip((y + START) / .4, 0, 1)
         wide = 1 + (0, 0, *FOOT)[min(len(S), 3)] * np.clip((-y - .2) / .5, 0, 1)                                                # the foot reaches round all the loops it goes through
         P = np.c_[c[:, 0] + u * wide, c[:, 1], z]; body.append(P if l[1] % 2 else P[::-1])
     X, T, S = [], [], []
     for i, P in enumerate(body):                                 # the strand to the next loop: a smooth curve from foot to foot
         X.append(P); T += [i] * n; S += list(s if L[i][1] % 2 else s[::-1])
         if i + 1 < len(body):
-            p, q = P[-1], body[i + 1][0]; gap = np.linalg.norm(q - p); v, w = P[-1] - P[-2], body[i + 1][1] - q; v, w = v / np.linalg.norm(v), w / np.linalg.norm(w); t = np.linspace(0, 1, max(4, int(gap / .06)))[1:-1, None]
-            B = (1 - t) ** 3 * p + 3 * t * (1 - t) ** 2 * (p + v * gap / 3) + 3 * t ** 2 * (1 - t) * (q - w * gap / 3) + t ** 3 * q; X.append(B); T += [i if x < .5 else i + 1 for x in t[:, 0]]; S += [-1.] * len(t)
+            p, q = P[-1], body[i + 1][0]; gap = np.linalg.norm(q - p); k = gap / 3 if L[i][1] == L[i + 1][1] else max(TURN, gap / 3); v, w = P[-1] - P[-2], body[i + 1][1] - q; v, w = v / np.linalg.norm(v), w / np.linalg.norm(w); t = np.linspace(0, 1, max(4, int(gap / .06)))[1:-1, None]
+            B = (1 - t) ** 3 * p + 3 * t * (1 - t) ** 2 * (p + v * k) + 3 * t ** 2 * (1 - t) * (q - w * k) + t ** 3 * q; X.append(B); T += [i if x < .5 else i + 1 for x in t[:, 0]]; S += [-1.] * len(t)
     for at, p, way in ((0, body[0][0], -1 if L[0][1] % 2 else 1), (len(X), body[-1][-1], 1 if L[-1][1] % 2 else -1)):                       # both ends run on past the edge
-        e = p + np.array([.8 * way, 0, 0]) * np.linspace(0, 1, 8)[1:, None]; e = e[::-1] if at == 0 else e; X.insert(at, e); T = [0] * len(e) + T if at == 0 else T + [len(L) - 1] * len(e); S = [-1.] * len(e) + S if at == 0 else S + [-1.] * len(e)
+        e = p + np.array([.8 * way, 1.2 if at else -1.2, 0]) * np.linspace(0, 1, 8)[1:, None]; e = e[::-1] if at == 0 else e; X.insert(at and len(X), e); T = [0] * len(e) + T if at == 0 else T + [len(L) - 1] * len(e); S = [-1.] * len(e) + S if at == 0 else S + [-1.] * len(e)
     return np.concatenate(X), np.array(T), np.array(S)
 
 def seen(X, T, S, thick=.4, res=24, least=.25, longest=9.):

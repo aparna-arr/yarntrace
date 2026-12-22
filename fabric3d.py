@@ -19,13 +19,17 @@ def loop(n=24, lean=LEAN):
     """One stitch, s from 0 to 1: across (0..1), up (rows, 0 = middle of the legs), front (+) or back (-)."""
     s = np.linspace(0, 1, n, endpoint=False); return np.stack([s + lean * np.sin(4 * np.pi * s), -TALL / 2 * np.cos(2 * np.pi * s), -DEEP * np.cos(4 * np.pi * s)], 1)
 
+TILT = np.array([1.3e-5, .7e-5])
+
 def crossings(X, tag, skip=()):
     """Where the string passes over itself in the view from the front. X: points in order, tag: loop of each piece. -> [(position over, position under)] along the string"""
-    a, b = X[:-1, :2], X[1:, :2]; m = (a + b) / 2; r = np.percentile(np.hypot(*(b - a).T), 99) + 1e-9; ok = np.ones(len(a), bool); ok[list(skip)] = False; out = []
+    V = X[:, :2] + X[:, 2:] * TILT                                     # seen from a hair off straight, so strands drawn exactly behind each other still have a definite order of crossing
+    a, b = V[:-1], V[1:]; m = (a + b) / 2; ok = np.ones(len(a), bool); ok[list(skip)] = False; r = np.hypot(*(b - a)[ok].T).max() + 1e-9; out = []
     ij = cKDTree(m).query_pairs(r, output_type='ndarray'); ij = ij[(np.abs(ij[:, 0] - ij[:, 1]) > 1) & ok[ij].all(1)]
     if not len(ij): return out
-    i, j = ij.T; d, e, f = b[i] - a[i], b[j] - a[j], a[j] - a[i]; x = lambda p, q: p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0]; D = x(d, e); D = np.where(np.abs(D) < 1e-12, 1e-12, D); t, u = x(f, e) / D, x(f, d) / D
-    for k in np.flatnonzero((t >= 0) & (t < 1) & (u >= 0) & (u < 1)):
+    i, j = ij.T; d, e, f = b[i] - a[i], b[j] - a[j], a[j] - a[i]; x = lambda p, q: p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0]; D = x(d, e); par = np.abs(D) < 1e-9 * np.hypot(*d.T) * np.hypot(*e.T); D = np.where(par, 1, D);       # pieces of one straight line don't cross
+    t, u = x(f, e) / D, x(f, d) / D
+    for k in np.flatnonzero(~par & (t >= 0) & (t < 1) & (u >= 0) & (u < 1)):
         zi, zj = X[i[k], 2] + t[k] * (X[i[k] + 1, 2] - X[i[k], 2]), X[j[k], 2] + u[k] * (X[j[k] + 1, 2] - X[j[k], 2]); p, q = i[k] + t[k], j[k] + u[k]; out.append((p, q) if zi > zj else (q, p))
     return out
 
@@ -48,6 +52,29 @@ def ravel(C, of):
             seq = [x for x in seq if x[0] not in hit]
         if seq and seq[-1][2] == last: return last
     return None
+
+def one_strand(X, C, tries=3, seed=0):
+    """Would the string come out as a plain strand if both ends were pulled? ravel() needs an easy order of moves and gives up on decreases, where strands must slide past crossings.
+    This one doesn't depend on moves: it works out the Alexander polynomial, a number any knot keeps however it is pulled about, at a few places. A plain strand gives a bare power of t.
+    False = certainly knotted. True = no knot found; a few knots escape it. Both ends must lie outside the piece."""
+    p = 2 ** 31 - 1; rng = np.random.default_rng(seed); under = sorted((q, k) for k, (_, q) in enumerate(C)); n = len(C)
+    if not n: return True
+    ends = np.array([q for q, _ in under]); arc = lambda x: int(np.searchsorted(ends, x)) % n; V = X[:, :2] + X[:, 2:] * TILT; way = lambda x: V[int(x) + 1] - V[int(x)]          # the two ends are joined outside
+    for _ in range(tries):
+        t = int(rng.integers(2, p - 1)); M = [[0] * n for _ in range(n)]
+        for r, (q, k) in enumerate(under):
+            o = C[k][0]; a, b = way(o), way(q); i, j = r, (r + 1) % n; i, j = (i, j) if a[0] * b[1] - a[1] * b[0] > 0 else (j, i); w = arc(o)
+            for c, v in ((w, 1 - t), (i, t), (j, -1)): M[r][c] = (M[r][c] + v) % p
+        A = np.array([m[:-1] for m in M[:-1]], dtype=object); d = 1; m = n - 1
+        for c in range(m):
+            z = next((r for r in range(c, m) if A[r, c]), None)
+            if z is None: d = 0; break
+            if z != c: A[[c, z]] = A[[z, c]]; d = -d
+            d = d * A[c, c] % p; f = A[c + 1:, c] * pow(int(A[c, c]), -1, p) % p; hit = np.flatnonzero(f); A[c + 1 + hit, c:] = (A[c + 1 + hit, c:] - f[hit, None] * A[c, c:]) % p
+        x, good = 1, set()
+        for _ in range(n + 1): good |= {x, p - x}; x = x * t % p
+        if d % p not in good: return False
+    return True
 
 def held(C, of):
     """Each pair of loops that touch, with how the later one passes the earlier: 'knit' = under a leg, over the head twice, under a leg. 'purl' the reverse.

@@ -152,3 +152,9 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Tried and dropped: choosing among 12 stitch patterns by legs alone. The scores were too close (24 against 20) to tell them apart. So ribbing, garter and purl can be built but are not yet read from photos.
 - Next: mark the true path on a few lace photos; places where a hole or column is not where the pattern says (dropped stitches); purl and ribbing from bumps.
 - test_stitches.py called a 1x1 rib "seed" (the wrong side row must swap knit and purl); corrected.
+
+## The lace build was knotted, and why (2026-12-22)
+- `fabric3d.one_strand` tests the string with the Alexander polynomial: no search for moves, so decreases don't stop it. False = certainly knotted. Catches trefoil, figure 8 and about 9 in 10 single flipped crossings in lace (all in plain, rib, garter).
+- It found real faults in `build3d`: the end tail came before the last loop; a decrease's foot came to the front before it was inside all its loops (`RISE`); two loops held together swapped sides lower down (`HEAD, START`). A loop's sequence of crossings can look right while one of them is swapped, so `held` alone is not enough.
+- False alarms came from strands drawn exactly behind each other. `crossings` now looks from a hair off straight (`TILT`).
+- All builds in test_lace.py and all pulled meshes are now one unknotted strand. Photo results did not move.

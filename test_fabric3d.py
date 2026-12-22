@@ -33,3 +33,7 @@ def test_wrong_side_decreases_enter_the_loop_the_worker_sees_in_front():
 
 def test_kfb_second_stitch_is_a_bump():
     f = st.knit(3, ['k1, kfb, k1']); assert [f['face'][l] for l in f['path'] if l[0] == 'kfb'] == ['knit', 'purl']
+
+def test_knot_test_knows_known_knots():
+    t = np.linspace(.03, 2 * np.pi - .03, 400); tre = np.stack([np.sin(t) + 2 * np.sin(2 * t), np.cos(t) - 2 * np.cos(2 * t), -np.sin(3 * t)], 1); eight = np.stack([(2 + np.cos(2 * t)) * np.cos(3 * t), (2 + np.cos(2 * t)) * np.sin(3 * t), np.sin(4 * t)], 1); curl = np.stack([np.cos(t), np.sin(t) * np.cos(t), t], 1)
+    assert [f3.one_strand(X, f3.crossings(X, None)) for X in (tre, eight, curl)] == [False, False, True]

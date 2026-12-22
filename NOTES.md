@@ -253,6 +253,7 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Blind, once (examples/texture_blind.json, 25 photos, truth by eye): 9 claims, 5 right, 2 wrong, 2 not settled by eye; 16 can't tell. Wrong: a see-through mesh called purl, a rib with sunk purls called plain. A 26th picture was the computer-made v59, left out.
 - Changed after that, so no longer blind: a hole grid scoring .5 (was .6) with 12 holes goes to lace.py, a limit that the mesh only just meets; the wording on sunk purls; purl side or garter is only decided when rows are clearly low (under .64) or high (over .95); narrow rows down to .45 allowed. Now 9 of 25 claimed, none known to be wrong, 1 not settled.
 - 23 lace photos and crops: no claims.
+- The stretched garter photo (cb60c9b49f6cb49d) was among the finder's training photos (23 marks); the ribbing photos were not.
 - Weak: small stitches (under about 20 px), turned photos (over about 30 degrees), basketweave from the library (20 px stitches) and tight garter: can't tell. A reversed single stitch shows up in the built test but sound stitches in photos do too (at the limit used, 9 nats, 3 or so in 3000), so `odd` is a hint, not a finding. Slow: about 10 to 60 s per crop.
 - Wikimedia Commons has labelled purl, rib and garter photos but refused downloads (429, thumbnails on a host not allowed here).
 - Next: a second blind set; ribs from k2, p2 up on clear photos; mistakes in ribbing.

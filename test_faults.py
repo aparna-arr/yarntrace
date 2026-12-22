@@ -1,0 +1,32 @@
+"""Counting round a hole, on legs taken from the known 3D build, where the right count is known from the pattern."""
+import numpy as np, cv2, stitches as st, build3d as b3, follow, faults
+
+def fit(rows, n=11):
+    X, T, S = b3.string(st.knit(n, rows)); L = [p for p, _, k in b3.seen(X, T, S) if k == 'leg']; F = [np.stack([p[:, 0] * 100 + 300, 1500 - p[:, 1] * 100], 1)[[0, len(p) // 2, -1]] for p in L if len(p) > 2]
+    R = follow.follow(F, 100., sure=np.ones(len(F))); return dict(R, F=F, strength=np.ones(len(F)), sure=1.), st.knit(n, rows), X, T
+
+def middle(f, X, T, row, col): i = f['path'].index(next(l for l in f['path'] if l[1] == row and l[2] == col)); return X[T == i][:, :2].mean(0) * [100, -100] + [300, 1500 + 60]              # the fault sits at the foot of the stitch, where it meets the row below
+
+PLAIN = ['k11', 'p11'] * 2
+
+def test_sound_knitting_counts_the_same_all_round():
+    R, f, X, T = fit(PLAIN * 2 + ['k11']); assert faults.count(R, middle(f, X, T, 4, 5))[:2] == (0, 0)
+
+def test_a_lost_stitch_is_one_fewer_above():
+    R, f, X, T = fit(PLAIN + ['k5, k2tog, k4'] + ['p10', 'k10'] * 2); assert faults.count(R, middle(f, X, T, 4, 5))[:2] == (-1, 0)
+
+def test_an_accidental_yarn_over_is_one_more_above():
+    R, f, X, T = fit(PLAIN + ['k5, yo, k6'] + ['p12', 'k12'] * 2); assert faults.count(R, middle(f, X, T, 4, 5))[:2] == (1, 0)
+
+def test_a_yarn_over_with_its_decrease_leaves_the_count_alone():
+    R, f, X, T = fit(PLAIN + ['k4, yo, k2tog, k5'] + ['p11', 'k11'] * 2); assert faults.count(R, middle(f, X, T, 4, 4))[:2] == (0, 0)
+
+def test_no_name_without_a_safe_count():
+    assert faults.name(-1, 0, .6, 40, .3) is None and faults.name(-1, 0, .95, 3, .3) is None and faults.name(-1, 0, .95, 40, .3).startswith('dropped')
+
+def test_run_is_a_stack_of_strands():
+    F = [np.array([[100., 100 + 50 * k], [130, 98 + 50 * k], [160, 100 + 50 * k]]) for k in range(4)]; R = dict(across=np.array([1., 0]), down=np.array([0, 1.]), P=70., Q=50., F=F, strength=np.ones(4)); assert [len(w) for w in faults.ladders(R)] == [4] and faults.ladders(dict(R, F=F[:2], strength=np.ones(2))) == []
+
+def test_dark_stripe_is_not_a_hole():
+    rng = np.random.default_rng(0); im = np.full((600, 600, 3), 180, np.uint8); im[:, 280:320] = 60; a = im + rng.integers(0, 12, im.shape).astype(np.uint8); b = np.full((600, 600, 3), 180, np.uint8); cv2.circle(b, (300, 300), 30, (60, 60, 60), -1)
+    assert not [h for h in faults.ground(a, 100) if h[3] < 2.6] and [h[:2] for h in faults.ground(b + rng.integers(0, 12, b.shape).astype(np.uint8), 100) if h[3] < 2.6]

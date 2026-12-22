@@ -158,3 +158,15 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - It found real faults in `build3d`: the end tail came before the last loop; a decrease's foot came to the front before it was inside all its loops (`RISE`); two loops held together swapped sides lower down (`HEAD, START`). A loop's sequence of crossings can look right while one of them is swapped, so `held` alone is not enough.
 - False alarms came from strands drawn exactly behind each other. `crossings` now looks from a hair off straight (`TILT`).
 - All builds in test_lace.py and all pulled meshes are now one unknotted strand. Photo results did not move.
+
+## Naming what went wrong at a hole (faults.py, 2026-12-22)
+- Knowledge used: TECHknitting's "Hole in my knitting" tells mistakes apart by counting stitches above and below and rows left and right of the hole. A closed walk through sound knitting returns to its starting stitch, so the count doesn't depend on stretch or on the exact path.
+- `walk`: numbers a patch below (or above) the hole on its own, grows the numbering round one side only (nothing is concluded across a cut from the hole to the edge), compares at the cut. Four walks a spot, five spots a hole. One stitch short above = dropped, one long = accidental yarn over, rows differ = short row, no difference = enlarged stitch or dropped plus yarn over (told apart by hole size only, weak).
+- First tries failed because the whole-photo fit had already forced the fault away; the starting patch must be numbered from scratch. Legs beside a hole need their lean judged against their neighbours.
+- `ground`: dark patch of another colour, not one of many like it nearby (that is dark yarn). `ladders`: three or more strands lying across, a row apart. A purl column looks the same and the message says so.
+- Results on the post's pictures (seen while tuning, NOT blind). Close-ups: 4 of 5 named, all right; dropped plus yarn over: no answer. The same five faults in the small overview (27 px stitches): 3 named, all right. Mirrored, shrunk, tilted, shifted close-ups: 25 tries, 13 right, 12 no answer, 0 wrong.
+- Short row: the count comes out 1 row, the post says 2. Side is right; the number is not reported.
+- Runs: all three in one photo and all three in another marked, each in pieces; one purl-like column also marked. In the photo with runs one sound spot was called a mistake (dark purple yarn).
+- Sound knitting: 17 crops of 15 training photos plus 3 blog photos. No mistake named on the 14 that are followed surely enough to judge; 6 declined.
+- Shawl: 4 crops at the loose strands, all "can't tell". follow.py reads plain knitting only, so the count needs a lace version first.
+- Wikimedia has one openly licensed photo of a run (File:Szemlefutas vetulekrendszeru kotott kelmeben.jpg, CC BY-SA 4.0, name has accents); download refused with 429 three times. Use it as the first blind test.

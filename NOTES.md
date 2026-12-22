@@ -140,3 +140,15 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - eval_follow.py: 66 steps along marked rows on 7 crops of 6 photos kept out of training. These were looked at many times while building this, and .3 was picked with them in view, so they are not a blind test.
   - first version: 42 right, 0 wrong, 24 not followed. Now all readings: 51 right, 1 wrong, 14 not followed. Only where it says it is sure (4 of 7 crops): 45 right, 0 wrong, 6 not followed.
 - On training photos: plain knitting sure .3 to 1.3; lace .06 and a slanted fuzzy one .14 come out as "can't tell".
+
+## 2026-12-22: lace as one string
+- build3d.py: any piece written in stitches.py as one 3D string. Ribbing, garter, seed and the yarn over meshes come out with every crossing as the rules say (test_lace.py). Double decreases still have one wrong crossing each.
+- relax.py: pulls that string tight on a frame (fixed yarn length, thickness, stiffness). Decrease columns close up and yarn overs open, which nobody drew in. Strands can't pass through each other; passes() counts slips: none between different loops inside the piece,
+  one to three at the outermost edge or within a single loop.
+- lace.py: finds the holes (patches without yarn texture), puts them on a grid, lays the string over it, and lets the legs seen decide which way the decreases lean.
+- Owner's shawl, looked at only, 10 crops: the holes land on the grid and the string runs along the columns and the strands between them. It is sure on 4 crops and says ssk on all 4; the owner's chart says ssk. On 6 it says "can't tell".
+  The rule for sure (12 holes, lead of 3, fit above -12) was set after seeing these crops, and one crop moved from 4 to 1 with a small change of leg size, so this is a weak result. There is no marked true path for lace yet.
+- Limits: only patterns with one hole to a repeat; the ground behind must be plain (holes over patterned cloth are missed, seen on the training lace photos); the photo must be upright; double yarn overs and the ssksp motif are not in it.
+- Tried and dropped: choosing among 12 stitch patterns by legs alone. The scores were too close (24 against 20) to tell them apart. So ribbing, garter and purl can be built but are not yet read from photos.
+- Next: mark the true path on a few lace photos; places where a hole or column is not where the pattern says (dropped stitches); purl and ribbing from bumps.
+- test_stitches.py called a 1x1 rib "seed" (the wrong side row must swap knit and purl); corrected.

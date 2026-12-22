@@ -3,7 +3,7 @@ from stitches import knit, unheld, drop, signs, diagnose
 F = {
  'stockinette': (12, ['k12', 'p12'], [12, 12]),
  'garter': (12, ['k12'], [12]),
- 'seed': (12, ['(k, p) x6', '(k, p) x6'], [12, 12]),
+ 'seed': (12, ['(k, p) x6', '(p, k) x6'], [12, 12]),
  'rib 2x2': (12, ['(k2, p2) x3', '(k2, p2) x3'], [12, 12]),
  'cable 4 front': (12, ['p4, k4, p4', 'k4, p4, k4', 'p4, c4f, p4', 'k4, p4, k4'], [12] * 4),
  'mesh yo ssk': (12, ['k, (yo, ssk) x5, k', 'p12'], [12, 12]),

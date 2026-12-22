@@ -3,11 +3,11 @@
 Goal now: photo of knitting -> ordered yarn path(s) through the stitches, with over/under.
 Goal later: find mistakes by reading the path (dropped, twisted, split, extra loops) and explain the fix.
 
-## Now (2026-12-21)
-grid.py finds the stitch repeat, legs and joins without training. The repeat is reliable; legs and joins are not yet. See the end of NOTES.md.
+## Now (2026-12-22)
+legnet.py finds legs with a small network trained on real photos only; grid.py gives it the stitch size. Legs are good on plain knitting, joins are weak, lace is not usable yet. See the end of NOTES.md.
 
 ## Gate (added 2026-12-21)
-No training until KNITTING.md is checked against diagrams and by the knitter. See HANDOFF.md.
+Met: KNITTING.md is checked, and the owner approved training on real photos on 2026-12-22.
 
 ## Changed 2026-12-21
 Real photos only (owner's rule). Every synthetic step below is retired; a real-photo plan follows once KNITTING.md is confirmed.

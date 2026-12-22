@@ -98,3 +98,18 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Photos: Open Images, https://s3.amazonaws.com/open-images-dataset/test/8c59972f6bd4e792.jpg (CC BY 2.0, medea_material); others are in real_split.json.
 - strands.photo_width is superseded by grid.py on whole fabric; strands.py is still the one for close-ups with few stitches.
 - Next: a small learned leg detector on real photos needs the owner's go. Until then: mark legs on more photos.
+
+## 2026-12-22: small learned leg finder (owner approved training on real photos)
+- legnet.py: ResNet-18 (ImageNet start) with maps for leg centre, direction and length. Input scaled by grid.py's stitch width, read at three sizes (1, 1.3, 1.7). train_legs.py trains on the CPU in about 12 minutes.
+- Training marks: examples/legs_train.json, 476 legs on 14 Open Images photos (CC BY 2.0), plus 8 crops that are not knitting. No synthetic images, no blog pictures, no owner's photos. Round 1: 251 legs marked by eye on 7 photos. Round 2: round 1 proposed legs on about 310 other photos, legs on 7 were kept by eye.
+- Unmarked yarn near a marked leg counts as background, further away it is ignored, since marking is partial.
+- Validation (never trained on): legs.json, two TECHknitting close-ups. Round 1 at one size 15/28, three sizes 24/28, round 2 27/28 (stitch width taken as 3.3 yarn widths).
+- Four photos kept out of training, 73 legs, 26 marked joins, all automatic (eval_legs.py):
+  - hand-written rules (grid.py): 38 legs, luck 19.7; joins 3 right, 2 wrong; 596 legs drawn.
+  - round 1, one size: 50 legs, luck 6.3; joins 6 right, 1 wrong; 159 drawn.
+  - round 2, three sizes: 63 legs, luck 10.0; joins 12 right, 0 wrong; 310 drawn.
+- Caveats: the held-out photos were scored three times in all (once on a 100-step trial). Round 1 found nothing on d3866, and the three sizes came after seeing that, though they were chosen on the validation photos. Joins are only checked between marked legs. Wrong joins elsewhere, on v143 (joins unmarked) and among extra legs are not counted.
+- Owner's shawl, looked at only: it finds many legs in the lace, misses some, and takes bars and the lifeline for legs. Joins there are mostly wrong or missing.
+- grid.py took the column for the row on one shawl crop, since lace repeats as strongly both ways. legnet.across turns the step when the mean leg axis disagrees (a V leans equally both ways). Test scores unchanged. A second crop, with a diagonal step, is still wrong.
+- Weights are not in git: library, knitting-helpers/yarn-tracer-model/legnet.pth. Run: python3 legnet.py legnet.pth in.jpg out.jpg.
+- Next: mark open fabric (lace, dropped stitches, bars between columns) in training photos as its own class, and mark joins on more photos. Joins are now the weak part.

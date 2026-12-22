@@ -25,7 +25,9 @@ def test_no_name_without_a_safe_count():
     assert faults.name(-1, 0, .6, 40, .3) is None and faults.name(-1, 0, .95, 3, .3) is None and faults.name(-1, 0, .95, 40, .3).startswith('dropped')
 
 def test_run_is_a_stack_of_strands():
-    F = [np.array([[100., 100 + 50 * k], [130, 98 + 50 * k], [160, 100 + 50 * k]]) for k in range(4)]; R = dict(across=np.array([1., 0]), down=np.array([0, 1.]), P=70., Q=50., F=F, strength=np.ones(4)); assert [len(w) for w in faults.ladders(R)] == [4] and faults.ladders(dict(R, F=F[:2], strength=np.ones(2))) == []
+    bars = [np.array([[100., 100 + 50 * k], [130, 98 + 50 * k], [160, 100 + 50 * k]]) for k in range(4)]; legs = [np.array([[x, 80. + 50 * k], [x + l, 100 + 50 * k], [x + 2 * l, 120 + 50 * k]]) for k in range(4) for x, l in ((20, 8), (75, -8), (185, 8), (240, -8))]
+    def fit(b, l): return dict(across=np.array([1., 0]), down=np.array([0, 1.]), P=70., Q=50., F=b + l, strength=np.full(len(b + l), .6), loops=[dict(seen=[len(b) + i, len(b) + i + 1]) for i in range(0, len(l), 2)])
+    assert [len(w) for w in faults.ladders(fit(bars, legs))] == [4] and faults.ladders(fit(bars[:2], legs)) == [] and faults.ladders(fit(bars, [f for f in legs if f[0, 0] < 100])) == []          # knitted on one side only: loose yarn
 
 def test_dark_stripe_is_not_a_hole():
     rng = np.random.default_rng(0); im = np.full((600, 600, 3), 180, np.uint8); im[:, 280:320] = 60; a = im + rng.integers(0, 12, im.shape).astype(np.uint8); b = np.full((600, 600, 3), 180, np.uint8); cv2.circle(b, (300, 300), 30, (60, 60, 60), -1)

@@ -28,7 +28,7 @@ def join(F, w, reach=6., col=None, pitch=None):
             up = lambda q: q @ v; ti, tj = int(up(ei[1]) > up(ei[0])), int(up(ej[1]) > up(ej[0]))
             hi, lo = (np.hypot(*(ei[ti] - ej[tj])), np.hypot(*(ei[1 - ti] - ej[1 - tj]))); p, q = (ti, tj) if hi > lo else (1 - ti, 1 - tj)
             G.add_edge((i, p), (j, q), weight=2.5 - du / size - 1.5 * dv / size if pitch is None else 2. - 2 * abs(du / pitch - .5) - 2 * dv / pitch)
-    return [(*x, *y) for x, y in nx.max_weight_matching(G)]
+    return [(*x, *y) for K in nx.connected_components(G) for x, y in nx.max_weight_matching(G.subgraph(K).copy())]          # piece by piece: the same answer as all at once, much faster
 
 def score(F, J, truth, links, w):
     """Of the true join ends: how many are joined to the right leg end, to a wrong one, or to nothing. And legs found."""

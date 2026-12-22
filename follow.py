@@ -60,7 +60,7 @@ def spot(idx, val, q, k=14, step=(1., 1.)):
 
 def spots(idx, val, q, own, k=14, step=(1., 1.)):
     """spot() for many places at once. own: for each place, a placed leg to leave out, or -1."""
-    D = np.sqrt((((idx[None] - q[:, None]) * step) ** 2).sum(-1)); m = own >= 0; D[np.flatnonzero(m), own[m]] = 1e9; k = min(k, D.shape[1]); i = np.argpartition(D, k - 1, 1)[:, :k]; d = np.take_along_axis(D, i, 1); w = np.where(d > 1e8, 0, np.exp(-(d / 2.) ** 2) + 1e-3)
+    n = len(idx); k = min(k, n); d, i = cKDTree(idx * step).query(q * step, k=min(k + 1, n)); d, i = d.reshape(len(q), -1), i.reshape(len(q), -1); d = np.where(i == own[:, None], 1e9, d); o = np.argsort(d, 1, kind='stable')[:, :k]; d, i = np.take_along_axis(d, o, 1), np.take_along_axis(i, o, 1); w = np.where(d > 1e8, 0, np.exp(-(d / 2.) ** 2) + 1e-3)
     X = np.concatenate([np.ones((*i.shape, 1)), (idx[i] - q[:, None]) * step], -1); Y = X * w[..., None]; return np.linalg.solve(np.einsum('nki,nkj->nij', Y, X) + np.diag([1e-6, .02, .02]), np.einsum('nki,nkj->nij', Y, val[i]))[:, 0], d.min(1)
 
 def settle(A, c, lean, at, P, Q, rounds=15):
@@ -177,7 +177,7 @@ def steps(im, F, sure, p):
 def trace(net, im, tried=None):
     """Many readings of stitch size and row direction are fitted; the one in which knitting explains the photo best wins. sure: nats per leg of the build; low means the photo can't tell."""
     import grid
-    p = float(np.hypot(*legnet.trace(net, im)['pitch'])); Z = [p]
+    p = float(np.hypot(*legnet.trace(net, im, joins=False)['pitch'])); Z = [p]
     for _, x, y in grid.shifts(im, 6, 6):
         n = np.hypot(x, y)
         if .5 * p < n < 2 * p and all(abs(np.log(n / z)) > .25 for z in Z): Z.append(n)

@@ -90,21 +90,28 @@ def ground(im, P, lo=.2, hi=.9):
         x, y = C[i].astype(int); w = slice(max(0, y - 96), y + 97), slice(max(0, x - 96), x + 97); own = lab[w] == i; mu = L[w][own].mean(0); like = np.sqrt(((L[w] - mu) ** 2).sum(-1)) < .4 * np.sqrt(((m[y, x] - mu) ** 2).sum()); out.append((*(C[i] / z), r, float((like & ~cv2.dilate(own.astype(np.uint8), np.ones((9, 9))).astype(bool)).sum() / own.sum())))
     return out
 
-def ladders(R, least=3):
-    """A run: on the knit side sound knitting shows no strands lying across, but a dropped column leaves one behind for every row it came down. -> [[strand, ...]], each a stack of strands one above the other, a row apart"""
-    E = np.stack([R['across'], R['down']]); P, Q = R['P'], R['Q']; B = []
-    for f, s in zip(R['F'], R['strength']):
-        v = E @ (f[-1] - f[0]); n = np.hypot(*v)
-        if s > .3 and n > .5 * P and abs(v[1]) < .4 * n: B.append((*(E @ (f[0] + f[-1]) / 2), n, f))
-    B.sort(key=lambda b: b[1]); up = {}
-    for i, b in enumerate(B):                                    # longest chain ending at each strand
-        c = [(up[j][0], j) for j in range(i) if abs(B[j][0] - b[0]) < .6 * P and .5 * Q < b[1] - B[j][1] < 1.6 * Q]; n, j = max(c, default=(0, None)); up[i] = (n + 1, j)
+def ladders(R, least=3, enough=1.7):
+    """A run: on the knit side sound knitting shows no strands lying across, but a dropped column leaves one behind for every row it came down.
+    They count for as much as the network was sure of them, for as much as they are long enough to reach from column to column, less what it saw of legs in the same place, and only between two columns that are still knitted: strands in a ball of yarn are no run.
+    -> [[strand, ...]], each a stack of strands one above the other, a row apart"""
+    E = np.stack([R['across'], R['down']]); P, Q = R['P'], R['Q']; F = R['F']; S = np.asarray(R['strength']); A = np.array([[f[0], f[-1]] for f in F]) @ E.T; c = A.mean(1); v = A[:, 1] - A[:, 0]; n = np.hypot(*v.T)
+    flat = (np.abs(v[:, 1]) < .55 * n) & (n > .4 * P) & (S > .12); g = np.zeros(len(F), bool); g[[i for l in R['loops'] for i in l['seen'] if i is not None and i >= 0]] = True; leg = g & ~flat; up = ~flat & (S > .3); B = []
+    beside = lambda m, y, lo, hi: sorted((m & (np.abs(c[:, 1] - y) < 1.2 * Q) & (d > -.3 * P) & (d < 1.8 * P)).sum() for d in (lo - c[:, 0], c[:, 0] - hi))[::-1]
+    for i in np.flatnonzero(flat):
+        x, y = c[i]; lo, hi = x - n[i] / 2, x + n[i] / 2; row = np.flatnonzero(flat & (np.abs(c[:, 1] - y) < .5 * Q))
+        for _ in range(4):                                       # a long strand is often seen in pieces
+            m = row[(c[row, 0] - n[row] / 2 < hi + .4 * P) & (c[row, 0] + n[row] / 2 > lo - .4 * P)]; lo, hi = min(lo, (c[m, 0] - n[m] / 2).min()), max(hi, (c[m, 0] + n[m] / 2).max())
+        if hi - lo < 5 * P and beside(leg, y, lo, hi)[1] and beside(up, y, lo, hi)[1] > 1: B.append((y, i, S[i] * min(n[i] / .6 / P, 1.5) ** 2 - S[leg][(np.abs((c[leg] - c[i]) / [P, Q]) < [.3, .45]).all(1)].sum()))
+    best = {}
+    for y, i, w in sorted(B):                                    # surest stack ending at each strand
+        t, j = max(((best[j][0], j) for j in best if abs(c[j, 0] - c[i, 0]) < .6 * P and .5 * Q < y - c[j, 1] < 1.6 * Q), default=(0, None)); best[i] = (w + max(t, 0), j if t > 0 else None, w)
     out, used = [], set()
-    for i in sorted(up, key=lambda i: -up[i][0]):
+    for i in sorted(best, key=lambda i: -best[i][0]):
         k, w = i, []
-        while k is not None and k not in used: w.append(k); k = up[k][1]
-        if len(w) >= least: out.append([B[q][3] for q in w]); used |= set(w)
-    return out
+        while k is not None and k not in used: w.append(k); k = best[k][1]
+        used |= set(w)
+        if len(w) >= least and sum(best[k][2] for k in w) > enough and not any(abs(c[w, 0].mean() - x) < P and y0 - Q < c[w, 1].mean() < y1 + Q for x, y0, y1, _ in out): out.append((c[w, 0].mean(), c[w, 1].min(), c[w, 1].max(), [F[k] for k in w]))
+    return [w for *_, w in out]
 
 def count(R, h):
     """walk() from a few places around the same spot, since the count must not depend on where exactly the middle of the hole is. -> (stitches, rows, share of the walks that agree, how much they rest on)"""

@@ -58,13 +58,13 @@ def find(net, im, pitch, thr=.3, sizes=(1., 1.3, 1.7)):
         z = k * PITCH / pitch; M = maps(net, cv2.resize(im, None, fx=z, fy=z, interpolation=cv2.INTER_AREA if z < 1 else cv2.INTER_CUBIC)); s = cv2.GaussianBlur(M[0], (0, 0), .7)
         for y, x in np.argwhere((s == cv2.dilate(s, np.ones((3, 3)))) & (s > thr)):
             a = np.arctan2(M[3, y, x], M[2, y, x]) / 2; h = np.clip(M[4, y, x], .25, 2.) * PITCH / 2 * np.array([np.cos(a), np.sin(a)]); c = np.array([x, y]) * 4 + 2.; C.append((float(s[y, x]), M[5, y, x] > .5, np.stack([c - h, c, c + h]) / z - .5))
-    out = []
-    for v, b, l in sorted(C, key=lambda c: -c[0]):
-        u = l[2] - l[0]; keep = True
-        for _, _, f in out:
-            e = f[2] - f[0]; L = np.hypot(*e); e = e / L; d = l[1] - f[1]; p, q = abs(d @ e), abs(d @ [-e[1], e[0]]); w = .3 * L
-            if np.hypot(p, q) < .7 * w or q < w and p < .6 * L and abs(e @ u) > .7 * np.hypot(*u): keep = False; break
-        if keep: out.append((v, b, l))
+    C.sort(key=lambda c: -c[0]); out, cell = [], {}; l3 = np.array([l for _, _, l in C]).reshape(-1, 3, 2); E = l3[:, 2] - l3[:, 0]; L = np.hypot(*E.T); far = .7 * max(L, default=1) + 1e-6; at = np.floor(l3[:, 1] / far).astype(int)
+    for n, c in enumerate(C):                                    # strongest first; a mark on top of a stronger one goes
+        J = [j for a in (-1, 0, 1) for b in (-1, 0, 1) for j in cell.get((at[n, 0] + a, at[n, 1] + b), ())]
+        if J:
+            e = E[J] / L[J, None]; d = l3[n, 1] - l3[J, 1]; p, q = np.abs((d * e).sum(1)), np.abs(d[:, 1] * e[:, 0] - d[:, 0] * e[:, 1]); w = .3 * L[J]
+            if ((np.hypot(p, q) < .7 * w) | (q < w) & (p < .6 * L[J]) & (np.abs(e @ E[n]) > .7 * L[n])).any(): continue
+        out.append(c); cell.setdefault(tuple(at[n]), []).append(n)
     return dict(fragments=[l for _, b, l in out if not b], bars=[l for _, b, l in out if b], strength=[v for v, b, _ in out if not b], bar_strength=[v for v, b, _ in out if b], joins=[], width=.3 * pitch)
 
 def stitch(net, im, lo=11., steps=1.3):
@@ -95,12 +95,12 @@ def sort_kinds(R, d):
     if column(R['fragments'], R['bars'])[1] < .4: return R
     bar = [abs((f[-1] - f[0]) @ u) > .87 * np.hypot(*(f[-1] - f[0])) for f in A]; R.update(fragments=[f for f, b in zip(A, bar) if not b], bars=[f for f, b in zip(A, bar) if b]); return R
 
-def trace(net, im, p=None):
+def trace(net, im, p=None, joins=True):
     """Stitch size, legs and bars from the network, then joins along the row. grid.py's step is used for the row only where it agrees on the size."""
     import grid; from joins import join
     g = np.array(grid.trace(im)['pitch'], float)
     if not p: p, sure, _ = stitch(net, im); p = p if sure else np.hypot(*g)
-    R = find(net, im, p); d = g if .75 < np.hypot(*g) / p < 1.33 else np.array([p, 0.]); R['pitch'] = d = across(R['fragments'], d, R['bars']); sort_kinds(R, d); R['joins'] = join(R['fragments'], .3 * p, col=np.arctan2(d[0], -d[1]), pitch=p); return R
+    R = find(net, im, p); d = g if .75 < np.hypot(*g) / p < 1.33 else np.array([p, 0.]); R['pitch'] = d = across(R['fragments'], d, R['bars']); sort_kinds(R, d); R['joins'] = join(R['fragments'], .3 * p, col=np.arctan2(d[0], -d[1]), pitch=p) if joins else []; return R
 
 if __name__ == '__main__':                                       # python3 legnet.py weights.pth in.jpg out.jpg
     import sys, grid

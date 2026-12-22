@@ -170,3 +170,12 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Sound knitting: 17 crops of 15 training photos plus 3 blog photos. No mistake named on the 14 that are followed surely enough to judge; 6 declined.
 - Shawl: 4 crops at the loose strands, all "can't tell". follow.py reads plain knitting only, so the count needs a lace version first.
 - Wikimedia has one openly licensed photo of a run (File:Szemlefutas vetulekrendszeru kotott kelmeben.jpg, CC BY-SA 4.0, name has accents); download refused with 429 three times. Use it as the first blind test.
+
+## First blind test of faults.py, and faster tracing (2026-12-22)
+- Photos: 10 crops with a stated dropped stitch or run, 6 of sound knitting, from posts not used before. Links only, nothing copied: closeknitportland 2010/07 (drop-it), knitterspride 2019/04 (fixing-3-common-mistakes), dianne-jones 2012/10 (how-to-pick-up), handmadebystefanie (fix live mistakes, dropped), TECHknitting posts 42 and 43. Crops picked before running.
+- Untuned (25a6ba6): 2 of 10 found, both runs in one striped fabric. 7 nothing or can't tell, 1 false (a ball of yarn and purl edge called runs). Sound: 0 of 6 false, 1 can't tell.
+- Causes: strands of a run counted only above strength .3; no check that knitting stands on both sides; `ground` wants ground darker than the yarn; a dropped loop that closes up leaves no hole to look at.
+- `ladders` rewritten: evidence adds up over the stack (strength times length, less legs seen in the same place) and both neighbouring columns must be knitted.
+- Same photos after the rewrite, NOT blind any more: runs in 3 of 7 run photos; 1 false (foam mat with a printed grid under the knitting). In the earlier photos all 6 run columns still found, no sound photo marked.
+- Tried and dropped: counting round every spot where the build doesn't match, to catch loops with no hole. 0 found, 2 false.
+- Speed: matching done piece by piece, neighbours looked up by tree. 243 s -> 70 s on a 444x410 crop. eval_follow unchanged: 45 right, 0 wrong, 6 not followed.

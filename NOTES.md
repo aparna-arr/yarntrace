@@ -160,6 +160,7 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - All builds in test_lace.py and all pulled meshes are now one unknotted strand. Photo results did not move.
 
 ## Naming what went wrong at a hole (faults.py, 2026-12-22)
+- The count below (`walk`) has been replaced, see "Counting columns past a hole".
 - Knowledge used: TECHknitting's "Hole in my knitting" tells mistakes apart by counting stitches above and below and rows left and right of the hole. A closed walk through sound knitting returns to its starting stitch, so the count doesn't depend on stretch or on the exact path.
 - `walk`: numbers a patch below (or above) the hole on its own, grows the numbering round one side only (nothing is concluded across a cut from the hole to the edge), compares at the cut. Four walks a spot, five spots a hole. One stitch short above = dropped, one long = accidental yarn over, rows differ = short row, no difference = enlarged stitch or dropped plus yarn over (told apart by hole size only, weak).
 - First tries failed because the whole-photo fit had already forced the fault away; the starting patch must be numbered from scratch. Legs beside a hole need their lean judged against their neighbours.
@@ -269,4 +270,18 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Not done: ribbing one stitch out of step from some row on (Cockleshell cuff, 780 px): can't tell, the grid slides over instead. Runs in ribbing: no photo found yet.
 - faults.py, blind on three new mistake photos in plain knitting: 0 found. Only dark ground counted as a hole; these lie on white. Now light too: both holes (dropped stitch knitted past, accidental yarn over) are placed, but the count round them isn't safe, so no cause. The held-up run: can't tell. 11 sound photos: 9 quiet; printed digits on one give 5 false holes, one names strands that may be a purl column.
 - Time per crop: 30 to 90 s.
-- Next: count round light holes; ribbing out of step; turned photos (over 30 degrees).
+
+## Counting columns past a hole (2026-12-22, evening)
+- Why `walk` was weak: it numbered single legs and compared them at one cut beside the hole, where legs are pulled out of place. A few badly placed legs decided. On the two holes on a white table: 32% and 51% agreement, both wrong or unsafe. On an unseen run it named two "short rows".
+- Knowledge used now: a column of knitting goes on from the bottom to the top. So count whole columns between one on the left and one on the right of the hole, well below it and well above it, and never number anything at the hole.
+- `strip`: reads left leg, right leg, left leg ... across at one height, best order by dynamic programming, after taking out the local tilt of the columns (`tilt`). `count`: follows each column up half a row at a time on both sides of the hole; every pair of columns and every pair of heights votes.
+- TECHknitting's five causes (seen before, but this count was run on them unchanged): dropped -1, yarn over +1, both 0, short row 0, enlarged 0, all right, all votes agreeing. Mirrored, halved, tilted, shifted: 25 tries, 21 right, 4 not countable, 0 wrong (`walk`: 13 right, 12 no answer). The holes it was designed on, two on a white table: -1 (100%), +1 (67%).
+- Sound knitting: 7 photos, 48 random places plus dark spots: no count other than 0.
+- Still wrong: a printed digit on one sound photo is reported as a hole (four possible causes); the orange marker photo gets the same list twice beside its run.
+- Given up: counting rows left and right. A short row is now one of four causes listed for "as many above as below". An enlarged stitch under .3 stitches in radius is no longer reported: printed digits and dark yarn look the same.
+- Unseen, run once (examples/texture_blind3.json): a run of a dropped stitch found (9 strands, right place); a twisted and a split stitch with light shining through all over: no hole named, right. No unseen photo of a dropped stitch knitted past or a yarn over in plain knitting could be downloaded, so naming those two is NOT blind tested.
+- Ribbing, unseen, run once with 843fc22 (same file): 10 crops, 3 claims, 3 right; 7 of 8 ribbings can't tell.
+- One cause of "can't tell": the network marks the strands of thick yarn as stitches, so the size comes out half. Tried and taken back: reading again at twice the size when the first reading isn't sure. On the 55 blind photos it added 4 claims, 2 of them wrong (plain knitting as k2, p1 ribbing and as purl side): at twice the size small stitches run together. The size has to be settled from the photo first.
+- Tried and taken back: letting ribbing with a grid of dark gaps past the lace check. A ladder lace (ssk, yo twice, k2tog) then came out as k2, p1 ribbing.
+- Next: ribbing out of step from some row on; turned photos (over 30 degrees); a run whose strands hang in arcs (Atherley's marker photo) isn't seen as a run.
+- `name` crashed on a 2 by 2 repeat only partly in the photo: fixed.

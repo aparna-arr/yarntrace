@@ -1,0 +1,182 @@
+{
+ "note": "2026-12-22. Swatches never seen before, run once with 843fc22. Modern Daily Knitting (Patty Lyons) and TECHknitting, copyrighted, link only; crop x, y, width, height; stated: by the source. blind: the claim, null = can't tell. pick5: the text says k2, p2, the photo shows single knit columns, so not settled.",
+ "swatches": [
+  {
+   "name": "f1a",
+   "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Top-Down-Slip.jpg",
+   "crop": [
+    0,
+    320,
+    490,
+    280
+   ],
+   "stated": "k1 p1",
+   "blind": null
+  },
+  {
+   "name": "f1x1",
+   "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/sites/1/2022/01/1x1.jpg",
+   "crop": [
+    0,
+    320,
+    465,
+    280
+   ],
+   "stated": "k1 p1",
+   "blind": "ribbing: k1, p1"
+  },
+  {
+   "name": "f3a",
+   "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/3by2after.jpg",
+   "crop": [
+    0,
+    340,
+    470,
+    250
+   ],
+   "stated": "k3 p2",
+   "blind": null
+  },
+  {
+   "name": "f3x2",
+   "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/3x2.jpg",
+   "crop": [
+    0,
+    340,
+    450,
+    250
+   ],
+   "stated": "k3 p2",
+   "blind": null
+  },
+  {
+   "name": "pick5",
+   "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/5-pickup.pattylyons-1.jpg",
+   "crop": [
+    0,
+    0,
+    480,
+    480
+   ],
+   "stated": "k2 p2 band",
+   "blind": null
+  },
+  {
+   "name": "pq",
+   "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh6bk_qyuFU_gVXgLz2kTmoD_JRFD6sEdVvhVWT_UL6EQGZIZd9oaTc4Z4G3SX722v4Rr42-JzTVawB164S8GI3j90eBAdA41hC_wUmmX4W1lOka7dDMPdVTWxBGYaxV_T53GZmAX3cnrpL7_yKutiAFLNjssEaJjIn-KcfTb3WkmV2VhNSBrPq/s1600/x.jpg",
+   "crop": [
+    40,
+    40,
+    1500,
+    330
+   ],
+   "stated": "k1 p1",
+   "blind": null
+  },
+  {
+   "name": "s11",
+   "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgF3pHrA-10EcCbQDRz8S2BncwJKKiSL3xn8vZY_-xrpH5NqM5jcPHl8E0-ggSkC2PZJgc2DiT2wCHT-6uUalGUDO5PWB9e4GuSHc3PoIdKR4DDuBAYNSruxdDqymqtVbqZXOQR/s1600/x.jpg",
+   "crop": [
+    0,
+    620,
+    1230,
+    220
+   ],
+   "stated": "k1 p1",
+   "blind": null
+  },
+  {
+   "name": "e1",
+   "url": "https://blogger.googleusercontent.com/img/a/AVvXsEhRku5IatD-ALUmYqGuarQIaIp3FWN62mjsCm-4XqAhVnoGMKJFSCtIBlg0baQTsIL4E5WlX2gGR-hWt4S91ogel6j9uARIDnTZ7_BGFmAFEKAls3YxwxlocEiuXTq76O0Es_PPqheWzbyOyuMdXdqurdtTH2_PSG1ZLObt-N2_rK8jeVfHLw=s1563",
+   "crop": [
+    0,
+    0,
+    1100,
+    880
+   ],
+   "stated": "k1 p1",
+   "blind": null
+  },
+  {
+   "name": "f1aK",
+   "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Top-Down-Slip.jpg",
+   "crop": [
+    0,
+    0,
+    490,
+    280
+   ],
+   "stated": "knit",
+   "blind": "knit stitches only"
+  },
+  {
+   "name": "f3x2K",
+   "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/3x2.jpg",
+   "crop": [
+    0,
+    0,
+    450,
+    270
+   ],
+   "stated": "knit",
+   "blind": "knit stitches only"
+  }
+ ],
+ "mistakes": [
+  {
+   "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley_fixing_5_unravelling.jpg",
+   "stated": "stitch run down several rows, held by a marker",
+   "version": "843fc22",
+   "blind": "short row, twice (wrong)"
+  },
+  {
+   "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley_fixing_1_stitchoff.jpg",
+   "stated": "stitch off the needle",
+   "version": "843fc22",
+   "blind": null
+  },
+  {
+   "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley_fixing_6_ready_to_pickup.jpg",
+   "stated": "run, partly behind a hook",
+   "version": "843fc22",
+   "blind": null
+  },
+  {
+   "url": "https://live.staticflickr.com/1963/31144483898_878a826c42_c.jpg",
+   "page": "https://handmadebystefanie.blogspot.com/2018/10/how-to-fix-live-mistakes-dropped.html",
+   "crop": [
+    180,
+    220,
+    460,
+    420
+   ],
+   "stated": "dropped stitch that ran down",
+   "version": "new count",
+   "blind": "run, 9 strands (right)"
+  },
+  {
+   "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley_fixes1_3twistedst.jpg",
+   "crop": [
+    0,
+    90,
+    640,
+    600
+   ],
+   "stated": "twisted stitch, no hole",
+   "version": "new count",
+   "blind": null
+  },
+  {
+   "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley_fixes1_4splitst.jpg",
+   "crop": [
+    0,
+    90,
+    680,
+    620
+   ],
+   "stated": "split stitch, no hole",
+   "version": "new count",
+   "blind": null
+  }
+ ]
+}

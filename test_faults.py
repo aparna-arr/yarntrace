@@ -10,19 +10,19 @@ def middle(f, X, T, row, col): i = f['path'].index(next(l for l in f['path'] if 
 PLAIN = ['k11', 'p11'] * 2
 
 def test_sound_knitting_counts_the_same_all_round():
-    R, f, X, T = fit(PLAIN * 2 + ['k11']); assert faults.count(R, middle(f, X, T, 4, 5))[:2] == (0, 0)
+    R, f, X, T = fit(PLAIN * 2 + ['k11']); n, agree, _ = faults.count(R, middle(f, X, T, 4, 5)); assert n == 0 and agree > .9
 
 def test_a_lost_stitch_is_one_fewer_above():
-    R, f, X, T = fit(PLAIN + ['k5, k2tog, k4'] + ['p10', 'k10'] * 2); assert faults.count(R, middle(f, X, T, 4, 5))[:2] == (-1, 0)
+    R, f, X, T = fit(PLAIN + ['k5, k2tog, k4'] + ['p10', 'k10'] * 2); n, agree, _ = faults.count(R, middle(f, X, T, 4, 5)); assert n == -1 and agree > .9
 
 def test_an_accidental_yarn_over_is_one_more_above():
-    R, f, X, T = fit(PLAIN + ['k5, yo, k6'] + ['p12', 'k12'] * 2); assert faults.count(R, middle(f, X, T, 4, 5))[:2] == (1, 0)
+    R, f, X, T = fit(PLAIN + ['k5, yo, k6'] + ['p12', 'k12'] * 2); n, agree, _ = faults.count(R, middle(f, X, T, 4, 5)); assert n == 1 and agree > .9
 
 def test_a_yarn_over_with_its_decrease_leaves_the_count_alone():
-    R, f, X, T = fit(PLAIN + ['k4, yo, k2tog, k5'] + ['p11', 'k11'] * 2); assert faults.count(R, middle(f, X, T, 4, 4))[:2] == (0, 0)
+    R, f, X, T = fit(PLAIN + ['k4, yo, k2tog, k5'] + ['p11', 'k11'] * 2); n, agree, _ = faults.count(R, middle(f, X, T, 4, 4)); assert n == 0 and agree > .9
 
 def test_no_name_without_a_safe_count():
-    assert faults.name(-1, 0, .6, 40, .3) is None and faults.name(-1, 0, .95, 3, .3) is None and faults.name(-1, 0, .95, 40, .3).startswith('dropped')
+    assert faults.name(-1, .5, 40, False) is None and faults.name(-1, .95, 3, False) is None and faults.name(-1, .95, 40, False).startswith('dropped') and faults.name(0, .95, 40, False) is None
 
 def test_run_is_a_stack_of_strands():
     bars = [np.array([[100., 100 + 50 * k], [130, 98 + 50 * k], [160, 100 + 50 * k]]) for k in range(4)]; legs = [np.array([[x, 80. + 50 * k], [x + l, 100 + 50 * k], [x + 2 * l, 120 + 50 * k]]) for k in range(4) for x, l in ((20, 8), (75, -8), (185, 8), (240, -8))]

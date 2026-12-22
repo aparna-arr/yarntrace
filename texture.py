@@ -228,7 +228,7 @@ def name(o, rho, W=None):
         T = turned(P); most = 0 if W is None or len(T) != 2 or len(W) != T[0][1] + T[1][1] else int((W[:, 2] - W[:, 1]).sum() - T[0][1] + HIDE)
         return 'ribbing: ' + runs(P) + (f' to {most}' if most > T[1][1] else '')
     if o[1] == 1: return 'garter stitch, stretched' if o[2] == 2 else 'rows, from the bottom up, as seen from this side: ' + runs(P)
-    if o[1] == o[2] == 2 and P[0] == P[3] != P[1] == P[2]: return 'seed stitch'
+    if o[1] == o[2] == 2 and P in ([False, True, True, False], [True, False, False, True]): return 'seed stitch'
     return f'repeat of {o[1]} stitches and {o[2]} rows'
 
 def turned(v):

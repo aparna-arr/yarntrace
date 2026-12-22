@@ -1,83 +1,56 @@
-"""Finds what went wrong at a hole the way knitters do: count the stitches and rows on the way round it.
+"""Finds what went wrong at a hole the way knitters do: count the stitches below it and above it.
 
-In sound knitting a walk round any spot comes back to the stitch it left: as many stitches above as below, as many rows on the left as on the right.
-A stitch lost on the way up (dropped, or a decrease) leaves the count one short above; an accidental yarn over leaves it one long;
-turning back in the middle of a row leaves two rows more on one side. Those counts can't be hidden by stretching the fabric, so they hold where the picture is unclear.
+Every column of sound knitting can be followed upwards, so two columns, one on each side of a spot, have as many stitches between them above the spot as below.
+A stitch lost on the way up (dropped, or a decrease) leaves the count one short above; an accidental yarn over leaves it one long.
+Those counts can't be hidden by stretching the fabric, so they hold where the picture is unclear.
 """
 import numpy as np, cv2
 from scipy.spatial import cKDTree
 import fabric3d as f3, follow
 
-STEEP = 0.; HOLE = .3                                             # radius in stitches from which a lone spot of ground is a hole even if it can't be explained
+HOLE = .3                                             # radius in stitches from which a lone spot of ground is a hole even if it can't be explained
 
-def crosses(a, b, h, side):
-    """Does the straight way from a to b pass over the cut, which runs from the hole h out to one side (1 right, -1 left)?"""
-    ya, yb = a[..., 1] - h[1], b[..., 1] - h[1]; t = np.where(ya * yb < 0, ya / np.where(ya == yb, 1, ya - yb), 0); return (ya * yb < 0) & (((a[..., 0] + t * (b[..., 0] - a[..., 0])) - h[0]) * side > 0)
+def legs(R, h):
+    """The legs in stitches and rows from h: where, which way (foot minus head), how strongly seen. Rows count downwards."""
+    E = np.stack([R['across'], R['down']]); A = np.array([[f[0], f[-1]] for f in R['F']]) @ E.T; A = np.where((A[:, 0, 1] > A[:, 1, 1])[:, None, None], A[:, ::-1], A); return (A.mean(1) - E @ np.asarray(h, float)) / [R['P'], R['Q']], (A[:, 1] - A[:, 0]) / [R['P'], R['Q']], np.asarray(R['strength'])
 
-def expect(q, idx, val, w, step=(1., .5), k=14):
-    """Offset of the lattice at places q from the legs already placed (weights w switch some off): follow.spots with a cut. -> offset, distance to the nearest leg used"""
-    D = np.sqrt((((idx[None] - q[:, None]) * step) ** 2).sum(-1)); D[~w] = 1e9; k = min(k, D.shape[1]); i = np.argpartition(D, k - 1, 1)[:, :k]; d = np.take_along_axis(D, i, 1); W = np.where(d > 1e8, 0, np.exp(-(d / 2.) ** 2) + 1e-3)
-    X = np.concatenate([np.ones((*i.shape, 1)), (idx[i] - q[:, None]) * step], -1); Y = X * W[..., None]; return np.linalg.solve(np.einsum('nki,nkj->nij', Y, X) + np.diag([1e-6, .02, .02]), np.einsum('nki,nkj->nij', Y, val[i]))[:, 0], d.min(1)
+def tilt(c, v, s, x, y):
+    """How far a column moves sideways a row at x, y: the legs of a stitch lean equally far to both sides of it. Beside a hole whole columns tilt."""
+    w = s * np.exp(-((c - [x, y]) ** 2 / [1.44, 2.25]).sum(1) / 2) * (np.abs(v[:, 0]) < 1.8 * np.abs(v[:, 1])); k = v[:, 0] / np.maximum(v[:, 1], .3)
+    if w.sum() < .3: return 0.
+    o = np.argsort(k); q = np.cumsum(w[o]) / w.sum(); return float((k[o][np.searchsorted(q, .25)] + k[o][np.searchsorted(q, .75)]) / 2)
 
-def leans(A, c, near):
-    """Which way each leg leans, judged against the legs around it: beside a hole whole columns tilt, and there a leg that hangs straight is still a left or a right one."""
-    v = A[:, 1] - A[:, 0]; a = np.arctan2(v[:, 0], v[:, 1]); out = np.zeros(len(a))
-    for i, N in enumerate(cKDTree(c).query_ball_point(c, 2.5 * near)):
-        x = np.sort(a[N]); n = len(x)
-        if n < 6: out[i] = np.sign(a[i]); continue
-        k = np.arange(1, n); S = np.cumsum(x); m1, m2 = S[:-1] / k, (S[-1] - S[:-1]) / (n - k); b = (k * m1 ** 2 + (n - k) * m2 ** 2).argmax(); out[i] = np.sign(a[i] - (m1[b] + m2[b]) / 2)          # best split into two bundles
-    return out
+def strip(c, v, s, y, wide=4.5, bins=20):
+    """Reads one row's height across: left leg, right leg, left leg ... at the spacing stitches have, the way that fits the marks there best. -> [(place, 0 left or 1 right, how well seen)], places x, tilt at x"""
+    X = np.arange(-wide, wide + 1e-9, 1 / bins); T = np.interp(X, X[::5], [tilt(c, v, s, x, y) for x in X[::5]]); J = np.flatnonzero((np.abs(c[:, 1] - y) < .8) & (np.abs(c[:, 0]) < wide + 1) & (np.abs(v[:, 1]) > .35)); t = np.interp(c[J, 0], X, T)
+    g = np.exp(-((X - (c[J, 0] - t * (c[J, 1] - y))[:, None]) / .13) ** 2 / 2) * (np.minimum(s[J] / np.median(s), 1.5) * (1 - ((c[J, 1] - y) / .8) ** 2 / 2))[:, None]; m = np.tanh((v[J, 0] / v[J, 1] - t) / .15)[:, None]
+    S = np.stack([(g * (.35 + .65 * m)).sum(0), (g * (.35 - .65 * m)).sum(0)]) - .45; D = S.copy(); B = np.full(D.shape, -1); G = np.arange(int(.26 * bins), int(.95 * bins) + 1); pen = (np.log(G / bins / .5) / .3) ** 2 / 4
+    for i in range(G[0], len(X)):
+        j = i - G[G <= i]
+        for l in (0, 1):
+            z = D[1 - l, j] - pen[:len(j)]; k = z.argmax()
+            if z[k] > 0: D[l, i] += z[k]; B[l, i] = j[k]
+    l, i = np.unravel_index(D[:, -bins:].argmax(), (2, bins)); i += len(X) - bins; out = []
+    while i >= 0: out.append((X[i], int(l), S[l, i])); i, l = B[l, i], 1 - l
+    return out[::-1], X, T
 
-def grow(c, lean, at, P, Q, h, side, s0, steep, rounds=25):
-    """follow.settle, but nothing is concluded across the cut: the far side is only reached by going round the hole."""
-    N = np.array([(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1)]); C = crosses(c[:, None], c[None], h, side)
-    for _ in range(rounds):
-        I = np.array([i for i, q in enumerate(at) if q is not None], int)
-        if len(I) < 6: return at
-        idx = np.array([at[i] for i in I], float); val = c[I] - idx[:, ::-1] * [P / 2, Q]; D = np.hypot(*(c[:, None] - c[I][None]).transpose(2, 0, 1)); D[C[:, I]] = 1e9; k = np.argsort(D, 1)[:, :4]; good = np.take_along_axis(D, k, 1) < 1.6 * max(P, Q)
-        a = (idx[k][:, :, None] + N).reshape(len(c), -1, 2); g = np.repeat(good, 9, 1).ravel(); who = np.repeat(np.arange(len(c)), a.shape[1]); a = a.reshape(-1, 2); like = (a[:, 1] % 2 == s0) == (lean[who] > 0); ok = g & (like | steep[who])
-        if not ok.any(): return at
-        M = np.unique(np.c_[who[ok], a[ok], ~like[ok]], axis=0).astype(int); who, a, odd = M[:, 0], M[:, 1:3], M[:, 3]; w = ~C[who][:, I] & (who[:, None] != I[None]); e, far = expect(a.astype(float), idx, val, w)
-        r = c[who] - e - a[:, ::-1] * [P / 2, Q]; m = np.hypot(r[:, 0] / P, r[:, 1] / Q) + .08 * odd; m[far > 1.6] = 9; new, done, taken = [None] * len(c), set(), []
-        for x in np.lexsort((m, who)):
-            if who[x] not in done: done.add(who[x]); taken += [(m[x], who[x], tuple(a[x].tolist()))] if m[x] < .3 else []
-        full = {}
-        for _, i, p in sorted(taken):                            # one leg to a place, but the two ends of the walk may both claim it
-            if not any(not C[i, j] for j in full.get(p, [])): full.setdefault(p, []).append(i); new[i] = p
-        if new == at: break
-        at = new
-    return at
-
-def walk(R, h, votes=None):
-    """R: a fit from follow.trace. h: the spot, x, y in the photo. Walks round it four ways. -> (stitches gained from below to above, rows gained from left to right, how well the walks agree 0..1)"""
-    E = np.stack([R['across'], R['down']]); P, Q = R['P'], R['Q']; F = R['F']; A = np.array([[f[0], f[-1]] for f in F]) @ E.T; A = np.where((A[:, 0, 1] > A[:, 1, 1])[:, None, None], A[:, ::-1], A); c = A.mean(1); near = (np.abs(c - E @ np.asarray(h, float)) < [7 * P, 8 * Q]).all(1); lean = np.zeros(len(c)); lean[near] = leans(A[near], c[near], max(P, Q)); h = E @ np.asarray(h, float); at0 = [None] * len(F)
-    for l in R['loops']:
-        for g, i in enumerate(l['seen']):
-            if i is not None and i >= 0: at0[i] = (l['row'], 2 * l['col'] + g)
-    v = A[:, 1] - A[:, 0]; steep = np.abs(v[:, 0]) < STEEP * np.abs(v[:, 1])                 # beside a hole a leg can hang straight down, so its lean says little
-    keep = np.flatnonzero((np.abs(c - h) < [4.5 * P, 5.5 * Q]).all(1) & ((R['strength'] > .2) | np.array([q is not None for q in at0]))); c, lean, steep, at0 = c[keep], lean[keep], steep[keep], [at0[i] for i in keep]; sure = R['strength'][keep]; V = votes if votes is not None else []
-    for side in (1, -1):
-        for start in (1, -1):                                    # begin below, or above
-            at = [None] * len(c); d = (c[:, 1] - h[1]) * start / Q
-            for deep, wide in ((3, 2.5), (4, 3.5)):              # the first patch is numbered on its own: the whole fit may already have forced the fault away
-                J = np.flatnonzero((d > .9) & (d < deep) & (abs(c[:, 0] - h[0]) < wide * P) & (sure > .3))
-                if len(J) > 5: G = follow.place(c[J], lean[J], P, Q); at = [None] * len(c); [at.__setitem__(i, q) for i, q in zip(J, G)]
-                if sum(q is not None for q in at) > 7: break
-            if sum(q is not None for q in at) < 6: continue
-            at = grow(c, lean, at, P, Q, h, side, next((q[1] % 2 for q, l in zip(at, lean) if q is not None and l > 0), 0), steep); I = np.array([i for i, q in enumerate(at) if q is not None], int)
-            if len(I) < 6: continue
-            idx = np.array([at[i] for i in I], float); val = c[I] - idx[:, ::-1] * [P / 2, Q]; y = (c[I, 1] - h[1]) / Q; x = (c[I, 0] - h[0]) / P * side; S = {}
-            U, D = np.flatnonzero((y < 0) & (y > -1.8) & (x > .6) & (x < 4)), np.flatnonzero((y > 0) & (y < 1.8) & (x > .6) & (x < 4))
-            for i in U:                                          # does the leg above follow on from those below, by the usual spacing?
-                for j in D:
-                    d = c[I[i]] - c[I[j]]; k = idx[i] - idx[j]
-                    if abs(d[0]) > .8 * P or abs(d[1]) > 2.2 * Q: continue
-                    n = np.array([k[0] - d[1] / Q, (k[1] - d[0] / P * 2) / 2]); b = np.round(n); b = (int(b[0]), int(b[1])); S[b] = S.get(b, 0) + sure[I[i]] * sure[I[j]] * np.exp(-((n - b) ** 2).sum() / .08)
-            if S: b = max(S, key=S.get); V.append((b[1] * side, b[0] * side, S[b] / sum(S.values()), sum(S.values()), side, start))
-    T = {}
-    for s, r, a, w, *_ in V: T[s, r] = T.get((s, r), 0) + a * min(w, 3)
-    if not T: return 0, 0, 0.
-    b = max(T, key=T.get); return (*b, T[b] / sum(min(v[3], 3) for v in V))
+def count(R, h, near=1.4, far=4.):
+    """Follows every column from below the hole to above it, on its left and on its right, and counts the stitches between them down there and up there. -> (stitches gained on the way up, share of the pairs of columns that agree, how many pairs)"""
+    c, v, s = legs(R, h); Y = np.arange(-2 * far, 2 * far + 1).astype(int); S = {y: strip(c, v, s, y / 2) for y in Y}; V = {}
+    def follow(i, y, to):                                        # half a row at a time to the nearest leg of the same hand
+        x, l, _ = S[y][0][i]; lost = 0
+        while y != to:
+            x -= np.interp(x, *S[y][1:]) / 2; y -= 1; n = min((p for p in S[y][0] if p[1] == l), key=lambda p: abs(p[0] - x), default=None)
+            if n is None or abs(n[0] - x) > .45: return None
+            lost += n[2] < 0; x += .6 * (n[0] - x)
+        return min((j for j, p in enumerate(S[y][0]) if p[1] == l), key=lambda j: abs(S[y][0][j][0] - x)), lost
+    for low in Y[Y >= 2 * near]:
+        for up in -Y[Y >= 2 * near]:
+            W = [[(i, f) for i, p in enumerate(S[low][0]) if 1 < p[0] * side < 3.6 for f in [follow(i, low, up)] if f] for side in (-1, 1)]
+            for i, (a, p) in W[0]:
+                for j, (b, q) in W[1]: V[(b - a - j + i) // 2] = V.get((b - a - j + i) // 2, 0) + np.exp(-(p + q) / 2) if (b - a - j + i) % 2 == 0 else V.get((b - a - j + i) // 2, 0)
+    if not sum(V.values()): return 0, 0., 0.
+    b = max(V, key=V.get); return b, float(V[b] / sum(V.values())), float(sum(V.values()))
 
 def ground(im, P, lo=.2, hi=.9):
     """Patches where the ground shows through, for stitches P wide: no yarn texture, and another colour or shade than the knitting around. -> [(x, y, radius in stitches, how much more of that colour there is close by, in patches)]"""
@@ -113,22 +86,12 @@ def ladders(R, least=3, enough=1.7):
         if len(w) >= least and sum(best[k][2] for k in w) > enough and not any(abs(c[w, 0].mean() - x) < P and y0 - Q < c[w, 1].mean() < y1 + Q for x, y0, y1, _ in out): out.append((c[w, 0].mean(), c[w, 1].min(), c[w, 1].max(), [F[k] for k in w]))
     return [w for *_, w in out]
 
-def count(R, h):
-    """walk() from a few places around the same spot, since the count must not depend on where exactly the middle of the hole is. -> (stitches, rows, share of the walks that agree, how much they rest on)"""
-    T = {}
-    for dx, dy in ((0, 0), (.5, 0), (-.5, 0), (0, .8), (0, -.8)):
-        V = []; walk(R, np.asarray(h) + dx * R['P'] * R['across'] + dy * R['Q'] * R['down'], V)
-        for s, r, a, w, *_ in V: T[s, r] = T.get((s, r), 0) + a * min(w, 3)
-    if not T: return 0, 0, 0., 0.
-    b = max(T, key=T.get); return (*b, float(T[b] / sum(T.values())), float(sum(T.values())))
-
-def name(s, r, agree, weight, size):
-    """What a knitter would call it, from the count and the size of the hole in stitches. TECHknitting, 'Hole in my knitting', gives the counts; see KNITTING.md."""
-    if agree < .8 or weight < 10: return None
-    if s == -1 and r == 0: return 'dropped stitch: one stitch fewer above the hole than below'
-    if s == 1 and r == 0: return 'accidental yarn over: one stitch more above the hole than below'
-    if s == 0 and r: return f"short row: the knitting was turned in the middle of a row, so the {'left' if r < 0 else 'right'} side has more rows"
-    if s == 0: return 'the count is the same all round: ' + ('dropped stitch with a yarn over above it, or an enlarged stitch if no free loop sits under the hole' if size > .45 else 'enlarged stitch')
+def name(s, agree, weight, big):
+    """What a knitter would call it, from the count; big: surely a hole, whatever the count. TECHknitting, 'Hole in my knitting', gives the counts; see KNITTING.md."""
+    if agree < .6 or weight < 10: return "hole; the stitches round it can't be counted safely, so not why" if big else None                # no name: a dark spot whose surroundings can't be counted safely
+    if s == -1: return 'dropped stitch: one stitch fewer above the hole than below'
+    if s == 1: return 'accidental yarn over: one stitch more above the hole than below'
+    if s == 0: return 'hole with as many stitches above as below: an enlarged stitch, a dropped stitch with a yarn over above it, a stitch that ran down, or a turn in the middle of a row' if big else None
     return "a hole whose count doesn't fit a single mistake"
 
 def look(im, R):
@@ -144,7 +107,7 @@ def look(im, R):
         if not (P < x < im.shape[1] - P and 1.5 * Q < y < im.shape[0] - 1.5 * Q): continue
         if len(M) and np.hypot(*(M - [x, y]).T).min() < max(.6 * r, .25) * P: continue                    # yarn runs over it: dark yarn, not ground
         if any(np.abs(np.array([(f[0] + f[-1]) / 2 for f in w['strands']]) - [x, y]).min(0).max() < P for w in out if 'strands' in w): continue           # gaps of a run
-        n = count(R, (x, y)); out.append(dict(at=np.array([x, y]), size=float(r), count=n, name=name(*n, r) or ("hole; the stitches round it can't be counted safely, so not why" if r > HOLE and more < 1 else None)))     # no name: a dark spot whose surroundings can't be counted safely
+        n = count(R, (x, y)); out.append(dict(at=np.array([x, y]), size=float(r), count=n, name=name(*n, r > HOLE and more < 1)))
     return out
 
 def draw(im, D, P, size=1000):

@@ -46,3 +46,6 @@ def test_string_is_one_and_holds():
 
 def test_upside_down():
     c, a, w, p, H, W = shown((C % 4 == 3).astype(int)); A = tx.read(c, a, w, p, H, W); B = tx.read(np.array([W, -H]) - c, a, w, p, H, W); assert A['name'].split(' to ')[0] == B['name'].split(' to ')[0] == 'ribbing: k3, p1' and not A['down'] and B['down']
+
+def test_a_repeat_only_partly_in_the_photo_still_gets_a_name():
+    k, p = (-9., False), (9., False); assert tx.name((9., 2, 2, {(0, 0): k, (0, 1): p, (1, 0): p, (1, 1): k}), .7) == 'seed stitch' and tx.name((9., 2, 2, {(0, 0): k, (0, 1): p, (1, 0): p}), .7).startswith('repeat of 2')

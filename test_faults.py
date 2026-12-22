@@ -32,3 +32,6 @@ def test_run_is_a_stack_of_strands():
 def test_dark_stripe_is_not_a_hole():
     rng = np.random.default_rng(0); im = np.full((600, 600, 3), 180, np.uint8); im[:, 280:320] = 60; a = im + rng.integers(0, 12, im.shape).astype(np.uint8); b = np.full((600, 600, 3), 180, np.uint8); cv2.circle(b, (300, 300), 30, (60, 60, 60), -1)
     assert not [h for h in faults.ground(a, 100) if h[3] < 2.6] and [h[:2] for h in faults.ground(b + rng.integers(0, 12, b.shape).astype(np.uint8), 100) if h[3] < 2.6]
+
+def test_a_light_table_shows_through_too():
+    rng = np.random.default_rng(0); b = np.full((600, 600, 3), 90, np.uint8); cv2.circle(b, (300, 300), 35, (230, 230, 230), -1); assert [h for h in faults.ground(b + rng.integers(0, 12, b.shape).astype(np.uint8), 100) if h[2] > faults.HOLE and h[3] < 1]

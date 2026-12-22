@@ -17,13 +17,26 @@ R, C = np.mgrid[:16, :14]
 @pytest.mark.parametrize('faces, want', [(0 * R, 'knit stitches only; purl columns sunk between them would not show'), (0 * R + 1, None), (C // 2 % 2, 'ribbing: k2, p2'), (C % 2, 'ribbing: k1, p1'), (R % 2, 'garter stitch, stretched'), ((R + C) % 2, 'seed stitch'), (R // 3 % 2, None)])
 def test_reads_back(faces, want):
     K = tx.read(*shown(faces)); assert K['sure'], K['name']
-    if want: assert K['name'] == want
+    if want: assert K['name'].split(' to ')[0] == want
     F = K['faces'][2:-2, 2:-2]; best = max((F == faces[i:i + F.shape[0], j:j + F.shape[1]]).mean() for i in range(16 - F.shape[0] + 1) for j in range(14 - F.shape[1] + 1)); assert best > .95
 
 def test_wrong_stitch_stands_out():
-    """One purl that should be a knit speaks against the ribbing more than any other stitch away from the edge. On real photos sound stitches do so too now and then, so only strong cases are reported."""
-    faces = (C // 2 % 2).copy(); faces[8, 6] ^= 1; K = tx.read(*shown(faces, lost=0.)); assert K['name'] == 'ribbing: k2, p2'; lo = np.array(K['start']); hi = lo + K['faces'].shape[::-1]
-    against = {k: (e[1] - e[0]) * (1 if tx.at(K['repeat'], *k)[0] < 0 else -1) for k, e in K['E'].items() if (np.array(k) > lo + 1).all() and (np.array(k) < hi - 2).all()}; k = max(against, key=against.get); assert against[k] > 5 and tuple(k - lo) in {(6, 8), (6, 9)}
+    """One purl that should be a knit is reported, in its place, and nothing else is."""
+    faces = (C // 2 % 2).copy(); faces[8, 6] ^= 1; K = tx.read(*shown(faces, lost=0.)); assert K['name'].split(' to ')[0] == 'ribbing: k2, p2'; lo = np.array(K['start'])
+    assert [tuple(k - lo) in {(6, 8), (6, 9)} for k in K['odd']] == [True] and not tx.read(*shown(C // 2 % 2, lost=0.))['odd']
+
+def tucked(k, p, hide, cols=20, rows=16):
+    """Marks of ribbing drawn together: of every p purl columns, `hide` stitches lie behind the knit ones, half on each side."""
+    faces = np.tile((np.arange(cols) % (k + p) >= k).astype(int), (rows, 1)); c, a, w, P, H, W = shown(faces, turn=0., lost=.1); size = 30.; x = c[:, 0] / size; r = np.floor(x / (k + p)); u = x - r * (k + p); seen = (u < k) | ((u > k + hide / 2) & (u < k + p - hide / 2)); u = np.where(u > k, u - hide / 2, u)
+    c = np.c_[(r * (k + p - hide) + u) * size, c[:, 1]][seen]; return c, a[seen], w[seen], P, H, float(np.ptp(c[:, 0]))
+
+@pytest.mark.parametrize('k, p, hide, want', [(2, 2, 1.2, ['ribbing: k2, p2', 'ribbing: k2, p1 to 2']), (3, 3, 1.2, ['ribbing: k3, p2 to 3', 'ribbing: k3, p3', 'ribbing: k3, p3 to 4'])])
+def test_purl_columns_behind_the_knit_ones(k, p, hide, want):
+    K = tx.read(*tucked(k, p, hide)); assert K['name'] in want, (K['name'], K['widths'])
+
+def test_ruler_goes_there_and_back():
+    W = np.array([[1, 0, 1], [1, 0, 1], [.2, .8, 1], [.5, 0, .5]]); W[:, 0] /= W[:, 0].mean(); there, back = tx.ruler(W); u = np.linspace(-7.9, 9.9, 200); assert np.allclose(there(back(u)), u) and not tx.behind(W, back(u) + 1e-7).any()
+    i = np.linspace(-4, 8, 4001); assert np.abs(np.diff(there(i))).max() < .02          # one string: no jumps where it goes behind
 
 def test_noise_is_not_knitting():
     rng = np.random.default_rng(1); K = tx.read(rng.random((300, 2)) * [400, -400], rng.random(300) * np.pi, np.ones(300), 30., 400, 400); assert K is None or not K['sure']
@@ -32,4 +45,4 @@ def test_string_is_one_and_holds():
     for faces in (C[:5, :5] % 2, (R + C)[:5, :5] % 2): X, T, S = b3.string(tx.piece(faces)); assert f3.one_strand(X, f3.crossings(X, T))
 
 def test_upside_down():
-    c, a, w, p, H, W = shown((C % 4 == 3).astype(int)); A = tx.read(c, a, w, p, H, W); B = tx.read(np.array([W, -H]) - c, a, w, p, H, W); assert A['name'] == B['name'] == 'ribbing: k3, p1' and not A['down'] and B['down']
+    c, a, w, p, H, W = shown((C % 4 == 3).astype(int)); A = tx.read(c, a, w, p, H, W); B = tx.read(np.array([W, -H]) - c, a, w, p, H, W); assert A['name'].split(' to ')[0] == B['name'].split(' to ')[0] == 'ribbing: k3, p1' and not A['down'] and B['down']

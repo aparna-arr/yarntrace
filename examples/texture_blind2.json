@@ -1,0 +1,565 @@
+{
+ "note": "2026-12-22. photos: Open Images (CC BY 2.0), crop x, y, side; eye: written down before the one blind run. swatches and mistakes: Modern Daily Knitting (articles by Kate Atherley, Patty Lyons, Kay Gardiner), copyrighted, link only; crop x, y, width, height; stated: by the source. blind: claim of the version before the change, null = not sure. after: the version that learned from them, so not blind.",
+ "photos": [
+  {
+   "id": "9c2dffd388ca4205",
+   "crop": [
+    400,
+    330,
+    260
+   ],
+   "eye": "knit, turned, blurred",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "0fc2772c9d88d879",
+   "crop": [
+    530,
+    330,
+    200
+   ],
+   "eye": "knit",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "0de1b5216ecc6721",
+   "crop": [
+    150,
+    250,
+    180
+   ],
+   "eye": "knit with rib lines",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "23782d70df5657b8",
+   "crop": [
+    430,
+    220,
+    180
+   ],
+   "eye": "knit, unclear",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "50911daff254f17f",
+   "crop": [
+    620,
+    250,
+    200
+   ],
+   "eye": "knit",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "5627fe5be7ee69bc",
+   "crop": [
+    650,
+    130,
+    200
+   ],
+   "eye": "fine rib or knit, turned",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "9b03ac0a9ec6f308",
+   "crop": [
+    100,
+    180,
+    300
+   ],
+   "eye": "dropped columns, purl side",
+   "blind": "garter stitch, pulled together",
+   "after": null
+  },
+  {
+   "id": "d7c4bf851278c2c6",
+   "crop": [
+    270,
+    60,
+    220
+   ],
+   "eye": "knit",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "e611a2b817f65f59",
+   "crop": [
+    300,
+    720,
+    220
+   ],
+   "eye": "knit, turned",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "f0405aac3f3ea8e0",
+   "crop": [
+    400,
+    500,
+    260
+   ],
+   "eye": "knit, turned",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "fdcce438314e446e",
+   "crop": [
+    180,
+    300,
+    180
+   ],
+   "eye": "knit",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "8a9c212d6aa905fe",
+   "crop": [
+    180,
+    200,
+    200
+   ],
+   "eye": "knit, two colours",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "047ddb169a4b9ea5",
+   "crop": [
+    800,
+    130,
+    170
+   ],
+   "eye": "knit left, rib right, turned",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "04efde9d4b7a1dc7",
+   "crop": [
+    150,
+    230,
+    200
+   ],
+   "eye": "knit",
+   "blind": "purl side of plain fabric",
+   "after": null
+  },
+  {
+   "id": "759b3c6a85dbcbfb",
+   "crop": [
+    350,
+    470,
+    170
+   ],
+   "eye": "ribbing",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "6ea79917858f0108",
+   "crop": [
+    300,
+    650,
+    180
+   ],
+   "eye": "knit and cable or purl",
+   "blind": "knit stitches only; purl columns sunk between them would not show",
+   "after": "knit stitches only; purl columns sunk between them would not show"
+  },
+  {
+   "id": "0759db8e27b2890a",
+   "crop": [
+    220,
+    90,
+    160
+   ],
+   "eye": "ribbing k2 p3 or so",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "607fd5afeb5bcf53",
+   "crop": [
+    520,
+    140,
+    170
+   ],
+   "eye": "ribbing",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "0039fc4c35f3205e",
+   "crop": [
+    500,
+    300,
+    180
+   ],
+   "eye": "ribbing k1 p2 or so, turned",
+   "blind": "knit stitches only; purl columns sunk between them would not show",
+   "after": "knit stitches only; purl columns sunk between them would not show"
+  },
+  {
+   "id": "1009f4c463f6a5de",
+   "crop": [
+    330,
+    360,
+    170
+   ],
+   "eye": "ribbing, turned",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "25e983776f80a61c",
+   "crop": [
+    330,
+    20,
+    170
+   ],
+   "eye": "ribbing k1 p1, purls sunk",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "25e983776f80a61c",
+   "crop": [
+    330,
+    250,
+    200
+   ],
+   "eye": "knit",
+   "blind": "knit stitches only; purl columns sunk between them would not show",
+   "after": "knit stitches only; purl columns sunk between them would not show"
+  },
+  {
+   "id": "0046c554d88fd64c",
+   "crop": [
+    220,
+    200,
+    170
+   ],
+   "eye": "ribbing, turned",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "044b2f4ee8e0c6d6",
+   "crop": [
+    560,
+    720,
+    200
+   ],
+   "eye": "ribbing k2 p2 with cables, turned",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "1dfab1eb60c42ff9",
+   "crop": [
+    350,
+    330,
+    250
+   ],
+   "eye": "knit",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "ba246c102bf13a92",
+   "crop": [
+    300,
+    500,
+    220
+   ],
+   "eye": "rib with smocking",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "0a79cb2db3501243",
+   "crop": [
+    500,
+    650,
+    200
+   ],
+   "eye": "knit, garter edge",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "20c0dbaa8abafacd",
+   "crop": [
+    90,
+    420,
+    200
+   ],
+   "eye": "texture, knit and slipped or purl",
+   "blind": null,
+   "after": null
+  },
+  {
+   "id": "f31903a6a07dfc1b",
+   "crop": [
+    290,
+    560,
+    200
+   ],
+   "eye": "knit",
+   "blind": "rows, from the bottom up, as seen from this side: k19, p2",
+   "after": "knit stitches only; purl columns sunk between them would not show"
+  },
+  {
+   "id": "03dd5a37700704d2",
+   "crop": [
+    290,
+    170,
+    140
+   ],
+   "eye": "ribbing, wide",
+   "blind": null,
+   "after": null
+  }
+ ],
+ "swatches": [
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley_stitch_patts_4_k1p1.jpg",
+   "crop": [
+    210,
+    80,
+    400,
+    400
+   ],
+   "stated": "k1 p1",
+   "blind": "ribbing: k5, p1, k1, p1, k1, p1, k1, p1, k1, p1, k5, p1",
+   "after": "ribbing: k1, p1 to 2"
+  },
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley_stitch_patts_5_.jpg",
+   "crop": [
+    190,
+    90,
+    440,
+    420
+   ],
+   "stated": "k2 p2",
+   "blind": "ribbing: k5, p1",
+   "after": "ribbing: k2, p2"
+  },
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley_stitch_patts_6_k3p3.jpg",
+   "crop": [
+    210,
+    110,
+    380,
+    380
+   ],
+   "stated": "k3 p3",
+   "blind": "ribbing: k3, p2, k3, p2, k3, p1, k2, p1",
+   "after": "ribbing: k3, p2 to 3"
+  },
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley_stitch_patts_9_seed.jpg",
+   "crop": [
+    165,
+    60,
+    370,
+    410
+   ],
+   "stated": "seed",
+   "blind": "purl side of plain fabric",
+   "after": null
+  },
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley_stitch_patts_10_moss.jpg",
+   "crop": [
+    200,
+    90,
+    390,
+    400
+   ],
+   "stated": "moss (2 x 4 repeat)",
+   "blind": "repeat of 2 stitches and 5 rows",
+   "after": null
+  },
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley_stitch_patts_3_revstst.jpg",
+   "crop": [
+    170,
+    90,
+    420,
+    380
+   ],
+   "stated": "purl side",
+   "blind": null,
+   "after": null
+  },
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Garter-and-Stockinette-Atherley-Jan-2022.jpg",
+   "crop": [
+    20,
+    50,
+    320,
+    290
+   ],
+   "stated": "garter",
+   "blind": "purl side or garter stitch, can't tell which",
+   "after": "purl bumps all over: purl side or garter stitch, can't tell which"
+  },
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Garter-and-Stockinette-Atherley-Jan-2022.jpg",
+   "crop": [
+    430,
+    90,
+    300,
+    220
+   ],
+   "stated": "knit",
+   "blind": "knit stitches only",
+   "after": "knit stitches only; purl columns sunk between them would not show"
+  },
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/sites/1/2022/05/Ask-Patty-June-2022-1-by-1-Rib.jpg",
+   "crop": [
+    520,
+    10,
+    275,
+    460
+   ],
+   "stated": "k1 p1",
+   "blind": "knit stitches only (sunk purls would not show)",
+   "after": "knit stitches only; purl columns sunk between them would not show"
+  },
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/sites/1/2022/05/Ask-Patty-June-2022-fake.jpg",
+   "crop": [
+    545,
+    10,
+    250,
+    430
+   ],
+   "stated": "k1 p2",
+   "blind": "ribbing: k1, p2",
+   "after": null
+  },
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/sites/1/2022/05/Ask-Patty-June-2022-fake-WS.jpg",
+   "crop": [
+    20,
+    10,
+    760,
+    680
+   ],
+   "stated": "k2 p1",
+   "blind": "knit stitches only (sunk purls would not show)",
+   "after": "knit stitches only; purl columns sunk between them would not show"
+  },
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/sites/1/2022/05/Ask-Patty-June-2022-broken-rib.jpg",
+   "crop": [
+    550,
+    10,
+    245,
+    430
+   ],
+   "stated": "broken rib",
+   "blind": "ribbing: k1, p2",
+   "after": "ribbing: k1, p2"
+  },
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/lyons-march-1x1rib-1-032021-800.jpg",
+   "crop": [
+    60,
+    190,
+    700,
+    330
+   ],
+   "stated": "k1 p1 below, knit above",
+   "blind": null,
+   "after": null
+  },
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/lyons-march-rib-7-032021-800.jpg",
+   "crop": [
+    0,
+    210,
+    790,
+    320
+   ],
+   "stated": "k6 p2 below, knit above",
+   "blind": "ribbing: k3, p1",
+   "after": null
+  }
+ ],
+ "mistakes": [
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley_fixes1_2borkedribbing.jpg",
+   "crop": [
+    0,
+    210,
+    800,
+    590
+   ],
+   "stated": "one purl in a knit column of ribbing",
+   "found": [
+    390,
+    253
+   ]
+  },
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley_fixes1_5droppedstkeptknitting.jpg",
+   "crop": [
+    0,
+    170,
+    700,
+    550
+   ],
+   "stated": "dropped stitch, knitted past",
+   "found": "hole at 333, 265, cause not counted"
+  },
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley_fixes1_6inadvertentyo-1024x1024.jpg",
+   "crop": [
+    0,
+    270,
+    1024,
+    710
+   ],
+   "stated": "accidental yarn over",
+   "found": "hole at 471, 379, cause not counted"
+  },
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/Atherley_fixes1_1droppedst-e1758826316680.jpg",
+   "crop": [
+    90,
+    70,
+    550,
+    410
+   ],
+   "stated": "dropped stitch with its run",
+   "found": null
+  },
+  {
+   "picture": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/kaycockleshellincorrectsleeve-e1527701335484.jpg",
+   "crop": [
+    200,
+    150,
+    360,
+    205
+   ],
+   "stated": "k1, p1 cuff, one stitch out of step from one row on",
+   "found": null
+  }
+ ]
+}

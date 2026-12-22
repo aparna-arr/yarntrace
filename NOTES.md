@@ -256,4 +256,17 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - The stretched garter photo (cb60c9b49f6cb49d) was among the finder's training photos (23 marks); the ribbing photos were not.
 - Weak: small stitches (under about 20 px), turned photos (over about 30 degrees), basketweave from the library (20 px stitches) and tight garter: can't tell. A reversed single stitch shows up in the built test but sound stitches in photos do too (at the limit used, 9 nats, 3 or so in 3000), so `odd` is a hint, not a finding. Slow: about 10 to 60 s per crop.
 - Wikimedia Commons has labelled purl, rib and garter photos but refused downloads (429, thumbnails on a host not allowed here).
-- Next: a second blind set; ribs from k2, p2 up on clear photos; mistakes in ribbing.
+
+## Ribbing again, and mistakes in it (2026-12-22, later)
+- Second blind set, 30 photos (examples/texture_blind2.json): 6 claims, 3 right, 2 wrong (knit turned 40 degrees called purl; turned ribbing called plain), 1 unsettled. No ribbing recognised at all.
+- Cause: the grid had all columns equally wide. In ribbing the purl columns lie partly BEHIND the knit ones. Making them narrower instead (squeezed) was tried first: k2, p2 swatches still came out as k2, p1. Cutting them off fits far better (k2, p2 swatch: 312 nats against 252; close-up 213 against 169). About 1.2 to 1.3 stitches of each purl group are out of sight when the ribbing is relaxed, half on each side.
+- `ribs` finds the best row of columns from left to right (knit columns whole, purl side cut anywhere); `ruler` maps column numbers to places and back; the string goes in behind the knit column and comes out again.
+- What is out of sight can't be counted: the answer is then "p2 to 3". Don't guess.
+- Swatches whose stitch the source states (Modern Daily Knitting, 14 crops), blind for the squeezed version: 12 claims, 5 right, 1 partly (k1, p1), 6 wrong. After the change, not blind: 8 claims, 7 fit what is stated (3 of those are "knit only, sunk purls would not show" or "purl side or garter"), 1 wrong (broken rib called k1, p2). Seed, moss, k1 p2 and k6 p2: can't tell.
+- `share`: nats per mark. Wrong claims had under .25, right ones over .4; a claim now needs .4. Between readings the clearest patch decides (lead over 5): over the whole photo small stitches always find something to explain.
+- All photos so far, not blind: 93 crops, 26 claims. Known wrong or doubtful: broken rib; turned ribbing (0039fc4c35f3205e) still called plain.
+- Wrong stitch (`odd`): a purl in a k2, p2 knit rib gets 8.1 nats, in the right place; no other inner stitch in 11 sharp photos (1700 stitches) got over 4.1. Limit 6, only on photos with share over .9. None reported in the 92 other crops. One real example only. Before, stitches in knit ribs were never reported at all (a flag for sunk columns was set on them).
+- Not done: ribbing one stitch out of step from some row on (Cockleshell cuff, 780 px): can't tell, the grid slides over instead. Runs in ribbing: no photo found yet.
+- faults.py, blind on three new mistake photos in plain knitting: 0 found. Only dark ground counted as a hole; these lie on white. Now light too: both holes (dropped stitch knitted past, accidental yarn over) are placed, but the count round them isn't safe, so no cause. The held-up run: can't tell. 11 sound photos: 9 quiet; printed digits on one give 5 false holes, one names strands that may be a purl column.
+- Time per crop: 30 to 90 s.
+- Next: count round light holes; ribbing out of step; turned photos (over 30 degrees).

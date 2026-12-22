@@ -8,7 +8,7 @@ import numpy as np, cv2
 from scipy.spatial import cKDTree
 import fabric3d as f3, follow
 
-STEEP = 0.
+STEEP = 0.; HOLE = .3                                             # radius in stitches from which a lone spot of ground is a hole even if it can't be explained
 
 def crosses(a, b, h, side):
     """Does the straight way from a to b pass over the cut, which runs from the hole h out to one side (1 right, -1 left)?"""
@@ -83,8 +83,8 @@ def ground(im, P, lo=.2, hi=.9):
     """Patches where the ground shows through, for stitches P wide: no yarn texture, and another colour or shade than the knitting around. -> [(x, y, radius in stitches, how much more of that colour there is close by, in patches)]"""
     z = 48 / P; g = cv2.resize(im, None, fx=z, fy=z, interpolation=cv2.INTER_AREA if z < 1 else cv2.INTER_CUBIC); L = cv2.GaussianBlur(cv2.cvtColor(g, cv2.COLOR_BGR2LAB).astype(np.float32), (0, 0), 3.); r = 48
     m = cv2.blur(L, (4 * r + 1, 4 * r + 1)); s = np.sqrt(np.maximum(cv2.blur(L * L, (4 * r + 1, 4 * r + 1)) - m * m, 4)); d = np.sqrt((((L - m) / s) ** 2).sum(-1)); dark = L[..., 0] < m[..., 0]
-    k = ((d > 3.) & dark).astype(np.uint8); n, lab, S, C = cv2.connectedComponentsWithStats(cv2.morphologyEx(k, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))); out = []
-    for i in range(1, n):
+    out = []
+    for i, lab, S, C in ((i, *q[1:]) for side in (dark, ~dark) for q in [cv2.connectedComponentsWithStats(cv2.morphologyEx(((d > 3.) & side).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)))] for i in range(1, q[0])):          # the table may be darker than the yarn or lighter
         r = np.sqrt(S[i, 4] / np.pi) / 48
         if not lo < r < hi or max(S[i, 2], S[i, 3]) > 2 * 48: continue                  # a stripe is not a hole
         x, y = C[i].astype(int); w = slice(max(0, y - 96), y + 97), slice(max(0, x - 96), x + 97); own = lab[w] == i; mu = L[w][own].mean(0); like = np.sqrt(((L[w] - mu) ** 2).sum(-1)) < .4 * np.sqrt(((m[y, x] - mu) ** 2).sum()); out.append((*(C[i] / z), r, float((like & ~cv2.dilate(own.astype(np.uint8), np.ones((9, 9))).astype(bool)).sum() / own.sum())))
@@ -144,7 +144,7 @@ def look(im, R):
         if not (P < x < im.shape[1] - P and 1.5 * Q < y < im.shape[0] - 1.5 * Q): continue
         if len(M) and np.hypot(*(M - [x, y]).T).min() < max(.6 * r, .25) * P: continue                    # yarn runs over it: dark yarn, not ground
         if any(np.abs(np.array([(f[0] + f[-1]) / 2 for f in w['strands']]) - [x, y]).min(0).max() < P for w in out if 'strands' in w): continue           # gaps of a run
-        n = count(R, (x, y)); out.append(dict(at=np.array([x, y]), size=float(r), count=n, name=name(*n, r)))     # no name: a dark spot whose surroundings can't be counted safely
+        n = count(R, (x, y)); out.append(dict(at=np.array([x, y]), size=float(r), count=n, name=name(*n, r) or ("hole; the stitches round it can't be counted safely, so not why" if r > HOLE and more < 1 else None)))     # no name: a dark spot whose surroundings can't be counted safely
     return out
 
 def draw(im, D, P, size=1000):

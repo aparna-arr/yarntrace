@@ -41,11 +41,27 @@ TAB = tables()
 
 COST = float(TAB.mean((1, 2, 3)).mean()) + REST; LOG = np.log((TAB + REST) / COST)                                          # marks expected per stitch
 
-def look(G, c, a):
+def ruler(W):
+    """W: for the columns of one repeat (width, from, to), widths 1 on average: how wide each looks and which part of it, 0 to 1 across, is in sight. None: all alike, all in sight.
+    Ribbing draws together until its purl columns lie partly behind the knit ones. -> (column number -> place along the row, the way back)"""
+    if W is None: return (lambda i: i), (lambda u: u)
+    m = len(W); e = np.r_[0, np.cumsum(W[:, 0])]; e *= m / e[-1]
+    def there(i): r = np.floor(i / m); i = i - r * m; j = np.minimum(i.astype(int), m - 1); f, a, b = i - j, W[j, 1], W[j, 2]; tuck = np.maximum(np.minimum(f - b, 1 - f), 0) - np.maximum(np.minimum(a - f, f), 0); return r * m + e[j] + (np.clip(f - a, 0, b - a) + tuck) / (b - a) * W[j, 0]          # what is out of sight goes in behind the knit column and comes back
+    def back(u): r = np.floor(u / m); u = u - r * m; j = np.clip(np.searchsorted(e, u, 'right') - 1, 0, m - 1); return r * m + j + W[j, 1] + np.clip((u - e[j]) / W[j, 0], 0, 1 - 1e-9) * (W[j, 2] - W[j, 1])
+    return there, back
+
+def behind(W, i):
+    """Is this place along a row out of sight behind a knit column?"""
+    if W is None: return np.zeros(np.shape(i), bool)
+    j = np.floor(i).astype(int); return (i - j < W[j % len(W), 1]) | (i - j > W[j % len(W), 2])
+
+def scale(W): return 1. if W is None else float((W[:, 2] - W[:, 1]).mean())      # share of the fabric in sight
+
+def look(G, c, a, W=None):
     """G: (3, 2) lower left corner of stitch (0, 0), step to the next stitch, step to the next row. A stitch is a place where a loop is pulled through the one below: its lower edge is the middle of that one, its upper edge its own middle.
     There and nowhere else knit differs from purl. -> for each mark: (column, row), and nats for knit, purl, lone knit row"""
-    uv = (c - G[0]) @ np.linalg.inv(G[1:]); k = np.floor(uv).astype(int); f = uv - k; ang = (a - np.arctan2(G[1, 1], G[1, 0])) % np.pi
-    return k, LOG[:, np.minimum((ang / np.pi * NA).astype(int), NA - 1), np.minimum((f[:, 1] * NY).astype(int), NY - 1), np.minimum((f[:, 0] * NX).astype(int), NX - 1)]
+    uv = (c - G[0]) @ np.linalg.inv(G[1:]); uv[:, 0] = ruler(W)[1](uv[:, 0]); k = np.floor(uv).astype(int); f = uv - k; ang = (a - np.arctan2(G[1, 1], G[1, 0])) % np.pi
+    return k, LOG[:, np.minimum((ang / np.pi * NA).astype(int), NA - 1), np.minimum((f[:, 1] * NY).astype(int), NY - 1), np.minimum((f[:, 0] * NX).astype(int), NX - 1)] + np.log(scale(W))
 
 def chain(E):
     """E: (3, rows, columns) nats. Sum over all ways to knit and purl each column, each stitch either way with even odds: a lone knit has purl above and below, others come at least in twos. -> nats per column"""
@@ -53,26 +69,26 @@ def chain(E):
     for r in range(1, len(P)): p, i, a, b = add(add(p, i), b) + P[r] - h, p + I[r] - h, p + K[r] - h, add(a, b) + K[r] - h
     return add(add(p, i), add(a, b))
 
-def score(G, c, a, w, size, p=None):
+def score(G, c, a, w, size, p=None, W=None):
     """Nats by which stitches on grid G explain marks (places c, directions a, both y up, weights w) from a patch of the given area better than marks strewn at random.
     The stitches may be all alike, alike along each column (ribbing), alike along each row (garter, welts), or each for itself (seed, basketweave); the last is a lot to believe and has to earn it. p: stitch size, if the network was sure of it."""
     area = abs(np.linalg.det(G[1:]))
     if area < 1 or np.linalg.det(G[1:]) < 0: return -1e9
-    k, L = look(G, c, a); k = k - k.min(0); m = k.max(0) + 1; E = np.stack([np.bincount(k @ [1, m[0]], w * l, m.prod()).reshape(m[1], m[0]) for l in L]); n = w.sum(); two = lambda e: (np.logaddexp(e[0], e[1]) - np.log(2)).sum()
+    k, L = look(G, c, a, W); k = k - k.min(0); m = k.max(0) + 1; E = np.stack([np.bincount(k @ [1, m[0]], w * l, m.prod()).reshape(m[1], m[0]) for l in L]); n = w.sum(); two = lambda e: (np.logaddexp(e[0], e[1]) - np.log(2)).sum()
     said = np.logaddexp.reduce([two(E.sum((1, 2))), two(E.sum(1)), chain(E.sum(2, keepdims=True)).sum(), chain(E).sum()]) - np.log(4)
-    u, v = G[1:]; r = np.log(np.hypot(*v) / np.hypot(*u) / .68) / .22; x = u @ v / area / .12; t = np.arctan2(u[1], u[0]) / np.radians(15); z = 0 if p is None else np.log(np.hypot(*u) / p) / .2
-    return float(said - n * np.log(area * n / size / COST) - (size / area * COST - n) - (r * r + x * x + t * t + z * z) / 2)
+    u, v = G[1:]; wide = np.hypot(*u) * (1 if W is None else W[:, 0].max()); r = np.log(np.hypot(*v) / wide / .68) / .22; x = u @ v / area / .12; t = np.arctan2(u[1], u[0]) / np.radians(15); z = 0 if p is None else np.log(wide / p) / .2
+    return float(said - n * np.log(area * n / size / COST) - (size / area * COST * scale(W) - n) - (r * r + x * x + t * t + z * z) / 2)
 
-def climb(G, c, a, w, size, p, start=.12, stop=.015, keep=None):
+def climb(G, c, a, w, size, p, start=.12, stop=.015, keep=None, W=None):
     """Small moves of the grid that explain the marks better. keep: how strongly it holds to where it starts."""
-    G0 = G.copy(); far = lambda H: 0. if keep is None else keep * (((H - G0) / p) ** 2 * np.array([[1], [30], [30]])).sum(); best = score(G, c, a, w, size, p); s = start; mid = (c.mean(0) - G[0]) @ np.linalg.inv(G[1:])
+    G0 = G.copy(); far = lambda H: 0. if keep is None else keep * (((H - G0) / p) ** 2 * np.array([[1], [30], [30]])).sum(); best = score(G, c, a, w, size, p, W); s = start; mid = (c.mean(0) - G[0]) @ np.linalg.inv(G[1:])
     while s > stop:
         moved = False
         for r, col in ((0, 0), (0, 1), (1, 0), (1, 1), (2, 0), (2, 1)):
             for d in (-s, s):
                 H = G.copy(); e = d * p * (1 if r == 0 else .4); H[r, col] += e
                 if r: H[0, col] -= e * mid[r - 1]                # turn and stretch about the middle of the patch
-                v = score(H, c, a, w, size, p) - far(H)
+                v = score(H, c, a, w, size, p, W) - far(H)
                 if v > best: best, G, moved = v, H, True
         if not moved: s /= 2
     return best, G
@@ -89,45 +105,97 @@ def begin(c, a, w, p, size, turns=np.radians(np.arange(-32, 33, 8)), wide=(.7, .
                     for y in range(6): G = np.r_[(c.mean(0) - np.array([x, y]) / 6 @ B)[None], B]; R.append((score(G, c, a, w, size, p), G))
     R.sort(key=lambda r: -r[0]); return sorted((climb(G, c, a, w, size, p) for _, G in R[:12]), key=lambda r: -r[0])
 
+FINE = 12                                                          # places along the row per stitch
+
+def ribs(c, a, w, p, lo, hi, turns=np.radians(np.arange(-28, 29, 4)), wide=(.7, .8, .9, 1., 1.12, 1.25), high=(.42, .5, .6, .72, .86)):
+    """The best ribbing for one patch (from lo to hi, y up): knit columns seen whole, and between them as much of the purl side as is in sight, wherever the knit columns cut it off. For each slant and size the best row of columns is worked out from left to right. -> [(nats, grid, columns as for ruler)]"""
+    size = float(np.prod(hi - lo)); mid = (lo + hi) / 2; half = (hi - lo) / 2; n = w.sum(); R = []; high, phase = (x.ravel() for x in np.meshgrid(high, np.arange(6) / 6, indexing='ij')); nf = len(phase); two = np.log(2); cut = np.log(2 * FINE); X = np.arange(FINE) * NX // FINE + NX // FINE // 2
+    for h in turns:
+        u = np.array([np.cos(h), np.sin(h)]); v = np.array([-u[1], u[0]]); x, y = (c - mid) @ u, (c - mid) @ v; A = np.minimum(((a - h) % np.pi / np.pi * NA).astype(int), NA - 1); reach = half @ np.abs(u); tall = size / (2 * reach)
+        for P in wide:
+            B = int(np.ceil(2 * reach / (p * P) * FINE)); o = FINE; N = B + 2 * o; b = np.clip(((x + reach) / (p * P) * FINE + o).astype(int), 0, N - 1); inside = (np.arange(N) >= o) & (np.arange(N) < o + B)
+            Q = p * P * high; Y = np.minimum(((y / Q[:, None] - phase[:, None]) % 1 * NY).astype(int), NY - 1); V = LOG[:2, A[None, :, None], Y[:, :, None], X[None, None]] * w[None, None, :, None]          # face, phase, mark, place across
+            S = np.zeros((2, nf, FINE, N)); np.add.at(S.transpose(3, 0, 1, 2), b, V.transpose(2, 0, 1, 3)); S -= (tall / Q * COST / FINE)[None, :, None, None] * inside
+            K = sum(S[0][:, z, z:N - FINE + z] for z in range(FINE)) - two                                                  # a whole knit column starting at each place
+            D = np.zeros((nf, N + 1)); U = np.full((nf, N + 1, FINE), -1e9); U[:, 0] = 0; fromp = np.zeros((nf, N + 1), int) - 2; fromk = np.zeros((nf, N + 1, FINE), bool); D[:, 1:] = -1e9; D[:, :o + 1] = 0
+            for e in range(N):                               # D: a knit column ends here. U: on the purl side here, so far across a stitch
+                if e >= FINE: k = U[:, e - FINE].max(1); t = np.maximum(D[:, e - FINE], k) + K[:, e - FINE]; g = t > D[:, e]; D[g, e] = t[g]; fromp[g, e] = np.where(k > D[:, e - FINE], U[:, e - FINE].argmax(1), -1)[g]
+                t = np.maximum(U[:, e], (D[:, e] - cut)[:, None]); fromk[:, e + 1] = np.roll(D[:, e, None] - cut > U[:, e], 1, 1); t = t + S[1, :, :, e]; t[:, -1] -= two; U[:, e + 1] = np.roll(t, 1, 1)
+            e = o + B; last = np.maximum(D[:, e:N], U[:, e:N].max(2)); far = last.argmax(1); every = last.max(1) - n * np.log(n / size) - n * np.log(P * p * Q) + n * np.log(COST) + n - (np.log(high / .68) / .22) ** 2 / 2 - (np.log(P) / .2) ** 2 / 2 - (h / np.radians(15)) ** 2 / 2
+            R += [(float(every[r]), h, P, high[r], phase[r], e + far[r], D[r].copy(), U[r].copy(), fromp[r].copy(), fromk[r].copy(), reach, o) for r in np.argsort(-every)[:6]]
+    R.sort(key=lambda r: -r[0]); out = []
+    for _, h, P, q, f, e, D, U, fromp, fromk, reach, o in R[:6]:
+        g = -1 if D[e] >= U[e].max() else int(U[e].argmax()); seq = []; end = e                  # back along the best way: g -1 knit, else how far across a purl stitch
+        while e > 0:
+            if g < 0:
+                if fromp[e] == -2: break
+                g = int(fromp[e]); e -= FINE; seq.append((0, 0., 1., e)); end = e
+            elif fromk[e, g]: seq.append((1, (g - 1) % FINE / FINE, (g - 1) % FINE / FINE + (end - e + 1) / FINE, e - 1)); g = -1; e -= 1; end = e
+            else: g = (g - 1) % FINE; e -= 1
+        u = np.array([np.cos(h), np.sin(h)]); v = np.array([-u[1], u[0]]); t = repeat(seq[::-1])
+        if t: W, x0 = t; m = scale(W); W[:, 0] /= W[:, 0].mean(); out.append((np.stack([mid + ((x0 - o) / FINE * p * P - reach) * u + f * p * P * q * v, u * p * P * m, v * p * P * q]), W))
+    good = []
+    for G, W in out: s, G = climb(G, c, a, w, size, p, W=W); good.append((s - 4 - len(W), G, W))
+    return sorted(good, key=lambda r: -r[0])
+
+def repeat(seq):
+    """What repeat a row of columns suggests. seq: [(0, 0, 1, start) a knit column | (1, from, to, start) the purl side between two, in stitches]. -> (columns as for ruler, where a repeat starts) or None"""
+    runs = []
+    for q in seq:
+        if runs and not q[0] and not runs[-1][0][0]: runs[-1].append(q)
+        else: runs.append([q])
+    K, U = [r for r in runs[1:-1] if not r[0][0]], [r[0] for r in runs[1:-1] if r[0][0]]
+    if not K or not U: return None
+    k = max(set(map(len, K)), key=[len(r) for r in K].count); long = float(np.median([b - a for _, a, b, _ in U])); m = [(a + b) / 2 for _, a, b, _ in U]; mid = float(np.angle(np.mean(np.exp(2j * np.pi * np.array(m)))) / 2 / np.pi % 1)
+    a = mid - long / 2; i = np.arange(np.floor(a + .1), np.ceil(a + long - .1)); f, t = np.maximum(a - i, 0), np.minimum(a + long - i, 1)
+    if not len(i) or long < .3: return None
+    return np.r_[np.tile([1., 0., 1.], (k, 1)), np.c_[t - f, f, t]], next(r for r in K if len(r) == k)[0][3]
+
 def marks(net, im, p=None):
     """-> (c, a, w, stitch size): where the network sees pieces of yarn (y up), which way they run, how sure it is. Legs and bars are not told apart: that is what the grid is for."""
     import follow, legnet
     if p is None: p = legnet.stitch(net, im)[0]
     F, s = follow.pool(net, im, [p]); F = np.array([(f[0], f[-1]) for f in F]).reshape(-1, 2, 2) * [1, -1]; v = F[:, 1] - F[:, 0]; ok = s > .15; return F.mean(1)[ok], np.arctan2(v[:, 1], v[:, 0])[ok], np.minimum(s[ok] / np.median(s[ok]), 1.5) if ok.any() else s[ok], p
 
-def cover(c, a, w, p, H, W):
-    """Grids for the whole photo (H x W) from its marks. Starts where they are clearest and carries the grid on from patch to patch, letting it bend. -> dict(patches: [(centre, grid, nats per mark)], ...) or None if no patch looks like knit and purl stitches"""
-    if len(c) < 12: return None
-    def patch(m, r): I = (np.abs(c - m) < r).all(1); lo, hi = np.maximum(m * [1, -1] - r, 0), np.minimum(m * [1, -1] + r, [W, H]); return I, float(np.prod(np.maximum(hi - lo, 0)))
+def patch(c, m, r, H, W): I = (np.abs(c - m) < r).all(1); lo, hi = np.maximum(m * [1, -1] - r, 0), np.minimum(m * [1, -1] + r, [W, H]); return I, float(np.prod(np.maximum(hi - lo, 0)))
+
+def starts(c, a, w, p, H, W, near=30):
+    """Readings of the clearest patches that are worth carrying on: columns all alike, and each kind of ribbing with sunk purl columns, unless another says `near` nats more. -> [(nats, centre, grid, widths)], best first"""
+    if len(c) < 12: return []
     S = []; r = min(4 * p, min(H, W) / 2); X, Y = (np.unique(np.clip(np.linspace(0, n, max(1, min(4, int(n / r))) + 2)[1:-1], r, n - r)) for n in (W, H))
-    for x in X:
-        for y in Y:
-            m = np.array([x, -y]); I, size = patch(m, r)
-            if I.sum() >= 12: v, G = begin(c[I], a[I], w[I], p, size)[0]; S.append((v, m, G))
-    if not S: return None
-    v, m, G = max(S, key=lambda q: q[0]); P = np.hypot(*G[1]); r = min(3 * P, min(H, W) / 2); step = 1.5 * P; I, size = patch(m, r); first = climb(G, c[I], a[I], w[I], size, P); done = {(0, 0): (m, first[1], first[0] / max(w[I].sum(), 1))}; todo = [(0, 0)]
+    for m in sorted((np.array([x, -y]) for x in X for y in Y), key=lambda m: -np.where((np.abs(c - m) < r).all(1), w, 0).sum())[:5]:          # the five patches with most to go by
+        I, size = patch(c, m, r, H, W)
+        if I.sum() >= 12:
+            v, G = begin(c[I], a[I], w[I], p, size)[0]; S.append((v, m, G, None)); lo, hi = np.maximum(m - r, [0, -H]), np.minimum(m + r, [W, 0]); S += [(v, m, G, D) for v, G, D in ribs(c[I], a[I], w[I], p, lo, hi)]
+    best = {}
+    for q in sorted(S, key=lambda q: -q[0]): best.setdefault(None if q[3] is None else (len(q[3]), int((q[3][:, 1:] == [0, 1]).all(1).sum())), q)
+    S = list(best.values()); return [q for q in S if q[0] > S[0][0] - near][:3]
+
+def cover(c, a, w, H, W, start):
+    """Grids for the whole photo (H x W) from its marks: carries a start on from patch to patch, letting it bend. -> dict(patches: [(centre, grid, nats per mark)], ...)"""
+    v, m, G, D = start; P = np.hypot(*G[1]); r = min(3 * P, min(H, W) / 2); step = 1.5 * P; I, size = patch(c, m, r, H, W); tight = 1 if D is None else D[:, 0].max(); first = climb(G, c[I], a[I], w[I], size, P * tight, W=D); done = {(0, 0): (m, first[1], first[0] / max(w[I].sum(), 1))}; todo = [(0, 0)]
     while todo:                                                  # best explained patches first
         k = max(todo, key=lambda q: done[q][2]); todo.remove(k); _, G, g = done[k]
         if g < .1: continue
         for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             q = k[0] + d[0], k[1] + d[1]; n = m + np.array(q) * step
             if q in done or not (0 <= n[0] <= W and 0 <= -n[1] <= H): continue
-            I, size = patch(n, r)
+            I, size = patch(c, n, r, H, W)
             if w[I].sum() < 8: continue
-            u, B = climb(G, c[I], a[I], w[I], size, P, start=.06, keep=25.); done[q] = n, B, u / w[I].sum(); todo.append(q)
-    return dict(c=c, a=a, w=w, P=P, patches=list(done.values()), nats=v)
+            u, B = climb(G, c[I], a[I], w[I], size, P * tight, start=.06, keep=25., W=D); done[q] = n, B, u / w[I].sum(); todo.append(q)
+    return dict(c=c, a=a, w=w, P=P, patches=list(done.values()), nats=v, W=D)
 
 def stitches(R):
     """Every stitch in the photo: where it lies and how much speaks for purl over knit. -> {(column, row): (corners' grid, nats)}"""
     from scipy.spatial import cKDTree
     M = np.array([m for m, _, _ in R['patches']]); G = np.array([g for _, g, _ in R['patches']]); g = np.array([x for *_, x in R['patches']]); near = cKDTree(M[g > .1] if (g > .1).any() else M); G = G[g > .1] if (g > .1).any() else G; M = near.data
     def place(ij):                                               # where a point of the grid lies: the patches round about, blended
-        ij = np.atleast_2d(np.asarray(ij, float)); x = G[0, 0] + ij @ G[0, 1:]
+        ij = np.atleast_2d(np.asarray(ij, float)); ij = np.c_[ruler(R['W'])[0](ij[:, 0]), ij[:, 1]]; x = G[0, 0] + ij @ G[0, 1:]
         for _ in range(6): d, i = near.query(x, k=min(4, len(M))); d, i = d.reshape(len(x), -1), i.reshape(len(x), -1); t = np.exp(-(d / R['P'] / 1.2) ** 2 / 2) + 1e-9; x = (((G[i, 0] + ij[:, :1, None] * G[i, 1] + ij[:, 1:, None] * G[i, 2])) * t[..., None]).sum(1) / t.sum(1)[:, None]
         return x, d[:, 0]
     E = {}; _, i = near.query(R['c'])
     for n, j in enumerate(i):
-        k, L = look(G[j], R['c'][n:n + 1], R['a'][n:n + 1]); k = tuple(k[0].tolist()); E.setdefault(k, np.zeros(3)); E[k] += R['w'][n] * L[:, 0]
+        k, L = look(G[j], R['c'][n:n + 1], R['a'][n:n + 1], R['W']); k = tuple(k[0].tolist()); E.setdefault(k, np.zeros(3)); E[k] += R['w'][n] * L[:, 0]
     Q = np.array(list(E)); _, far = place(Q + .5); E = {k: np.array([np.logaddexp(e[0], e[2]) - np.log(2), e[1]]) for (k, e), d in zip(E.items(), far) if d < 1.1 * R['P']}
     return E, place
 
@@ -148,12 +216,17 @@ def faces(o, E):
     """-> knit 0 / purl 1 for every stitch of the piece in the photo, bottom row first, and the column and row it starts at"""
     K = np.array(list(E)); lo, hi = K.min(0), K.max(0); return np.array([[at(o, i, j)[0] > 0 for i in range(lo[0], hi[0] + 1)] for j in range(lo[1], hi[1] + 1)], int), lo
 
-def name(o, rho):
-    """In a knitter's words."""
+HIDE = 1.5                                                         # at most so much of the purl side, in stitches, is behind the knit columns of ribbing that is drawn together
+
+def name(o, rho, W=None):
+    """In a knitter's words. W: columns as for ruler; purl columns that are fully behind the knit ones can't be counted, but they may be there."""
     F = {k: d > 0 for k, (d, _) in o[3].items()}; P = [F[k] for k in sorted(F)]; runs = lambda v: ', '.join(f"{'kp'[a]}{n}" for a, n in turned(v))
+    if o[2] == 1: P = P[:next(n for n in range(1, len(P) + 1) if len(P) % n == 0 and P == P[:n] * (len(P) // n))]
     if not any(P): return 'knit stitches only; purl columns sunk between them would not show'
     if all(P): return 'purl side of plain fabric' if rho < .64 else 'garter stitch, pulled together' if rho > .95 else "purl bumps all over: purl side or garter stitch, can't tell which"
-    if o[2] == 1: return 'ribbing: ' + runs(P)
+    if o[2] == 1:
+        T = turned(P); most = 0 if W is None or len(T) != 2 or len(W) != T[0][1] + T[1][1] else int((W[:, 2] - W[:, 1]).sum() - T[0][1] + HIDE)
+        return 'ribbing: ' + runs(P) + (f' to {most}' if most > T[1][1] else '')
     if o[1] == 1: return 'garter stitch, stretched' if o[2] == 2 else 'rows, from the bottom up, as seen from this side: ' + runs(P)
     if o[1] == o[2] == 2 and P[0] == P[3] != P[1] == P[2]: return 'seed stitch'
     return f'repeat of {o[1]} stitches and {o[2]} rows'
@@ -174,22 +247,30 @@ def trace(net, im, p=None):
 
 def read(c, a, w, p, H, W):
     """trace() from the marks on. Knit columns look the same upside down, only half a stitch over; next to purl columns or rows it shows which way up the photo is, so there both are tried. down: is it upside down? None: can't tell"""
-    A = upright(c, a, w, p, H, W)
-    if A is None or not 0 < A['faces'].mean() < 1: return A and dict(A, down=None)
-    B = upright(np.array([W, -H]) - c, a, w, p, H, W)
-    gain = -np.inf if B is None else B['score'] - A['score']; down = None if abs(gain) < 5 else bool(gain > 0)
-    if gain <= 0 or B['nats'] < 0: return dict(A, down=down)
-    X = B['X'].copy(); X[:, :2] = np.array([W, H]) - X[:, :2]; turn = B['place']; return dict(B, X=X, place=lambda ij: (np.array([W, -H]) - turn(ij)[0], turn(ij)[1]), down=down)
+    turn = np.array([W, -H]); L = [(q, False) for q in starts(c, a, w, p, H, W)] + [(q, True) for q in starts(turn - c, a, w, p, H, W)]; top = max((q[0] for q, _ in L), default=0)
+    A = [x for q, d in L if q[0] > top - 30 for x in [upright(turn - c if d else c, a, w, H, W, q, d)] if x]
+    if not A: return None
+    A.sort(key=lambda x: -x['nats']); b = A[0]; plain = lambda x: x['name'].split(' to ')[0]; rest = [x for x in A[1:] if plain(x) != plain(b)]; b['name'] = next((x['name'] for x in A if plain(x) == plain(b) and ' to ' in x['name']), b['name']); ahead = b['nats'] - rest[0]['nats'] if rest else np.inf; b['other'] = [(round(b['nats'] - x['nats'], 1), x['name']) for x in rest] + b['other']          # by the clearest patch: over the whole photo small stitches always find something to explain
+    mixed = 0 < b['faces'].mean() < 1; o = [x['nats'] for x in A if x['turn'] != b['turn'] and plain(x) == plain(b)]; b['down'] = b['turn'] if mixed and (not o or b['nats'] - max(o) > 5) else None; b['ahead'] = ahead; b['sure'] = b['sure'] and ahead > 5
+    b.update(string(b))
+    if b['turn']: b['X'][:, :2] = np.array([W, H]) - b['X'][:, :2]; to = b['place']; b['place'] = lambda ij: (turn - to(ij)[0], to(ij)[1])
+    return b
 
-def upright(c, a, w, p, H, W):
-    R = cover(c, a, w, p, H, W)
-    if R is None: return None
+ODD = 6.                                                           # nats against a stitch: on sharp photos of sound fabric no stitch away from the edge got more than 4.1 (1700 stitches), a wrong purl in a knit rib 8.1
+
+def upright(c, a, w, H, W, start, turn):
+    """One reading of the whole photo from one start. told: nats it explains, all patches taken together"""
+    R = cover(c, a, w, H, W, start); told = float(np.mean([x for *_, x in R['patches']]) * w.sum())
     E, place = stitches(R)
     if len(E) < 6: return None
-    O = pattern(E); o = O[0]; G = [g for _, g, x in R['patches'] if x > .1] or [R['patches'][0][1]]; rho = float(np.median([np.hypot(*g[2]) / np.hypot(*g[1]) for g in G])); F, lo = faces(o, E); same = lambda q: (faces(q, E)[0] != F).mean() < .1
-    other = [q for q in O[1:] if not same(q)]; lead = o[0] - other[0][0] if other else np.inf; f = piece(F); X, T, S = b3.string(f); N = b3.layout(f); uv = np.c_[X[:, 0] - N[:, 0].min() + .5 + lo[0], X[:, 1] / RHO + lo[1]]; xy, far = place(uv)
-    odd = [k for k, e in E.items() if (e[1] - e[0]) * (1 if at(o, *k)[0] < 0 else -1) > 9 and not at(o, *k)[1]]
-    return dict(name=name(o, rho), sure=bool(R['nats'] > 15 and o[0] > 10 and lead > 3 and .45 < rho < 1.1), nats=R['nats'], lead=lead, score=o[0], repeat=o, rho=rho, other=[(round(o[0] - q[0], 1), name(q, rho)) for q in other[:4]], P=R['P'], X=np.c_[xy * [1, -1], X[:, 2] * R['P']], T=T, S=S, f=f, inside=far < 1.1 * R['P'], faces=F, start=lo, E=E, place=place, odd=odd, unit=R['P'])
+    O = pattern(E); o = O[0]; G = [g for _, g, x in R['patches'] if x > .1] or [R['patches'][0][1]]; rho = float(np.median([np.hypot(*g[2]) / np.hypot(*g[1]) for g in G])) / (1 if R['W'] is None else R['W'][:, 0].max()); F, lo = faces(o, E); same = lambda q: (faces(q, E)[0] != F).mean() < .1
+    other = [q for q in O[1:] if not same(q)]; lead = o[0] - other[0][0] if other else np.inf; 
+    share = told / w.sum(); against = lambda k: (E[k][1] - E[k][0]) * (1 if at(o, *k)[0] < 0 else -1); odd = [k for k in E if share > .9 and against(k) > ODD and not (at(o, *k)[1] and at(o, *k)[0] > 0) and all((k[0] + i, k[1] + j) in E for i in (-1, 0, 1) for j in (-1, 0, 1))]
+    return dict(told=told, share=share, turn=turn, name=name(o, rho, R['W']), sure=bool(R['nats'] > 15 and o[0] > 10 and lead > 3 and .4 < rho < 1.1 and share > .4), nats=R['nats'] - 2 * turn, lead=lead, score=o[0], repeat=o, rho=rho, other=[(round(o[0] - q[0], 1), name(q, rho, R['W'])) for q in other[:4]], P=R['P'], widths=R['W'], faces=F, start=lo, E=E, place=place, odd=odd, unit=R['P'])
+
+def string(R):
+    """The stitches of R as one string laid over the photo."""
+    f = piece(R['faces']); X, T, S = b3.string(f); N = b3.layout(f); i = X[:, 0] - N[:, 0].min() + .5 + R['start'][0]; xy, far = R['place'](np.c_[i, X[:, 1] / RHO + R['start'][1]]); return dict(X=np.c_[xy * [1, -1], (X[:, 2] - behind(R['widths'], i)) * R['P']], T=T, S=S, f=f, inside=far < 1.1 * R['P'])
 
 def draw(im, R, size=1000):
     """The string over the photo, blue where it starts, red where it ends; pieces behind are thin."""

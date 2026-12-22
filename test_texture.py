@@ -49,3 +49,7 @@ def test_upside_down():
 
 def test_a_repeat_only_partly_in_the_photo_still_gets_a_name():
     k, p = (-9., False), (9., False); assert tx.name((9., 2, 2, {(0, 0): k, (0, 1): p, (1, 0): p, (1, 1): k}), .7) == 'seed stitch' and tx.name((9., 2, 2, {(0, 0): k, (0, 1): p, (1, 0): p}), .7).startswith('repeat of 2')
+
+def test_marks_on_the_strands_of_plied_yarn(monkeypatch):
+    """Close up the network marks the strands, which slant across the yarn to one side all over. The first reading then isn't sure and the twist has to be taken out."""
+    c, a, w, p, H, W = shown(C // 2 % 2, turn=0.); monkeypatch.setattr(tx, 'marks', lambda *_: (c, a + np.radians(28), w, p)); R = tx.trace(None, np.random.default_rng(0).integers(100, 130, (int(H), int(W), 3), np.uint8)); assert R['sure'] and R['name'].split(' to ')[0] in ('ribbing: k2, p2', 'ribbing: k2, p1')

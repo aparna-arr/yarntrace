@@ -293,4 +293,14 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Limit 1.2 instead of 1.1: at 1.1 one right answer was lost. Picked on the same photos.
 - Lace and shawl, 23 crops, 8 with another size: sure answers unchanged. Two known patterns now come first (cdd, 3 between; ladder), not sure.
 - follow.py tries both sizes: a picture with close-ups set into an overview holds two, and the larger alone lost the overview. Marked rows: 45 steps right, 0 wrong where sure, as before. 15 photos with a changed size: no mistake named.
-- Next: why ribbing in thick yarn stays under .4 nats per mark (marks on strands count against the grid); ribbing out of step from some row on; photos turned over 30 degrees.
+
+## Twist of the yarn (2026-12-22, late)
+- Why ribbing in thick yarn read weakly: close up, the network marks the strands (plies) of the yarn, not the yarn. Knitting yarn is as a rule plied so that its strands slant like a backslash along an upright yarn. Every mark is then turned the same way against the yarn's path: left legs look too flat, right legs almost upright, purl bumps slant up to the right. The grid expected both legs to lean equally, so it fitted neither.
+- `TWIST`: when the first reading isn't sure, the marks are turned back by 20 degrees and read again; kept if sure and better. Trial with 0, 15, 30 and -20 degrees on 6 swatches: nats of the clearest patch k3, p2 57 to 78, k1, p1 52 to 117, k3, p2 29 to 47; k2, p2 without visible strands best at 0. Turning the other way fits worse on all six, as the ply says it should.
+- `name`: purls may also be hidden when all columns fit as equally wide, so there too a range is given (k3, p2 now reads "k3, p1 to 2").
+- Earlier photos, not blind: about 90 read both ways. 4 new answers: k3, p2 (right), k1, p1 as "knit only, sunk purls would not show" (fits), a turned plain knitting photo that the reading before called purl side, unsure (right), and a close-up with three knit columns (right by eye). None wrong, none lost, since sure first readings are kept.
+- Crash fixed: a start whose stitches come out so small that no marks are left round it.
+- Unseen, 4 crops of 2 swatches in plied yarn, run once: 2 claims, both right (knit; k3, p2 as "k3, p1 to 2"); k2, p2 and purl side can't tell. k3, p2 in `f3x2` reads right but stays unsure.
+- Slower when unsure: up to twice the time.
+- Not handled: yarn plied the other way; mirrored photos.
+- Next: purl side in plied yarn; ribbing out of step from some row on; photos turned over 30 degrees.

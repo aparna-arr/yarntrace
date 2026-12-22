@@ -178,5 +178,54 @@
    "version": "new count",
    "blind": null
   }
- ]
+ ],
+ "plied yarn": {
+  "note": "Unseen, run once after the twist of the yarn was built in. stated: by eye before the run, k2 p2 also by the file name; k3 p2 counted by eye after it (k3 or k4 before).",
+  "swatches": [
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/lyons-march-rib-14-032021-800.jpg",
+    "crop": [
+     0,
+     0,
+     800,
+     230
+    ],
+    "stated": "knit",
+    "blind": "knit stitches only"
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/lyons-march-rib-14-032021-800.jpg",
+    "crop": [
+     60,
+     270,
+     740,
+     210
+    ],
+    "stated": "k3 p2",
+    "blind": "ribbing: k3, p1 to 2"
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/PattyLyons-13-2x2ribback-rib13-122020-800.jpg",
+    "crop": [
+     0,
+     170,
+     800,
+     281
+    ],
+    "stated": "k2 p2",
+    "blind": null
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/PattyLyons-13-2x2ribback-rib13-122020-800.jpg",
+    "crop": [
+     0,
+     0,
+     800,
+     130
+    ],
+    "stated": "purl side",
+    "blind": null
+   }
+  ]
+ }
 }

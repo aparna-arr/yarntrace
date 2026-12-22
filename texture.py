@@ -173,7 +173,9 @@ def starts(c, a, w, p, H, W, near=30):
 
 def cover(c, a, w, H, W, start):
     """Grids for the whole photo (H x W) from its marks: carries a start on from patch to patch, letting it bend. -> dict(patches: [(centre, grid, nats per mark)], ...)"""
-    v, m, G, D = start; P = np.hypot(*G[1]); r = min(3 * P, min(H, W) / 2); step = 1.5 * P; I, size = patch(c, m, r, H, W); tight = 1 if D is None else D[:, 0].max(); first = climb(G, c[I], a[I], w[I], size, P * tight, W=D); done = {(0, 0): (m, first[1], first[0] / max(w[I].sum(), 1))}; todo = [(0, 0)]
+    v, m, G, D = start; P = np.hypot(*G[1]); r = min(3 * P, min(H, W) / 2); step = 1.5 * P; I, size = patch(c, m, r, H, W)
+    if I.sum() < 6: return None                                  # the stitches came out so small that next to nothing is left round the start
+    tight = 1 if D is None else D[:, 0].max(); first = climb(G, c[I], a[I], w[I], size, P * tight, W=D); done = {(0, 0): (m, first[1], first[0] / max(w[I].sum(), 1))}; todo = [(0, 0)]
     while todo:                                                  # best explained patches first
         k = max(todo, key=lambda q: done[q][2]); todo.remove(k); _, G, g = done[k]
         if g < .1: continue
@@ -225,7 +227,7 @@ def name(o, rho, W=None):
     if not any(P): return 'knit stitches only; purl columns sunk between them would not show'
     if all(P): return 'purl side of plain fabric' if rho < .64 else 'garter stitch, pulled together' if rho > .95 else "purl bumps all over: purl side or garter stitch, can't tell which"
     if o[2] == 1:
-        T = turned(P); most = 0 if W is None or len(T) != 2 or len(W) != T[0][1] + T[1][1] else int((W[:, 2] - W[:, 1]).sum() - T[0][1] + HIDE)
+        T = turned(P); most = 0 if len(T) != 2 or W is not None and len(W) != T[0][1] + T[1][1] else int((T[1][1] if W is None else (W[:, 2] - W[:, 1]).sum() - T[0][1]) + HIDE)
         return 'ribbing: ' + runs(P) + (f' to {most}' if most > T[1][1] else '')
     if o[1] == 1: return 'garter stitch, stretched' if o[2] == 2 else 'rows, from the bottom up, as seen from this side: ' + runs(P)
     if o[1] == o[2] == 2 and P in ([False, True, True, False], [True, False, False, True]): return 'seed stitch'
@@ -239,11 +241,16 @@ def turned(v):
         else: out.append([x, 1])
     return out
 
+TWIST = np.radians(20)                                            # knitting yarn is plied to the left as a rule: along a yarn standing upright its strands slant like a backslash, 15 to 30 degrees off its path
+
 def trace(net, im, p=None):
     """-> dict: name, sure (may it be believed), X, T, f: the yarn as one string (x, y in the photo, z towards the viewer, in stitches), faces, odd: stitches that look the other way round than the repeat says. None if nothing fits, or for lace."""
     import lace
     if any(g[0] >= .5 and len(g[1]) >= 12 for g, _ in lace.grids(im)): return None          # holes in a grid are yarn overs: lace.py
-    return read(*marks(net, im, p), *im.shape[:2])
+    c, a, w, p = marks(net, im, p); R = read(c, a, w, p, *im.shape[:2])
+    if len(c) and not (R and R['sure']):                         # close up, the marks are strands of the yarn rather than the yarn
+        again = read(c, a - TWIST, w, p, *im.shape[:2]); R = again if again and again['sure'] and again['nats'] > (R['nats'] if R else 0) else R
+    return R
 
 def read(c, a, w, p, H, W):
     """trace() from the marks on. Knit columns look the same upside down, only half a stitch over; next to purl columns or rows it shows which way up the photo is, so there both are tried. down: is it upside down? None: can't tell"""
@@ -260,7 +267,9 @@ ODD = 6.                                                           # nats agains
 
 def upright(c, a, w, H, W, start, turn):
     """One reading of the whole photo from one start. told: nats it explains, all patches taken together"""
-    R = cover(c, a, w, H, W, start); told = float(np.mean([x for *_, x in R['patches']]) * w.sum())
+    R = cover(c, a, w, H, W, start)
+    if R is None: return None
+    told = float(np.mean([x for *_, x in R['patches']]) * w.sum())
     E, place = stitches(R)
     if len(E) < 6: return None
     O = pattern(E); o = O[0]; G = [g for _, g, x in R['patches'] if x > .1] or [R['patches'][0][1]]; rho = float(np.median([np.hypot(*g[2]) / np.hypot(*g[1]) for g in G])) / (1 if R['W'] is None else R['W'][:, 0].max()); F, lo = faces(o, E); same = lambda q: (faces(q, E)[0] != F).mean() < .1

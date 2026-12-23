@@ -133,10 +133,11 @@ def pool(net, im, sizes):
     """One set of legs for the whole photo, gathered at every plausible size, so that readings can be compared on the same evidence."""
     A = []
     for p in sizes: W = legnet.find(net, im, p, thr=.12); A += list(zip(W['strength'] + W['bar_strength'], W['fragments'] + W['bars']))
-    F, S = [], []
+    F, S = [], []; C = np.zeros((len(A), 2)); N = np.zeros(len(A))          # middles and lengths of those kept
     for v, l in sorted(A, key=lambda x: -x[0]):
         u = l[-1] - l[0]; n = np.hypot(*u); c = (l[0] + l[-1]) / 2
-        if all(np.hypot(*(c - (f[0] + f[-1]) / 2)) > .3 * min(n, np.hypot(*(f[-1] - f[0]))) for f in F): F.append(l); S.append(v)
+        k = len(F); d = c - C[:k]
+        if (np.hypot(d[:, 0], d[:, 1]) > .3 * np.minimum(n, N[:k])).all(): C[k], N[k] = c, n; F.append(l); S.append(v)
     return F, np.array(S)
 
 def match(R, F, sure, size, D=.6, spread=.11, turn=np.radians(13)):

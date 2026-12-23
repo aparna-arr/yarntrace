@@ -458,7 +458,7 @@
      800,
      545
     ],
-    "stated": "wide ribbing below plain",
+    "stated": "wide ribbing below plain (k3, p2 by its columns)",
     "blind": "can't tell"
    },
    {
@@ -485,6 +485,44 @@
     "stated": null,
     "seen": "ribbing below plain",
     "blind": "stopped after 13 minutes in step.py, no answer"
+   }
+  ]
+ },
+ "seam 2": {
+  "about": "seam.counted, run once; not used for seams before; crops are x0, y0, x1, y1",
+  "swatches": [
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/3by2after.jpg",
+    "crop": [
+     0,
+     0,
+     468,
+     599
+    ],
+    "stated": "k3, p2 below plain",
+    "blind": "ribbing: k3, p2 below plain knitting"
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/lyons-march-1x1rib-1-032021-800.jpg",
+    "stated": "k1, p1 below plain",
+    "blind": "knit stitches only; purl columns sunk between them would not show"
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/9.-Ribbing.plyons.jpg",
+    "crop": [
+     140,
+     90,
+     630,
+     270
+    ],
+    "enlarged": 2,
+    "stated": "ribbing all over",
+    "blind": "knit stitches only; purl columns sunk between them would not show; another texture"
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/PattyLyons-16-2x2ribback%E2%80%93rib13-122020-800.jpg",
+    "stated": "k3, p2 seen from the back",
+    "blind": "purl bumps all over; another texture"
    }
   ]
  }

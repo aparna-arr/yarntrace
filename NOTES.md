@@ -357,4 +357,23 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - False answers: `find` on 93 earlier photos and crops (27 of them lace or not read at all), both twists, without the `uneven` limit: 0.
 - Built pieces: k1, p1 below and above plain read right. k2, p2 isn't found: a stretched plain grid fits it as well. No seam claimed in plain, ribbing, purl, or plain below purl.
 - Limits: needs about 4 rows of each part; k1, p1 only in practice. A strip 11 stitches wide instead of 7 doesn't find k3, p2 either: the columns bend too much for one grid.
-- Next: use the plain part's grid as the start for the ribbing (same stitch width, same rows, columns given), so that only the repeat is left to find. That should bring k2, p2 and k3, p2. Then photos turned over 30 degrees.
+
+## Wider ribbing below plain knitting: the plain columns are counted (seam.py `counted`, 2026-12-23)
+- Knowledge used: the columns of the plain part go on into the ribbing, one for one, with the same yarn. So stitch width, rows, slant of the strands and place of every column are given; only the repeat, and which column it starts on, are left to find. The knit columns of a repeat spread and hide the purl ones, but stay centred on their own plain columns.
+- `onward`: from the clearer end (must read as plain, 60 nats) one row at a time. At each row line `fits` asks which goes on for the next 3 rows: plain, purl, garter, or one of 10 ribbings (k1, p1 to k6, p2) at every start. First line where a ribbing leads by 5 nats = seam, if the 3 rows before it are plain by 20 nats over all else. Which ribbing: 3 and 6 rows together, 10 nats ahead of the next one, else no answer.
+- Repeats are alike (same sight, narrowing, row line); each unlike one costs. They may each lean their own way.
+- `follow`: the string goes down each rib by itself, two rows at a time. One grid can't follow ribs that spread apart: the string had jumped a column at the seam.
+- A slip found on the way: the knit columns were spread to one side instead of about their middle. The best fit then jumped .75 stitch sideways at the seam in both k3, p2 photos. Put right, the jump is under .15 and the lead over plain doubled.
+- Known photos: 3 with k1, p1 and 2 with k3, p2 (lyons-march-rib-7 was called "wide ribbing" before; it is k3, p2) right, string on the right columns.
+- Unseen, run once (examples/texture_blind3.json, "seam 2"): k3, p2 below plain right, string follows. k1, p1 below plain in thick yarn missed: "knit stitches only; purl columns sunk between them would not show"; stitch size read as 107 px, it is about 67, because the k1 ribs are wide. At the right size it is found. Two without plain knitting: no seam claimed.
+- False answers: 106 earlier photos and crops, 0. Trying the less clear end of the photo as well took one garter and one k2, p2 swatch for a seam: taken back.
+- Built pieces: k1, p1, k2, p2 and k3, p2 below plain read right, columns in the right places. k2, p2 above plain: no answer (3 nats, 5 asked). No real photo of k2, p2 joined to plain found yet.
+- Limits: string can run a row past the cast-on edge; repeats up to 6 stitches and k6, p2.
+
+## The photo that took 13 minutes (2026-12-23)
+- 960 x 600 px with about 1000 stitches of 29 px. Causes: `follow.pool` compared 4400 marks pair by pair in Python (now arrays: 59 to 11 seconds); `begin` tried 11340 grids one at a time (`scores` does 36 together); all on one core (`several` spreads searches over the cores; YARN_CORES=1 turns it off); marks made again for each question (kept now). The first two give the same numbers as before to 1e-12.
+- step.find stops when too few strips are left to agree.
+- Now 6 minutes on 4 cores, answer: can't tell. Most of what is left: step.py and two.py, 1.5 minutes each.
+- The finished program first called lyons-march-rib-7 "k1, p1, out of step": step.py made ribbing fit the plain part too. So the plain columns are asked first now, before a step.
+- Seen on the way, not new: a wide crop of the Cockleshell cuff is called "k1, p2, out of step"; it is k1, p1 (the tight crop is read right).
+- Next: stitch size from the plain part when k1, p1 is below it (the miss above); then photos turned over 30 degrees.

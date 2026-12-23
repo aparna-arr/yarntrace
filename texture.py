@@ -79,6 +79,20 @@ def score(G, c, a, w, size, p=None, W=None):
     u, v = G[1:]; wide = np.hypot(*u) * (1 if W is None else W[:, 0].max()); r = np.log(np.hypot(*v) / wide / .68) / .22; x = u @ v / area / .12; t = np.arctan2(u[1], u[0]) / np.radians(15); z = 0 if p is None else np.log(wide / p) / .2
     return float(said - n * np.log(area * n / size / COST) - (size / area * COST * scale(W) - n) - (r * r + x * x + t * t + z * z) / 2)
 
+def scores(B, F, c, a, w, size, p):
+    """score() for the same grid B (step to the next stitch, to the next row) laid at many places: F (n, 2) says where the middle of the marks lies on it."""
+    area = abs(np.linalg.det(B)); N = len(F)
+    if area < 1 or np.linalg.det(B) < 0: return np.full(N, -1e9)
+    uv = ((c - c.mean(0)) @ np.linalg.inv(B))[None] + F[:, None]; k = np.floor(uv).astype(int); f = uv - k; k = k - k.min(1, keepdims=True); top = k.max(1) + 1; nx, ny = top.max(0); ang = np.minimum((((a - np.arctan2(B[0, 1], B[0, 0])) % np.pi) / np.pi * NA).astype(int), NA - 1); at = (np.arange(N)[:, None] * ny + k[..., 1]) * nx + k[..., 0]
+    L = LOG[:, ang[None], np.minimum((f[..., 1] * NY).astype(int), NY - 1), np.minimum((f[..., 0] * NX).astype(int), NX - 1)]; E = np.stack([np.bincount(at.ravel(), (w * l).ravel(), N * ny * nx).reshape(N, ny, nx) for l in L]); h = np.log(2); add = np.logaddexp; two = lambda e: add(e[0], e[1]) - h
+    def ways(E):                                                 # chain() for each place, over the rows it has
+        K, P, I = E; p, i, x, y = P[:, 0] - h, I[:, 0] - h, K[:, 0] - h, K[:, 0] - h; out = add(add(p, i), add(x, y))
+        for r in range(1, P.shape[1]): p, i, x, y = add(add(p, i), y) + P[:, r] - h, p + I[:, r] - h, p + K[:, r] - h, add(x, y) + K[:, r] - h; out = np.where((top[:, 1] > r)[:, None], add(add(p, i), add(x, y)), out)
+        return out
+    said = np.logaddexp.reduce([two(E.sum((2, 3))), two(E.sum(2)).sum(1), ways(E.sum(3, keepdims=True))[:, 0], (ways(E) * (np.arange(nx) < top[:, :1])).sum(1)]) - np.log(4); n = w.sum()
+    u, v = B; wide = np.hypot(*u); r = np.log(np.hypot(*v) / wide / .68) / .22; x = u @ v / area / .12; t = np.arctan2(u[1], u[0]) / np.radians(15); z = 0 if p is None else np.log(wide / p) / .2
+    return said - n * np.log(area * n / size / COST) - (size / area * COST - n) - (r * r + x * x + t * t + z * z) / 2
+
 def climb(G, c, a, w, size, p, start=.12, stop=.015, keep=None, W=None):
     """Small moves of the grid that explain the marks better. keep: how strongly it holds to where it starts."""
     G0 = G.copy(); far = lambda H: 0. if keep is None else keep * (((H - G0) / p) ** 2 * np.array([[1], [30], [30]])).sum(); best = score(G, c, a, w, size, p, W); s = start; mid = (c.mean(0) - G[0]) @ np.linalg.inv(G[1:])
@@ -95,14 +109,13 @@ def climb(G, c, a, w, size, p, start=.12, stop=.015, keep=None, W=None):
 
 def begin(c, a, w, p, size, turns=np.radians(np.arange(-32, 33, 8)), wide=(.7, .8, .9, 1., 1.12, 1.25, 1.4), high=(.42, .5, .6, .72, .86)):
     """The best grid for one patch, from nothing but the stitch size p the network found (which may be up to 40 percent off)."""
-    R = []
+    R = []; F = np.stack(np.divmod(np.arange(36), 6), 1) / 6
     for h in turns:
         u = np.array([np.cos(h), np.sin(h)]); v = np.array([-u[1], u[0]])
         for P in wide:
             for q in high:
                 B = np.stack([u * p * P, v * p * P * q])
-                for x in range(6):
-                    for y in range(6): G = np.r_[(c.mean(0) - np.array([x, y]) / 6 @ B)[None], B]; R.append((score(G, c, a, w, size, p), G))
+                R += [(float(s), np.r_[(c.mean(0) - f @ B)[None], B]) for s, f in zip(scores(B, F, c, a, w, size, p), F)]
     R.sort(key=lambda r: -r[0]); return sorted((climb(G, c, a, w, size, p) for _, G in R[:12]), key=lambda r: -r[0])
 
 FINE = 12                                                          # places along the row per stitch
@@ -273,13 +286,16 @@ TWIST = np.radians(20)                                            # knitting yar
 
 def trace(net, im, p=None):
     """-> dict: name, sure (may it be believed), X, T, f: the yarn as one string (x, y in the photo, z towards the viewer, in stitches), faces, odd: stitches that look the other way round than the repeat says. None if nothing fits, or for lace."""
-    import lace, legnet
-    Z = legnet.sizes(net, im) if p is None else None; M = [marks(net, im, z) for z in ([p] if p else legnet.span(*Z[::2]))]; R = whole(M, *im.shape[:2])
-    if not (R and R['sure'] and (R['share'] > .9 or 'ribbing' not in R['name'] and 'knit stitches only' not in R['name'])): R = stepped([marks(net, im, z) for z in sorted({q * f for q in ([p] if p else Z[0]) for f in (1, .85)}) if z > 12], *im.shape[:2]) or R          # ribbing out of step; a grid that fits all over, or rows of purl, leave no room for that. Short bands need the right size, and the likely one is often too large for drawn-in ribbing, so smaller ones are tried too
+    import lace, legnet, functools
+    see = functools.lru_cache(None)(lambda z: marks(net, im, z))          # the network is slow on small stitches
+    Z = legnet.sizes(net, im) if p is None else None; M = [see(z) for z in ([p] if p else legnet.span(*Z[::2]))]; R = whole(M, *im.shape[:2]); partly = lambda R: R and 'repeat' in R and 'step' not in R and (not R['sure'] or uneven(R))
+    J = joined(*see(p or Z[0][0]), *im.shape[:2], R['P']) if partly(R) else None          # ribbing above or below plain knitting. First, because ribbing alone can be made to fit the plain part too, out of step
+    if J: return J
+    if not (R and R['sure'] and (R['share'] > .9 or 'ribbing' not in R['name'] and 'knit stitches only' not in R['name'])): R = stepped([see(z) for z in sorted({q * f for q in ([p] if p else Z[0]) for f in (1, .85)}) if z > 12], *im.shape[:2]) or R          # ribbing out of step; a grid that fits all over, or rows of purl, leave no room for that. Short bands need the right size, and the likely one is often too large for drawn-in ribbing, so smaller ones are tried too
     q = patch_of_other(R['repeat'], R['E']) if R and R['sure'] and 'step' not in R else None
-    if not (R and R['sure']) or q or R['share'] <= .9 and 'knit stitches only' in R['name']: R2 = beside(*marks(net, im, p or Z[0][0]), *im.shape[:2]); R, q = (R2, None) if R2 else (R, q)          # two textures, each read for itself
+    if not (R and R['sure']) or q or R['share'] <= .9 and 'knit stitches only' in R['name']: R2 = beside(*see(p or Z[0][0]), *im.shape[:2]); R, q = (R2, None) if R2 else (R, q)          # two textures, each read for itself
     if q: R['part'] = R['place']([[(q[0] + q[1]) / 2, (q[2] + q[3]) / 2]])[0][0] * [1, -1]; R['name'] += f"; another texture about ({R['part'][0]:.0f}, {R['part'][1]:.0f}) in the photo"
-    if R and R['sure'] and 'repeat' in R and 'step' not in R and uneven(R): R = joined(*marks(net, im, p or Z[0][0]), *im.shape[:2], R['P']) or R          # ribbing above or below plain knitting
+    if partly(R): R = matched(*see(p or Z[0][0]), *im.shape[:2], R['P']) or R
     if not any(g[0] >= .5 and len(g[1]) >= 12 for g, _ in lace.grids(im)) or R and R['sure'] and R['share'] > .9 and np.ptp(R['faces']) == 0 or R and 'seam' in R: return R
     return None                                                  # holes in a grid are yarn overs: lace.py. In plain fabric the dark gaps between stitches can look the same, but there the stitches fit all over; ladders of holes between knit columns pass for ribbing, so ribbing isn't let through, unless its columns are counted on plain knitting it is joined to
 
@@ -288,9 +304,14 @@ def uneven(R, most=.6):
     K = list(R['E']); y = R['place'](np.array(K) + .5)[0][:, 1]; e = np.array([R['E'][k].max() for k in K]); q = np.quantile(y, [1 / 3, 2 / 3]); a, b = e[y <= q[0]].mean(), e[y >= q[1]].mean(); return min(a, b) < most * max(a, b)
 
 def joined(c, a, w, p, H, W, P):
-    """Ribbing with plain knitting above or below it: seam.py. P: the stitch width of the reading so far."""
+    """Ribbing with plain knitting above or below it, by the columns of the plain part: seam.py. P: the stitch width of the reading so far."""
     import seam
-    S = [(s['proof'], t, s) for t in (0., TWIST) for s in [seam.find(c, a - t, w, P, H, W)] if s] if P > 12 else []
+    s = seam.counted(c, a, w, P, H, W) if P > 12 else None; return seam.read(c, a - s['turn'], w, P, H, W, s) if s else None
+
+def matched(c, a, w, p, H, W, P):
+    """The same without counting, each part read for itself: k1, p1 whose plain part is less clear."""
+    import seam
+    S = [(s['proof'], t, s) for t, s in zip((0., TWIST), several(lambda t: seam.find(c, a - t, w, P, H, W), (0., TWIST))) if s] if P > 12 else []
     if not S: return None
     _, t, s = max(S, key=lambda s: s[0]); return seam.read(c, a - t, w, P, H, W, s)
 
@@ -299,28 +320,38 @@ def beside(c, a, w, p, H, W):
     import two
     return next((R for t in (0., TWIST) for R in [two.read(c, a - t, w, p, H, W)] if R), None) if p > 12 else None
 
+def several(work, jobs):
+    """work(job) for every job, side by side on the cores there are, in order. Inside such a job, or with YARN_CORES=1, one after the other."""
+    import multiprocessing as mp, os
+    n = min(int(os.environ.get('YARN_CORES', os.cpu_count() or 1)), len(jobs))
+    if n < 2 or mp.parent_process() is not None or 'fork' not in mp.get_all_start_methods(): return [work(j) for j in jobs]
+    global _work; _work = work                                   # handed on by the fork: nothing but the jobs and the results has to be copied
+    with mp.get_context('fork').Pool(n) as pool: return pool.map(_run, jobs, chunksize=1)
+
+def _run(job): return _work(job)
+
 def stepped(M, H, W):
     """Ribbing that changes step at some row: step.py. The clearest of the sizes and twists."""
     import step
-    A = [(q['proof'], n, t) for n, (c, a, w, z) in enumerate(M) for t in (0., TWIST) for q in [step.find(c, a - t, w, z, H, W)] if q]
+    jobs = [(n, t) for n in range(len(M)) for t in (0., TWIST)]; A = [(q['proof'], *j) for j, q in zip(jobs, several(lambda j: step.find(M[j[0]][0], M[j[0]][1] - j[1], *M[j[0]][2:], H, W), jobs)) if q]
     if not A: return None
     _, n, t = max(A); c, a, w, z = M[n]; return step.read(c, a - t, w, z, H, W)
 
 def whole(M, H, W):
     """The reading of the photo at the size and twist that fit, from its marks at each size: trace() without the check for lace and for a step."""
-    best = {}; weak = None
+    best = {}; weak = None; jobs = [(twist, n, d) for twist in (0., TWIST) for n in range(len(M)) for d in (False, True)]; turn = np.array([W, -H]); first = dict(zip(jobs, several(lambda j: starts(turn - M[j[1]][0] if j[2] else M[j[1]][0], M[j[1]][1] - j[0], *M[j[1]][2:], H, W) if len(M[j[1]][0]) else [], jobs)))
     for twist in (0., TWIST):                                    # close up, the marks are strands of the yarn rather than the yarn
         for n, (c, a, w, z) in enumerate(M):
-            R = read(c, a - twist, w, z, H, W) if len(c) else None
+            R = read(c, a - twist, w, z, H, W, [first[twist, n, d] for d in (False, True)]) if len(c) else None
             if R and R['sure'] and (n not in best or R['nats'] > best[n]['nats']) and weak in (None, R['name'].split(' to ')[0]):
                 if n == len(M) - 1 or R['share'] > .55: return R    # there are fewer stray marks at the larger size, so more is asked of it
                 weak = R['name'].split(' to ')[0]                # not enough to believe by itself, but enough to doubt a reading that says something else
             if R and n not in best: best[n] = dict(R, sure=False)
     return max(best.values(), key=lambda R: R['share'], default=None)
 
-def read(c, a, w, p, H, W):
-    """trace() from the marks on. Knit columns look the same upside down, only half a stitch over; next to purl columns or rows it shows which way up the photo is, so there both are tried. down: is it upside down? None: can't tell"""
-    turn = np.array([W, -H]); L = [(q, False) for q in starts(c, a, w, p, H, W)] + [(q, True) for q in starts(turn - c, a, w, p, H, W)]; top = max((q[0] for q, _ in L), default=0)
+def read(c, a, w, p, H, W, first=None):
+    """trace() from the marks on. first: starts() for the photo as it is and turned, if known. Knit columns look the same upside down, only half a stitch over; next to purl columns or rows it shows which way up the photo is, so there both are tried. down: is it upside down? None: can't tell"""
+    turn = np.array([W, -H]); first = first or [starts(x, a, w, p, H, W) for x in (c, turn - c)]; L = [(q, d) for d in (False, True) for q in first[d]]; top = max((q[0] for q, _ in L), default=0)
     A = [x for q, d in L if q[0] > top - 30 for x in [upright(turn - c if d else c, a, w, H, W, q, d)] if x]
     if not A: return None
     A.sort(key=lambda x: -x['nats']); b = A[0]; plain = lambda x: x['name'].split(' to ')[0]; rest = [x for x in A[1:] if plain(x) != plain(b)]; b['name'] = next((x['name'] for x in A if plain(x) == plain(b) and ' to ' in x['name']), b['name']); ahead = b['nats'] - rest[0]['nats'] if rest else np.inf; b['other'] = [(round(b['nats'] - x['nats'], 1), x['name']) for x in rest] + b['other']          # by the clearest patch: over the whole photo small stitches always find something to explain

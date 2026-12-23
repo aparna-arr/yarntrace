@@ -43,7 +43,10 @@ def height(V, c, a, w, p):
 def find(c, a, w, p, H, W):
     """-> dict(y: height of the step, proof: nats, windows: how many of how many agree, off, up, low) or None"""
     if len(c) < 40 or H < 2 * HIGH * p * .9 or W < 5 * p: return None
-    wide = min(W, WIDE * p); n = min(6, max(1, int(np.ceil((W - wide) / wide * 2)) + 1)); C = [(i, *q) for i, x in enumerate(np.linspace(0, W - wide, n)) for q in pairs(bands(c, a, w, p, H, x, x + wide), p)]; best = None
+    wide = min(W, WIDE * p); n = min(6, max(1, int(np.ceil((W - wide) / wide * 2)) + 1)); C = []; best = None; need = max(2, n / 2)
+    for i, x in enumerate(np.linspace(0, W - wide, n)):
+        C += [(i, *q) for q in pairs(bands(c, a, w, p, H, x, x + wide), p)]
+        if len({q[0] for q in C if abs(q[4]) > OFF - .2}) + n - 1 - i < need: return None          # too few strips left to agree
     for q in C:
         if abs(q[4]) < OFF: continue
         V = {}
@@ -51,7 +54,7 @@ def find(c, a, w, p, H, W):
             if abs(d[1] - q[1]) <= .8 * p and d[7] == q[7] and abs((d[4] - q[4] + .5) % 1 - .5) < .2 and (d[0] not in V or d[2] - d[3] > V[d[0]][2] - V[d[0]][3]): V[d[0]] = d
         proof = sum(d[2] - d[3] for d in V.values())
         if best is None or proof > best['proof']: best = dict(y=float(np.median([d[1] for d in V.values()])), proof=proof, windows=(len(V), n), off=(float(np.median([(d[4] - q[4] + .5) % 1 - .5 for d in V.values()])) + q[4] + .5) % 1 - .5, up=[d[5] for d in V.values()], low=[d[6] for d in V.values()], both=[(d[5], d[6]) for d in V.values()])
-    if not (best and best['proof'] > PROOF and abs(best['off']) > .3 and best['windows'][0] >= max(2, n / 2)): return None
+    if not (best and best['proof'] > PROOF and abs(best['off']) > .3 and best['windows'][0] >= need): return None
     y = height(best['both'], c, a, w, p); return dict(best, y=best['y'] if y is None else y)
 
 def read(c, a, w, p, H, W):

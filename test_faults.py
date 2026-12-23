@@ -21,6 +21,13 @@ def test_an_accidental_yarn_over_is_one_more_above():
 def test_a_yarn_over_with_its_decrease_leaves_the_count_alone():
     R, f, X, T = fit(PLAIN + ['k4, yo, k2tog, k5'] + ['p11', 'k11'] * 2); n, agree, _ = faults.count(R, middle(f, X, T, 4, 4)); assert n == 0 and agree > .9
 
+def test_a_column_that_ends_is_found_though_no_hole_shows():
+    R, f, X, T = fit(PLAIN + ['k5, k2tog, k4'] + ['p10', 'k10'] * 2); D = faults.ends(R); m = middle(f, X, T, 4, 5)
+    assert len(D) == 1 and D[0]['count'][0] == -1 and np.hypot(*(D[0]['at'] - m)) < 1.5 * R['P'] and faults.ends(R, [m]) == []          # not named twice
+
+def test_no_column_ends_in_sound_knitting():
+    assert all(faults.ends(fit(r)[0]) == [] for r in (PLAIN * 2 + ['k11'], PLAIN + ['k4, yo, k2tog, k5'] + ['p11', 'k11'] * 2, PLAIN + ['k5, yo, k6'] + ['p12', 'k12'] * 2))
+
 def test_no_name_without_a_safe_count():
     assert faults.name(-1, .5, 40, False) is None and faults.name(-1, .95, 3, False) is None and faults.name(-1, .95, 40, False).startswith('dropped') and faults.name(0, .95, 40, False) is None
 

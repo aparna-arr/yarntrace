@@ -52,6 +52,26 @@ def count(R, h, near=1.4, far=4.):
     if not sum(V.values()): return 0, 0., 0.
     b = max(V, key=V.get); return b, float(V[b] / sum(V.values())), float(sum(V.values()))
 
+def ends(R, taken=(), agree=.9, enough=400, spots=5):
+    """Places where a column ends though no hole shows: above them there is one column fewer than below. A dropped loop that closed up does that, and nothing else about it need show. Sound knitting has the same columns all the way up.
+    Counts round every stitch; those near each other that say the same, with hardly a pair of columns against it, are one place, right to about a stitch and a half. taken: places already named. -> [dict(at, count)], surest first"""
+    P, Q = R['P'], R['Q']; E = np.stack([R['across'], R['down']]); c = np.array([(f[0] + f[-1]) / 2 for f in R['F']]) @ E.T; lo, hi = np.percentile(c, 2, 0) + 2 * np.array([P, Q]), np.percentile(c, 98, 0) - 2 * np.array([P, Q]); done = {}
+    def at(i, j):                                                # in half stitches and half rows
+        if (i, j) not in done: h = lo + np.array([i * P, j * Q]) / 2; done[i, j] = (*count(R, h @ E), h) if (h < hi).all() and (h >= lo).all() else (0, 0., 0., h)
+        return done[i, j]
+    for i in range(0, int(2 * (hi - lo)[0] / P) + 1, 2):
+        for j in range(0, int(2 * (hi - lo)[1] / Q) + 1, 2):
+            n, a, w, _ = at(i, j)
+            if n == -1 and a >= .6 and w > 20: [at(i + p, j + q) for p in (-1, 0, 1) for q in (-1, 0, 1)]          # a closer look
+    H = [(h[0] / P, h[1] / Q, a * w / 4, h @ E) for n, a, w, h in done.values() if n == -1 and a >= agree]
+    out = []
+    while H:
+        G, new = [], [max(H, key=lambda q: q[2])]
+        while new: G += new; H = [q for q in H if not any(q is g for g in G)]; new = [q for q in H if any(abs(q[0] - g[0]) < 2.1 and abs(q[1] - g[1]) < 2.1 for g in G)]
+        w = np.array([g[2] for g in G]); m = w @ np.array([g[3] for g in G]) / w.sum()
+        if len(G) >= spots and w.sum() >= enough and not any(np.hypot(*(m - t)) < 2.5 * P for t in taken): out.append(dict(at=m, count=(-1, float(w.sum()), len(G))))
+    return sorted(out, key=lambda o: -o['count'][1])
+
 def ground(im, P, lo=.2, hi=.9):
     """Patches where the ground shows through, for stitches P wide: no yarn texture, and another colour or shade than the knitting around. -> [(x, y, radius in stitches, how much more of that colour there is close by, in patches)]"""
     z = 48 / P; g = cv2.resize(im, None, fx=z, fy=z, interpolation=cv2.INTER_AREA if z < 1 else cv2.INTER_CUBIC); L = cv2.GaussianBlur(cv2.cvtColor(g, cv2.COLOR_BGR2LAB).astype(np.float32), (0, 0), 3.); r = 48
@@ -108,6 +128,8 @@ def look(im, R):
         if len(M) and np.hypot(*(M - [x, y]).T).min() < max(.6 * r, .25) * P: continue                    # yarn runs over it: dark yarn, not ground
         if any(np.abs(np.array([(f[0] + f[-1]) / 2 for f in w['strands']]) - [x, y]).min(0).max() < P for w in out if 'strands' in w): continue           # gaps of a run
         n = count(R, (x, y)); out.append(dict(at=np.array([x, y]), size=float(r), count=n, name=name(*n, r > HOLE and more < 1)))
+    if any('strands' in o for o in out): return out          # the loose strands of a run upset the count far around
+    for e in ends(R, [o['at'] for o in out]): out.append(dict(e, size=1.2, name='no hole, but a column ends here: a dropped stitch that closed up, or two stitches worked together'))
     return out
 
 def draw(im, D, P, size=1000):

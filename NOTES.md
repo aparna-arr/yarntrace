@@ -449,3 +449,14 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Two (k2, p2 below plain, 420 x 200 px): too few pieces of yarn are found at any size from 45 to 68 px.
 - One: about 3 by 5 stitches, too few to tell a pattern.
 - Left at "can't tell". What would help: larger photos of k2, p2 below plain, and garter marks for the leg finder that don't change with the size.
+
+## 2026-12-23 (night): dropped loops that leave no hole (faults.ends)
+
+- Knitting: a column can't stop by itself. Where a loop was dropped and closed up, or two stitches were worked together, there is one column fewer above than below. So `count` (whole columns followed past a place on both sides) is asked round every stitch, not only at holes; at places that say one fewer, every half stitch. At least 5 places next to each other, 90% of the pairs agreeing, 400 pairs in all. An earlier try at this failed because it followed single stitches.
+- The count can't tell a dropped loop from a decrease, so the answer names both. Not asked where a run was found: its loose strands upset the count.
+- Known drops without a hole: 2 photos, link only. The one mid fabric is found (1,266 pairs). The one just under the needle is missed (96 pairs): too few rows above it.
+- Without one: about 60 photos and crops, 0 false. The highest wrong one had 198 pairs (slanted knitting), so the missed drop can't be let in. The limit was chosen on these photos.
+- Unseen, run once: 6 single decreases in plain knitting (moderndailyknitting.com, "fully fashioned part 2": k2tog, skp, ssk, k2tog-tbl; "skill builder: decreases": skp and ssk in one photo). 4 found, 956 to 1,462 pairs. Missed: an ssk in a photo 5 stitches wide (55 pairs) and one at the photo's edge. k3tog: nothing said (two columns end; only one is asked for). In 3 photos the decrease is on the needle: nothing said, right, as there is nothing above to count. A triangle with decreases along its edges: nothing said. Used up.
+- The mark sits up to 1.2 stitches beside the decrease, to the left each time. Counted on the mirrored photo it stays on the same side, so the counting itself does not lean; cause open. The circle is drawn 1.5 stitches wide for that.
+- No unseen photo of a dropped loop that closed up was found on hosts in reach, so for the mistake itself there is no blind result.
+- Not covered: one column more above (an increase without a hole). It came out false in 3 photos (blurred knitting, lace, coloured stripes).

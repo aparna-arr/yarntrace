@@ -17,3 +17,22 @@ def test_what_the_rows_were():
 
 def test_views_vote():
     v = lambda n: dict(rows=n); assert dropped.together([v(4), v(4), None, v(5)]) == (4, 2, 3) and dropped.together([v(4), v(5)])[0] is None
+
+def mesh(gone, tail=False):
+    """Holes in rows parted by columns and bars; `gone`: rows of one column taken out, their yarn left as single strands."""
+    import cv2
+    im = np.full((700, 700, 3), 225, np.uint8); red = (40, 40, 200)
+    for x in range(60, 660, 64): cv2.line(im, (x, 60), (x, 640), red, 24)
+    for y in range(60, 660, 64): cv2.line(im, (48, y), (648, y), red, 16)
+    if gone:
+        x, y0, y1 = 316, 60 + 8, 60 + 64 * gone + 24; cv2.rectangle(im, (x - 52, y0), (x + 52, y1 - 32), (225,) * 3, -1)
+        for k in range(1, gone): cv2.line(im, (x - 60, 60 + 64 * k + 6), (x + 60, 60 + 64 * k - 6), red, 8)
+    if tail: cv2.ellipse(im, (560, 50), (70, 34), 0, 180, 360, red, 8)
+    return im
+
+def test_a_dropped_column_is_found():
+    R = dropped.find(mesh(4)); assert R and abs(R['at'][0] - 316) < 30 and 60 < R['at'][1] < 320, R
+
+def test_sound_mesh_and_a_yarn_tail_are_no_drop(): assert dropped.find(mesh(0)) is None and dropped.find(mesh(0, True)) is None
+
+def test_too_few_holes_no_answer(): assert dropped.find(mesh(4)[:200, :200]) is False

@@ -430,3 +430,14 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - 12 photos with two or more textures, or one that is not plain (link only, not blind): 7 named right, 3 can't tell, 2 wrong before and still (k2, p2 below plain in tiny pictures called knit only). A first run on 7 unseen crops had 0 right, 2 wrong, 5 can't tell; causes fixed since.
 - Earlier photos: no right answer lost. 288 is no longer called plain for sure.
 - Open: k2, p2 below plain in tiny pictures; dropped stitches without a hole.
+
+## 2026-12-23 (evening): a dropped column in lace found by itself (dropped.find), "knit stitches only" needs two legs a stitch
+
+- What sets it apart: in a sound mesh two holes are parted by a column or by a bar one hole wide. Where a column is gone, a single strand runs from the column on one side to the column on the other, over two holes and the place of the column, beside an opening as big as several holes. A yarn tail parts nothing; loops on the needle lie at the outside.
+- Every point of the yarn goes to the nearest opening; where two openings meet runs the middle of the strand between them. Asked for: single thickness, ends at least 2.4 hole widths apart, one opening beside it 3 to 12 holes big. Hole size and thickness come from the photo.
+- Judged only with 12 or more holes, 65% of them about one size, yarn whose colour stands out from the ground. Undyed yarn: can't tell.
+- `dropped.look(photos)` finds, then counts the rows at that place, then takes the vote. `python3 dropped.py photo.jpg ...`
+- Shawl, 16 photos: 15 judged, found in 7, all at the right place, 4 rows by vote (4, 4, 4, 2, three no count). Missed: strands lying on each other (05, 06, 07, 14), photo from far away (01, 02, 04). The limits were chosen on these photos.
+- Without a drop: 1,719 other pictures, 73 judged (doubles among them): one false (dark ribbed scarf, twice in the pile), one of our own drawings, and one real ladder in a TECHknitting drawing. Most knitting photos are not lace and get no answer.
+- Not tested on an unseen dropped column in lace: no such photo found on hosts that can be opened. Pages that have some (ysolda.com, lavisch.com) keep them on blocked hosts.
+- k2, p2 below plain in tiny pictures was surely called "knit stitches only". Cause: the network found 1.1 and 1.5 pieces of yarn for each stitch there; a knit stitch shows two legs. `texture.legs`: under 1.7 a stitch the answer isn't sure. Right ones have 1.8 to 7 (20 photos: 10 read again, 10 from saved readings).

@@ -306,7 +306,12 @@ def trace(net, im, p=None):
         Q = areas.alone(*M, *im.shape[:2])
         if Q and Q['sure'] and (not R['sure'] or "can't tell" in R['name'] or 'seam' not in R and Q['share'] > R['share'] + AHEAD): return Q
         if Q and 'knit stitches only' in R['name'] and Q['share'] > R['share'] + AHEAD: R['sure'] = False
+    if 'knit stitches only' in R['name'] and 'P' in R: R['legs'] = legs(see(R['P'])[0], *im.shape[:2], R['P']); R['sure'] = bool(R['sure'] and R['legs'] >= LEGS)
     return R
+
+LEGS = 1.7                                                         # a knit stitch shows two legs. With fewer pieces of yarn found than this for every stitch the photo has room for, parts of it weren't read, and they may be purl
+
+def legs(c, H, W, p): return len(c) * .75 * p * p / (H * W)       # a row is about .75 of a stitch high
 
 AHEAD = .15                                                        # nats per mark by which one way up has to explain the photo better than another
 

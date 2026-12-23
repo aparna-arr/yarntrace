@@ -41,3 +41,10 @@ def test_a_hole_too_many_is_found():
 
 def test_no_word_on_mistakes_when_the_place_is_not_clear():
     im = np.zeros((800, 950, 3), np.uint8); H, W = photo(); assert chart.mistakes(im, dict(chart.follow_chart(im, None, None, H=H, piece=P), lead=.1), P) is None
+
+def test_a_step_that_repeats_is_learnt():
+    """Holes up to a stitch off the build, but the same way in every repeat: yarn that hangs otherwise than the build."""
+    H, W = photo(); off = dict(zip(K, np.random.default_rng(4).uniform(-22, 22, (len(K), 2)))); H[:, :2] += [off[k[2:]] for k in W]; m = chart.match(*P, H, (800, 950)); assert len(m[0][2]) > 70 and right(m, W)
+
+def test_rows_may_gain_and_lose_stitches():
+    C, dx, dy = chart.tile(3, ['yo, cdd, yo', 'p3', 'kyok, k2', 'p5', 'k1, k3tog, k1', 'p3'], rounds=40); assert [sum(k[0] == r for k in C) for r in range(6)] == [3, 3, 5, 5, 3, 3]; L, X, T = chart.laid(C, dx, dy, (0, 1), (0, 1)); assert len(L) == 2 * 2 * 22 and np.linalg.norm(np.diff(X, axis=0), axis=1).max() < 3.5

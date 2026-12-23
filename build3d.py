@@ -8,11 +8,12 @@ Units: stitch width across, z also in stitch widths, up in stitch widths too (ro
 """
 import numpy as np
 from fabric3d import LEAN, TALL, DEEP
-from stitches import PURLS
+from stitches import PURLS, MANY
 
 RHO = .72
 RISE = .2                                                        # how far along a decrease comes through to its own face; a plain loop does so at .125
 HEAD, START = .45, .4                                            # how far apart in depth loops held together lie, and how far below the middle that begins
+MOUTH = .42                                                      # room between the legs of a loop for all that is made from it
 TURN = .3                                                        # how far the yarn swings out where the work is turned
 CLOSE, FOOT, LOW = (.95, .95), (.8, 1.), (.2, .1)                                           # how far loops held together close up, how much wider the foot gets; chosen so that every crossing comes out as the rules say
 
@@ -30,22 +31,50 @@ def layout(f, side=1.):
         if j is not None: A[k, j] = -w
     return np.linalg.lstsq(A, b, rcond=None)[0]
 
-def string(f, N=None, n=24):
-    """-> X (points in yarn order: across, up, towards the viewer), T (loop number of each point), S (place along the loop, 0 to 1)"""
-    L = f['path']; no = {l: i for i, l in enumerate(L)}; N = layout(f) if N is None else N; kid = {}; order = {}; up = np.array([0, RHO])
+def ranks(f):
+    """Middle of every loop with each row evenly spaced, the row as a whole above what it is worked into: for pieces that gain and lose stitches, where springs push neighbours over each other. A row with more stitches is no wider, its stitches are narrower. -> (n, 2), width of each loop"""
+    L = f['path']; no = {l: i for i, l in enumerate(L)}; row = np.array([l[1] for l in L]); way = np.where(row % 2, 1., -1.); at = np.zeros(len(L))
+    for i in range(1, len(L)):
+        if row[i] == row[i - 1]: at[i] = at[i - 1] + way[i] * (.1 if together(f, L[i], L[i - 1]) else 1.)
+    long = {r: np.ptp(at[row == r]) + 1 for r in set(row)}; slim = np.median(list(long.values())) / np.array([long[r] for r in row]); x = at * slim
+    for r in range(row.max() + 1):
+        g = np.flatnonzero(row == r); x[g] += np.mean([np.mean([x[no[a]] for a in f['through'][L[i]]]) - x[i] for i in g if f['through'][L[i]]])
+    return np.c_[x, (row + 1) * RHO], slim
+
+def together(f, a, b):
+    """Two neighbours made from one loop that the next row takes together again, as in a nupp: they stand in the room of one stitch"""
+    kid = next((l for l, S in f['through'].items() if a in S), None); return 'wrap' in (a[0], b[0]) and kid is not None and b in f['through'][kid]
+
+def string(f, N=None, n=24, even=False):
+    """-> X (points in yarn order: across, up, towards the viewer), T (loop number of each point), S (place along the loop, 0 to 1). even: rows spaced by ranks() and every loop stepping sideways at one height, so that neighbours can't cross"""
+    even = even or bool(f.get('around')); L = f['path']; no = {l: i for i, l in enumerate(L)}; slim = np.ones(len(L))
+    if even and N is None: N, slim = ranks(f)
+    N = layout(f) if N is None else N; kid = {}; order = {}; up = np.array([0, RHO])
     for l in L:
         S = f['through'][l]; S = S if l[1] % 2 == 0 else S[::-1]             # front to back as seen from the right side
-        for d, a in enumerate(S): kid[a] = l; order[a] = (len(S) - 1) / 2 - d
+        for d, a in enumerate(S): kid.setdefault(a, l); order[a] = ((len(S) - 1) / 2 - d) * min(1, 4 / max(1, len(S) - 1))
+    group = {}                                                   # loops made from one loop stand in it side by side
+    for l in L:
+        a = f.get('around', {}).get(l) or (f['through'][l][0] if l[0] in MANY else None)
+        if a is not None: group.setdefault(a, []).append(l)
+    n = 4 * n if even else n                          # close turns there
     s = np.linspace(.07, .93, n); u, y = s + LEAN * np.sin(4 * np.pi * s) - .5, -TALL / 2 * np.cos(2 * np.pi * s); d = -np.cos(4 * np.pi * s); body = []
     for i, l in enumerate(L):
-        S = f['through'][l]; low = N[i] - np.mean([N[no[a]] for a in S], 0) if S else .8 * up; high = N[no[kid[l]]] - N[i] if l in kid else up
+        S = f['through'][l]; low = N[i] - np.mean([N[no[a]] for a in S], 0) if S else .8 * up; high = np.mean([N[no[k]] for k in group.get(l, [kid[l]])], 0) - N[i] if l in kid else up; mate = next((m for m in ((a, group[a]) for a in ([f['around'][l]] if l[0] == 'wrap' else S[:1])) if len(m[1]) > 1), None) if l[0] == 'wrap' or l[0] in MANY else None
+        if mate: slot = MOUTH / len(mate[1]) * slim[i]; low = N[i] - [np.mean([N[no[m]][0] for m in mate[1]]), N[no[mate[0]]][1]] - [((mate[1].index(l) - (len(mate[1]) - 1) / 2) * slot) * (1 if l[1] % 2 else -1), 0]
         q = np.maximum(y, 0)
         if l in order and len(f['through'][kid[l]]) > 1: q = np.clip((y + LOW[len(f['through'][kid[l]]) > 2]) / .5, 0, 1); q = CLOSE[len(f['through'][kid[l]]) > 2] * q * q * (3 - 2 * q)          # heads held together close up below the place where they are held
         c = N[i] + np.where(y[:, None] < 0, y[:, None] * low, np.c_[q * high[0], y * high[1]]); g = 1 if f['face'].get(l, 'knit') != 'purl' else -1; h = 1 if l not in kid or f['face'][kid[l]] != 'purl' else -1
-        w = np.minimum(s, 1 - s); t = np.clip((w - .19) / .12, 0, 1); t = t * t * (3 - 2 * t); e = d if len(S) < 2 else -np.cos(4 * np.pi * np.interp(w, (0, RISE, .25, .5), (0, .125, .25, .5))); z = DEEP * e * (g * (1 - t) + h * t)       # a decrease must stay behind all the loops it goes through until it is inside every one of them
-        if l in order: z = z + HEAD * DEEP * order[l] * np.clip((y + START) / .4, 0, 1)
+        if even: r = np.clip((y + .1) / .22, 0, 1); c[:, 0] = N[i][0] + high[0] * (1 if l not in kid or len(f['through'][kid[l]]) < 2 else .98) * r * r * (3 - 2 * r)
+        tied = bool(mate) and l in kid and all(kid.get(m) == kid[l] for m in mate[1])
+        if mate: r = np.clip((.12 - y) / .17, 0, 1); c[:, 0] -= low[0] * r * r * (3 - 2 * r)        # brought together before the head they come out over
+        w = np.minimum(s, 1 - s); t = np.clip((w - .23) / .02 if even and l in kid and len(f['through'][kid[l]]) > 1 else (w - .19) / .12, 0, 1); t = t * t * (3 - 2 * t);          # loops held together turn to one face before they come together
+        e = d if len(S) < 2 else -np.cos(4 * np.pi * np.interp(w, (0, RISE, .25, .5), (0, .125, .25, .5))); z = DEEP * e * (g * (1 - t) + h * t)       # a decrease must stay behind all the loops it goes through until it is inside every one of them
+        if l in order: z = z + HEAD * DEEP * order[l] * np.clip((y + (.6 if tied else START)) / (.15 if tied else .4), 0, 1)
         wide = 1 + (0, 0, *FOOT)[min(len(S), 3)] * np.clip((-y - .2) / .5, 0, 1)                                                # the foot reaches round all the loops it goes through
-        P = np.c_[c[:, 0] + u * wide, c[:, 1], z]; body.append(P if l[1] % 2 else P[::-1])
+        if mate: wide = 1 + (slot / slim[i] - 1) * np.clip((.12 - y) / .17, 0, 1)
+        if l[0] == 'wrap': b = -1. if f['face'][mate[1][0]] == 'knit' else 1.; z = z + (2.2 * DEEP * b - z) * np.clip((-y - .06) / .06, 0, 1)
+        P = np.c_[c[:, 0] + u * wide * (slim[i] + (slim[no[kid[l]]] - slim[i] if l in kid else 0) * np.clip((y + .1) / .22, 0, 1)), c[:, 1], z]; body.append(P if l[1] % 2 else P[::-1])
     X, T, S = [], [], []
     for i, P in enumerate(body):                                 # the strand to the next loop: a smooth curve from foot to foot
         X.append(P); T += [i] * n; S += list(s if L[i][1] % 2 else s[::-1])

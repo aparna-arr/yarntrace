@@ -65,12 +65,12 @@ def one_strand(X, C, tries=3, seed=0):
         for r, (q, k) in enumerate(under):
             o = C[k][0]; a, b = way(o), way(q); i, j = r, (r + 1) % n; i, j = (i, j) if a[0] * b[1] - a[1] * b[0] > 0 else (j, i); w = arc(o)
             for c, v in ((w, 1 - t), (i, t), (j, -1)): M[r][c] = (M[r][c] + v) % p
-        A = np.array([m[:-1] for m in M[:-1]], dtype=object); d = 1; m = n - 1
+        A = np.array([m[:-1] for m in M[:-1]], dtype=np.int64); d = 1; m = n - 1
         for c in range(m):
             z = next((r for r in range(c, m) if A[r, c]), None)
             if z is None: d = 0; break
             if z != c: A[[c, z]] = A[[z, c]]; d = -d
-            d = d * A[c, c] % p; f = A[c + 1:, c] * pow(int(A[c, c]), -1, p) % p; hit = np.flatnonzero(f); A[c + 1 + hit, c:] = (A[c + 1 + hit, c:] - f[hit, None] * A[c, c:]) % p
+            d = d * int(A[c, c]) % p; f = A[c + 1:, c] * pow(int(A[c, c]), -1, p) % p; hit = np.flatnonzero(f); A[c + 1 + hit, c:] = (A[c + 1 + hit, c:] - f[hit, None] * A[c, c:]) % p
         x, good = 1, set()
         for _ in range(n + 1): good |= {x, p - x}; x = x * t % p
         if d % p not in good: return False
@@ -88,15 +88,26 @@ def held(C, of):
 def cross_table(f):
     """Crossings of any knitted piece from stitches.knit: each loop B pulled through A passes A's leg, A's head twice, and A's other leg.
     Knit: B comes from behind to the front, so it is under the legs and over the head. Purl: the other way round. -> (C, of, loops)"""
-    from stitches import PURLS
-    L = f['path']; no = {l: i for i, l in enumerate(L)}; C = []; use = {l: 0 for l in L}
+    from stitches import PURLS, MANY
+    L = f['path']; no = {l: i for i, l in enumerate(L)}; C = []; group = {}; use = {l: 0 for l in L}
+    for l in L:
+        a = f.get('around', {}).get(l) or (f['through'][l][0] if l[0] in MANY else None)
+        if a is not None: group.setdefault(a, []).append(l)
+    for a, G in group.items():                                   # k, yo, k, ... into one loop: side by side over its head, the yarn overs behind it; only the outer two pass its legs
+        j, w = no[a], np.linspace(.66, .34, 2 * len(G)); knit = f['face'][G[0]] == 'knit'
+        for n, b in enumerate(G):
+            way = lambda x: 1 - x if (b[1] + a[1]) % 2 == 0 else x; i = no[b]; Q = [(i + .2, w[2 * n], knit != (n % 2 == 1)), (i + .8, w[2 * n + 1], knit != (n % 2 == 1))]
+            if n == 0: Q.append((i + .1, .7, not knit))
+            if n == len(G) - 1: Q.append((i + .9, .3, not knit))
+            for bp, x, over in Q: C.append((bp, j + way(x)) if over else (j + way(x), bp))
     for b in L:
+        if b[0] in MANY or b[0] == 'wrap': continue
         S = f['through'][b]; m = len(S); i = no[b]; knit = f['face'].get(b) == 'knit'
         for d, a in enumerate(S):                                # front one first, as the knitter sees it; a loop through two loops passes the front one's head last on the way up
             j = no[a]; n = use[a]; use[a] += 1; e = d if b[0] not in PURLS else m - 1 - d; up = .05 + .2 * (m - 1 - e) / m
             at = (.7, .58, .42, .3)                              # where b passes a: leg, head, head, leg, from the side the row comes from
             if b[0] == 'kfb': at = (.25, .50, .46, .3) if n else (.7, .58, .54, .2)        # two loops from one: the second hangs on the far leg, inside the first
-            else: assert not n, 'two loops worked into one loop, other than kfb'
+            else: assert not n, 'two loops worked into one loop, other than kfb and kyok, m5, ...'
             if (b[1] + a[1]) % 2 == 0: at = [1 - x for x in at]  # neighbouring rows run opposite ways
             for bp, x, over in zip((i + up, i + up + .1 / m, i + 1 - up - .1 / m, i + 1 - up), at, (not knit, knit, knit, not knit)): C.append((bp, j + x) if over else (j + x, bp))
     return C, lambda p: int(p), L

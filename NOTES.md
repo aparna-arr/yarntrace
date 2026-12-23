@@ -505,3 +505,20 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - All 80 decreases asked the wrong way round: 50 marked. So a wrong lean is missed about 4 times in 10; no mark doesn't prove the decrease right.
 - This is a stand-in: the knitting is sound and the pattern is wrong. No photo of a real lace mistake with its pattern stated was found on hosts in reach (drawings, a video, blocked pictures), so there is no result on real mistakes.
 - The command line prints the mistakes and circles them.
+
+## 2026-12-23 (night): patterns whose stitch count changes
+
+- Several stitches from one loop (kyok, m5, m7, m9: k, yo, k, ... into it). Knitting: each knit stitch comes through the loop, each yarn over between goes round the needle only, so it lies behind the loop's head ('wrap'). All of them come out of the loop together. stitches.py, fabric3d.cross_table, build3d.
+- Nupps: the same, then all taken together in the next row (p5tog, p7tog; k4tog to k11tog and ssk4 to ssk11 also new).
+- `build3d.string(even=True)`: every row evenly spaced, a row with more stitches no wider than the others; every loop steps sideways to the stitch it is held by at one height, so neighbours can't cross. The springs of `layout()` pushed neighbours over each other where counts change much. chart.tile always builds this way.
+- An old fault it showed: horseshoe (yo, k3, cdd, k3, yo) came out of the old build knotted by `one_strand`; now one string. The other 20 patterns tried were sound in both builds.
+- Second fault: three loops held together where one of them is a purl seen from the front (double yo, then ssksp) knotted. They now turn to one face before they come together. Owner's shawl, rows 97 to 105 with real kyok: one string (chart not in this repo).
+- `chart.tile`: rows of the repeat may leave different numbers of stitches; the last must leave what the first starts with.
+- `lace.middle`: two yarn overs, one above the other, no longer share one hole.
+- `lace.grounds`: by_colour fitted two colours. On a light ground with dark shadows between the stitches it took the shadows for the holes. Now also three colours, and the way that fits the pattern best is kept. Candelabra .63 to .86 of its holes explained, horseshoe .42 to .52.
+- `chart.yielding`, `period`: where the build is not quite this yarn's shape, each hole may lie off its place, by the same step in every repeat. Starts also from the photo's own repeat (where the picture looks like itself again). Only tried where the holes explain under .4.
+- `chart.lays`: several places in the pattern often fit the holes; the legs, which had no say, choose. `sure` now also if one place leads by 100 nats. Limit set on 9 photos: chevron 126 and bulb vine 103 (both right by eye), mini horseshoe 54, zigzag 41, periwinkle 9.
+- Test photo, link only: bulb vine lace, makedoandmendnovice 2024/06 (rows stated there): 7, 9, 11, then 5 stitches between purl ribs, nine taken together. First run: failed (shadows taken for holes). After the three changes above, so not blind: right pattern first of 8, 96 nats ahead; 48 of 66 holes laid; rows on the photo as counted by eye along one vine (7, 9, 11, 13, 15, 1, 3); the tops of the leaves lie where nine loops are gathered. The left and lower edges of the view are not covered. Mistakes: can't tell, too many of its holes are closed.
+- Lace mistakes checked again with the new build: 3 sound swatches still 0 marks; all 6 changed patterns now named at the right row (candelabra's was "can't tell"), swapped decreases 6 of 8. Two limits moved for it: a hole counts as parted by its own strand only within 1.25 stitches (was 1.6), and a hole up to .3 stitch outside the laid ones is judged.
+- Looked for more photos with rows stated and changing counts: clamshell and clove (closed fabric, no holes to lay by), St. John's wort (slipped stitch passed over two; not in stitches.py, no holes). Nupp photos: turned or no rows stated. So nupps and kyok are tested as strings, not yet on a photo.
+- Not yet: a slipped stitch passed over several, decreases crossing the edge of the repeat, patterns without holes.

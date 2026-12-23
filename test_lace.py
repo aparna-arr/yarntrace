@@ -79,3 +79,8 @@ def test_a_missing_hole_is_noticed_and_sound_lace_is_not_marked():
     def cloth(P): im = np.full((560, 560, 3), (90, 40, 180), np.uint8); [cv2.circle(im, p, 13, (235, 230, 235), -1) for p in P]; return np.clip(im + rng.normal(0, 14, im.shape), 0, 255).astype(np.uint8)
     assert lace.faults(cloth(at)) == []; D = lace.faults(cloth([p for p in at if p != at[19]])); assert len(D) == 1 and np.hypot(*(D[0]['at'] - at[19])) < 12
     assert any('does not have' in d['name'] and np.hypot(*(d['at'] - [286, 277])) < 5 for d in lace.faults(cloth(at + [(286, 277)])))
+
+def test_light_ground_behind_dark_shadows():
+    import cv2
+    rng = np.random.default_rng(0); im = np.full((500, 500, 3), (90, 110, 120), np.uint8); at = [(60 + 90 * i, 60 + 90 * j) for i in range(5) for j in range(5)]; [cv2.circle(im, p, 12, (245, 245, 245), -1) for p in at]; [cv2.circle(im, (x + 40, y + 40), 14, (25, 25, 25), -1) for x, y in at[:20]]; im = np.clip(im + rng.normal(0, 10, im.shape), 0, 255).astype(np.uint8)
+    assert any(len(H) == 25 and max(min(np.hypot(x - a, y - b) for a, b in at) for x, y, _ in H) < 3 for H in lace.grounds(im))

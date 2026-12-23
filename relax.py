@@ -12,7 +12,7 @@ LOOP, YO = 3.7, 1.8                                              # yarn in a sti
 def resample(X, T, f, step=.075, over=YO):
     """Even points along the string. -> X, T, rest length of each piece"""
     d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(X, axis=0), axis=1))]; n = int(d[-1] / step); s = np.linspace(0, d[-1], n); Y = np.stack([np.interp(s, d, X[:, k]) for k in range(3)], 1); U = T[np.clip(np.searchsorted(d, s, 'right') - 1, 0, len(T) - 1)]
-    long = np.bincount(U[:-1], np.linalg.norm(np.diff(Y, axis=0), axis=1), len(f['path'])); want = np.array([over if l[0] == 'yo' else LOOP for l in f['path']]); return Y, U, (want / long)[U[:-1]] * np.linalg.norm(np.diff(Y, axis=0), axis=1)
+    long = np.bincount(U[:-1], np.linalg.norm(np.diff(Y, axis=0), axis=1), len(f['path'])); want = np.array([over if l[0] in ('yo', 'wrap') else LOOP for l in f['path']]); return Y, U, (want / long)[U[:-1]] * np.linalg.norm(np.diff(Y, axis=0), axis=1)
 
 def relax(f, X, T, wide=1.25, tall=1.0, rounds=600, stiff=.12, watch=None, over=YO):
     """wide, tall: how far the frame is stretched against the build. Edge loops ride on the frame, all others are free. over: yarn in a yarn over. watch: called with the points before and after every round."""

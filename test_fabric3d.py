@@ -37,3 +37,13 @@ def test_kfb_second_stitch_is_a_bump():
 def test_knot_test_knows_known_knots():
     t = np.linspace(.03, 2 * np.pi - .03, 400); tre = np.stack([np.sin(t) + 2 * np.sin(2 * t), np.cos(t) - 2 * np.cos(2 * t), -np.sin(3 * t)], 1); eight = np.stack([(2 + np.cos(2 * t)) * np.cos(3 * t), (2 + np.cos(2 * t)) * np.sin(3 * t), np.sin(4 * t)], 1); curl = np.stack([np.cos(t), np.sin(t) * np.cos(t), t], 1)
     assert [f3.one_strand(X, f3.crossings(X, None)) for X in (tre, eight, curl)] == [False, False, True]
+
+GROW = {'kyok': (5, ['k5', 'p5', 'k2, kyok, k2', 'p7', 'k7', 'p7']), 'taken off again': (5, ['k5', 'p5', 'k2, kyok, k2', 'p7', 'k1, ssk, k1, k2tog, k1', 'p5']), 'm5': (5, ['k5', 'p5', 'k2, m5, k2', 'p9', 'k9', 'p9']), 'nupp': (5, ['k5', 'p5', 'k2, m7, k2', 'p2, p7tog, p2', 'k5', 'p5']),
+        'between yarn overs': (12, ['k12', 'p12', 'k1, k2tog, yo, k2tog, yo, kyok, yo, ssk, yo, ssk, k2', 'p14', 'k14', 'p14']), 'worked from behind': (5, ['p5', 'k5', 'p5', 'k2, kyok, k2', 'p7', 'k7']), 'three together beside a double yarn over': (9, ['k3, yo, yo, k6', 'p6, k, p4', 'k2, ssksp, k6', 'p9']), 'leaf': (10, ['k3, yo, k1, yo, k3, cdd', 'p10', 'k2, yo, k3, yo, k2, cdd', 'p10'])}
+
+def test_many_stitches_from_one_are_still_one_string():
+    import build3d as b3
+    for n, (co, rows) in GROW.items():
+        f = st.knit(co, rows); X, T, _ = b3.string(f, even=True); C = f3.crossings(X, T); assert f3.one_strand(X, C), n; L = f['path']; unit = []
+        for i, l in enumerate(L): unit.append(unit[-1] if l[0] == 'wrap' or i and L[i - 1][0] == 'wrap' else i)          # all that is made from one loop comes out of it together
+        K, of, _ = f3.cross_table(f); assert f3.ravel(K, lambda p: unit[of(p)]) is None, n; a, b = f3.held(C, lambda p: int(T[int(p)])), f3.held(K, of); assert np.mean([a.get(k) == v for k, v in b.items()]) > .9, n

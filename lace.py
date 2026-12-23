@@ -25,15 +25,19 @@ def holes(im, lo=.03, hi=.3):
         if lo * 640 / 2 < r < hi * 640 / 2: out.append((*(C[k] / s), r / s))
     return np.array(out).reshape(-1, 3)
 
-def by_colour(im, lo=.02, hi=.3):
-    """The same where the ground has a colour of its own: two colours are fitted to the photo, the rarer one is the ground. Works on light ground and in fuzzy yarn, where texture fails. -> [(x, y, radius)]"""
+def by_colour(im, lo=.02, hi=.3, kinds=2, which=None):
+    """The same where the ground has a colour of its own: two colours are fitted to the photo, the rarer one is the ground. Works on light ground and in fuzzy yarn, where texture fails. kinds: how many colours to fit, which: the one to take, 0 the darkest. -> [(x, y, radius)]"""
     s = 640 / min(im.shape[:2]); L = cv2.GaussianBlur(cv2.cvtColor(cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC), cv2.COLOR_BGR2LAB).astype(np.float32), (0, 0), 2.); x = L[::4, ::4].reshape(-1, 3); cv2.setRNGSeed(0)
-    lab = cv2.kmeans(x, 2, None, (3, 60, .05), 5, cv2.KMEANS_PP_CENTERS)[1].ravel(); r = np.eye(2)[lab]
-    def logp(x): d = [x - m for m in mu]; return np.stack([np.log(w[k] + 1e-9) - .5 * np.linalg.slogdet(V[k])[1] - .5 * ((d[k] @ np.linalg.inv(V[k])) * d[k]).sum(-1) for k in (0, 1)], -1)
+    lab = cv2.kmeans(x, kinds, None, (3, 60, .05), 5, cv2.KMEANS_PP_CENTERS)[1].ravel(); r = np.eye(kinds)[lab]
+    def logp(x): d = [x - m for m in mu]; return np.stack([np.log(w[k] + 1e-9) - .5 * np.linalg.slogdet(V[k])[1] - .5 * ((d[k] @ np.linalg.inv(V[k])) * d[k]).sum(-1) for k in range(kinds)], -1)
     for _ in range(25):
-        w = r.mean(0); mu = (r.T @ x) / (r.sum(0)[:, None] + 1e-9); V = [(r[:, k, None] * (x - mu[k])).T @ (x - mu[k]) / (r[:, k].sum() + 1e-9) + np.eye(3) * 4 for k in (0, 1)]; l = logp(x); r = np.exp(l - l.max(1, keepdims=True)); r /= r.sum(1, keepdims=True)
-    k = int(np.argmin(w)); l = logp(L); m = cv2.morphologyEx((l[..., k] > l[..., 1 - k]).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))); n, _, S, C = cv2.connectedComponentsWithStats(m); r = np.sqrt(S[:, 4] / np.pi)
+        w = r.mean(0); mu = (r.T @ x) / (r.sum(0)[:, None] + 1e-9); V = [(r[:, k, None] * (x - mu[k])).T @ (x - mu[k]) / (r[:, k].sum() + 1e-9) + np.eye(3) * 4 for k in range(kinds)]; l = logp(x); r = np.exp(l - l.max(1, keepdims=True)); r /= r.sum(1, keepdims=True)
+    k = int(np.argmin(w)) if which is None else int(np.argsort(mu[:, 0])[which]); l = logp(L); m = cv2.morphologyEx((l.argmax(-1) == k).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))); n, _, S, C = cv2.connectedComponentsWithStats(m); r = np.sqrt(S[:, 4] / np.pi)
     return np.array([(*(C[i] / s), r[i] / s) for i in range(1, n) if lo * 320 < r[i] < hi * 320]).reshape(-1, 3)
+
+def grounds(im):
+    """The holes for each way of taking the ground: two colours, or three where shadows between the stitches are dark and the ground is light, or the other way round."""
+    S = [by_colour(im)] + [by_colour(im, kinds=3, which=k) for k in (0, 2)]; return [h for h in S if len(h) > 5]
 
 def net(H, size):
     """Puts the holes on a grid. -> [(score, {hole: (column, row)}, across step, up step)], best first"""
@@ -93,13 +97,23 @@ def grids(im):
     S = [h for f in (holes, by_colour) for h in [f(im)] if len(h) > 5]; S += [b for h in S for b in [big(h)] if 5 < len(b) < len(h)]; return sorted(((g, h) for h in S for g in net(h, im.shape)[:1]), key=lambda x: -x[0][0])
 
 def middle(f, X, T, thick=.3, res=20):
-    """The hole that belongs to each yarn over: the point furthest from any yarn, close to it. -> {loop: (x, y)}"""
-    lo = X[:, :2].min(0) - 1; q = np.round((X[:, :2] - lo) * res).astype(int); m = np.full((q[:, 1].max() + res, q[:, 0].max() + res), 255, np.uint8); cv2.polylines(m, [q.reshape(-1, 1, 2)], False, 0, max(1, int(thick * res))); D = cv2.distanceTransform(m, cv2.DIST_L2, 5); out = {}
+    """The hole that belongs to each yarn over: the point furthest from any yarn, close to it. Two yarn overs never share one: the nearer has it, the other takes the next best place. -> {loop: (x, y)}"""
+    lo = X[:, :2].min(0) - 1; q = np.round((X[:, :2] - lo) * res).astype(int); m = np.full((q[:, 1].max() + res, q[:, 0].max() + res), 255, np.uint8); cv2.polylines(m, [q.reshape(-1, 1, 2)], False, 0, max(1, int(thick * res))); D = cv2.distanceTransform(m, cv2.DIST_L2, 5); out = {}; todo = []; own = {}
     for i, l in enumerate(f['path']):
         if l[0] != 'yo' or i and f['path'][i - 1][:2] == l[:2]: continue
         # two yarn overs side by side make one big hole
-        two = f['path'][i + 1:i + 2] and f['path'][i + 1][:2] == l[:2]; x, y = ((X[(T == i) | (T == i + 1) & bool(two)][:, :2].mean(0) - lo) * res).astype(int); r = int((1.2 if two else .8) * res); y0, x0 = max(0, y - r), max(0, x - r); w = D[y0:y + r, x0:x + r]; k = np.unravel_index(w.argmax(), w.shape); out[l] = np.array([x0 + k[1], y0 + k[0]]) / res + lo
-    return out
+        two = f['path'][i + 1:i + 2] and f['path'][i + 1][:2] == l[:2]; todo.append((l, (X[(T == i) | (T == i + 1) & bool(two)][:, :2].mean(0) - lo) * res, int((1.2 if two else .8) * res)))
+    at = {l: c for l, c, _ in todo}; size = {l: r for l, _, r in todo}
+    while todo:
+        l, c, r = todo.pop(); x, y = c.astype(int); y0, x0 = max(0, y - r), max(0, x - r); w = D[y0:y + r, x0:x + r].copy(); oy, ox = np.mgrid[y0:y0 + w.shape[0], x0:x0 + w.shape[1]]
+        for p in own.get(l, []): w[np.hypot(ox - p[0], oy - p[1]) < .5 * res] = -1
+        k = np.unravel_index(w.argmax(), w.shape); p = np.array([x0 + k[1], y0 + k[0]]); b = next((n for n, z in out.items() if np.hypot(*(z - p)) < .4 * res), None)
+        if b is not None and w.max() > 0:
+            lose = b if np.hypot(*(p - at[l])) < np.hypot(*(out[b] - at[b])) else l; own.setdefault(lose, []).append(p); todo.append((lose, at[lose], size[lose]))
+            if lose is l: continue
+            del out[b]
+        out[l] = p
+    return {l: out[l] / res + lo for l in f['path'] if l in out}
 
 _made = {}; OVERS = 1.8, 1.4                                     # yarn in a yarn over, in stitch widths: knitters differ, and it changes how the lace hangs, so both are tried
 def made(name, w, h, over=OVERS[0], wide=1., tall=1.2):

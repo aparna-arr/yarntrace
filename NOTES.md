@@ -553,3 +553,26 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Causes. (1) The build had the slipped loop's legs open; the page says slipped as if to purl. Crossed, it is 130 nats better on w2: the photo tells which way it was slipped (on w3 only 5). (2) Yarn of many colours: one of three colours took yarn in with the ground. `lace.grounds(many=True)`: six colours, asked only when under .6 of the holes are explained; always asked, it took small gaps for holes (3 false marks on periwinkle). (3) One hole per repeat in an even grid can be laid with the rows slanting; `alike` called that the same place, so the legs were never asked. (4) Mock cable: stitch size read twice too large (purls sunk between the knits); `which` now also tries 1.8 times smaller and larger where the holes don't fit. Places that explain under three quarters of the best one's holes are no longer offered to the legs.
 - Then one run on the page's other two photos (thick purple yarn, taken steeply from the side): wrong, a k2tog mesh first by 11 and 8 nats. On one the stitch size came out at 267 pixels, twice too large, 9 holes laid. So: a lead of less than 30 nats between patterns names nothing (`which`: `named`). By that rule w2 is named, w3 and the mock cable are not, the two wrong ones neither.
 - Vandyke, zigzag, horseshoe, candelabra, garland, periwinkle, cascading leaves: same as before.
+
+## 2026-12-23 (night): patterns without holes: knits and purls from their written rows (written.py)
+
+- `python3 written.py weights.pth in.jpg out.jpg "row 1 / row 2 / ..."`: one repeat, right side row first. The rows say which face every stitch shows from the front (`faces`; `edge` for "multiple of 14 plus 8"), so the photo only has to say where the pattern lies. texture.py reads the stitches one by one, but has to guess the repeat and stops at 8.
+- Way: texture's grid, read without the pattern, says roughly where each stitch is. The repeat is laid at every place on it (`offsets`). Then the grid is followed over the photo again from the place that fits best, each patch now asked how well it explains the marks as the stitches the pattern has there (`by`, `lay`). A grid that slipped a stitch on the way is put right by this: zigzag went from 25 nats against to 505 for.
+- Both sides of the fabric are tried (`back`). `fits`: 100 nats over leaving every stitch open, and better than the grid read without the pattern. `named`: fits and 30 nats ahead of the next pattern. `sure`: fits and 30 ahead of any other place.
+- Photos, link only, rows stated on their pages (paraphrased by the page reader), all used up now. MDN = makedoandmendnovice, TK = texturedknits (both blogspot):
+
+| photo | patterns to choose from | first run | now |
+|---|---|---|---|
+| vertical zigzag, MDN 2025/04 | 11 | first | first, sure |
+| wide basket weave, MDN 2024/04 | 11 | first as 5 + 5 rows | the 6 + 4 rows the page states, seen from the back, 248 nats ahead of 5 + 5 |
+| basket weave, MDN 2015/07 | 11 | first, weak | the picture shows k3, p5; the rows on the page are k3, p7. With k3, p5: 157 nats against 12 |
+| basketweave, TK 2014/01 | 14 | first, sure (blind) | |
+| Van Dyke check, TK 2017/02 | 14 | first (blind) | first, sure |
+| Irish moss diamond, MDN 2021/03 | 14 | first (blind) | first, sure |
+| diagonal zigzag, MDN 2021/12 | 14 | not sure, right one not among the first five (blind) | the photo shows the back of the fabric: with both sides tried first, sure |
+
+  Right patterns got 157 to 623 nats, wrong ones up to 45, with one exception: the purl side of plain fabric got 522 on TK's basketweave, which is mostly purl, and would have passed as sure if asked about alone. So a pattern must also explain the photo better than the grid read without any pattern (right ones 1.04 to 1.4 times as well, that one .6). 5 + 5 rows for 6 + 4 still pass alone: a pattern that is nearly right does. The limits were set on these photos.
+- By eye: zigzag, wide basket weave and diagonal zigzag lie stitch on stitch. Irish moss diamond: one diamond at the lower left was not covered.
+- Check on six of these photos with the final version: the right pattern sure on all six; two wrong ones asked about alone (plain, 5 by 6 checks) on each photo: none passed.
+- `mistakes`: a knit where the rows have a purl or the other way round. Only where the grid fits very closely (.9 nats per mark, as in texture.py): wide basket weave at .63 gave 7 false marks in rows at the edge of a block. No photo of a real mistake with its rows was looked for yet; tested on built fabric only. Vertical zigzag, uncropped: 0 marks at .91, "can't tell" at .87.
+- Not yet: double basket weave (curved on the needle: too few stitches read), cables and slipped stitches without holes, photos turned by more than about 30 degrees.

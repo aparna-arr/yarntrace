@@ -93,8 +93,9 @@ def scores(B, F, c, a, w, size, p):
     u, v = B; wide = np.hypot(*u); r = np.log(np.hypot(*v) / wide / .68) / .22; x = u @ v / area / .12; t = np.arctan2(u[1], u[0]) / np.radians(15); z = 0 if p is None else np.log(wide / p) / .2
     return said - n * np.log(area * n / size / COST) - (size / area * COST - n) - (r * r + x * x + t * t + z * z) / 2
 
-def climb(G, c, a, w, size, p, start=.12, stop=.015, keep=None, W=None):
-    """Small moves of the grid that explain the marks better. keep: how strongly it holds to where it starts."""
+def climb(G, c, a, w, size, p, start=.12, stop=.015, keep=None, W=None, by=None):
+    """Small moves of the grid that explain the marks better. keep: how strongly it holds to where it starts. by: what to go by instead of score()."""
+    score = by or globals()['score']
     G0 = G.copy(); far = lambda H: 0. if keep is None else keep * (((H - G0) / p) ** 2 * np.array([[1], [30], [30]])).sum(); best = score(G, c, a, w, size, p, W); s = start; mid = (c.mean(0) - G[0]) @ np.linalg.inv(G[1:])
     while s > stop:
         moved = False
@@ -184,14 +185,14 @@ def starts(c, a, w, p, H, W, near=30):
     for q in sorted(S, key=lambda q: -q[0]): best.setdefault(None if q[3] is None else (len(q[3]), int((q[3][:, 1:] == [0, 1]).all(1).sum())), q)
     S = list(best.values()); return [q for q in S if q[0] > S[0][0] - near][:3]
 
-def cover(c, a, w, H, W, start, more=()):
-    """Grids for the whole photo (H x W) from its marks: carries a start on from patch to patch, letting it bend. more: further places to go on from, [(centre, grid)], on the same grid lines. -> dict(patches: [(centre, grid, nats per mark)], ...)"""
+def cover(c, a, w, H, W, start, more=(), by=None):
+    """Grids for the whole photo (H x W) from its marks: carries a start on from patch to patch, letting it bend. more: further places to go on from, [(centre, grid)], on the same grid lines. by: as for climb(). -> dict(patches: [(centre, grid, nats per mark)], ...)"""
     v, m, G, D = start; P = np.hypot(*G[1]); r = min(3 * P, min(H, W) / 2); step = 1.5 * P; I, size = patch(c, m, r, H, W)
     if I.sum() < 6: return None                                  # the stitches came out so small that next to nothing is left round the start
-    tight = 1 if D is None else D[:, 0].max(); first = climb(G, c[I], a[I], w[I], size, P * tight, W=D); done = {(0, 0): (m, first[1], first[0] / max(w[I].sum(), 1))}
+    tight = 1 if D is None else D[:, 0].max(); first = climb(G, c[I], a[I], w[I], size, P * tight, W=D, by=by); done = {(0, 0): (m, first[1], first[0] / max(w[I].sum(), 1))}
     for n, B in more:
         q = tuple(np.round((n - m) / step).astype(int).tolist()); I, size = patch(c, n, r, H, W)
-        if q not in done and w[I].sum() >= 8: u, B = climb(B, c[I], a[I], w[I], size, P * tight, start=.06, keep=25., W=D); done[q] = n, B, u / w[I].sum()
+        if q not in done and w[I].sum() >= 8: u, B = climb(B, c[I], a[I], w[I], size, P * tight, start=.06, keep=25., W=D, by=by); done[q] = n, B, u / w[I].sum()
     todo = list(done)
     while todo:                                                  # best explained patches first
         k = max(todo, key=lambda q: done[q][2]); todo.remove(k); _, G, g = done[k]
@@ -201,7 +202,7 @@ def cover(c, a, w, H, W, start, more=()):
             if q in done or not (0 <= n[0] <= W and 0 <= -n[1] <= H): continue
             I, size = patch(c, n, r, H, W)
             if w[I].sum() < 8: continue
-            u, B = climb(G, c[I], a[I], w[I], size, P * tight, start=.06, keep=25., W=D); done[q] = n, B, u / w[I].sum(); todo.append(q)
+            u, B = climb(G, c[I], a[I], w[I], size, P * tight, start=.06, keep=25., W=D, by=by); done[q] = n, B, u / w[I].sum(); todo.append(q)
     return dict(c=c, a=a, w=w, P=P, patches=list(done.values()), nats=v, W=D)
 
 def stitches(R):

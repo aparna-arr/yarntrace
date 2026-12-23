@@ -23,3 +23,21 @@ def test_the_string_runs_unbroken_row_after_row():
 
 def test_another_pattern_places_fewer_holes():
     H, W = photo(); mesh = 5, ['yo, ssk, k3', 'p5'] * 2; assert chart.match(*P, H, (800, 950))[0][0] > 1.4 * max([q[0] for q in chart.match(*chart.tile(*mesh, rounds=40), H, (800, 950))] or [0])
+
+def knitted(without=(), extra=()):
+    """A drawn stand-in for a photo: yarn everywhere, ground where the pattern has its holes. without: holes left closed, extra: places of holes the pattern doesn't have."""
+    import cv2
+    H, W = photo(); H[:, 2] = 9; im = np.random.default_rng(1).integers(150, 190, (800, 950, 3)).astype(np.uint8); keep = [n for n, w in enumerate(W) if w not in without]; H = np.r_[H[keep], np.array([(*e, 9) for e in extra]).reshape(-1, 3)]
+    for x, y, r in H: cv2.circle(im, (int(x), int(y)), int(r), (40, 45, 50), -1)
+    R = chart.follow_chart(im, None, None, H=H, piece=P); return R and chart.mistakes(im, dict(R, lead=1.), P), dict(zip(W, photo()[0]))
+
+def test_sound_lace_has_no_mistakes(): assert knitted()[0] == []
+
+def test_a_missing_yarn_over_is_found_at_its_stitch():
+    k = next(q for q in photo()[1] if q[:2] == (2, 1)); D, at = knitted(without=[k]); assert len(D) == 1 and D[0]['name'].startswith('yarn over missing') and (D[0]['row'], D[0]['stitch']) == (k[2] + 1, k[3] + 1) and np.hypot(*(D[0]['at'] - at[k][:2])) < 15
+
+def test_a_hole_too_many_is_found():
+    at = knitted()[1]; k = next(q for q in at if q[:2] == (2, 1)); x = at[k][:2] + [75, 0]; D = knitted(extra=[x])[0]; assert len(D) == 1 and D[0]['name'].startswith('hole where') and np.hypot(*(D[0]['at'] - x)) < 3 and abs(D[0]['row'] - k[2] - 1) <= 2
+
+def test_no_word_on_mistakes_when_the_place_is_not_clear():
+    im = np.zeros((800, 950, 3), np.uint8); H, W = photo(); assert chart.mistakes(im, dict(chart.follow_chart(im, None, None, H=H, piece=P), lead=.1), P) is None

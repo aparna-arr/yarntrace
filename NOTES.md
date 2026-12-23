@@ -479,5 +479,29 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - A slip of mine in the zigzag's rows (one half shifted by four stitches) showed at once: .41 of the holes explained, .76 with the right rows.
 - `sure`: at least .4 of the holes explained and .2 ahead of laying it on other stitches of the pattern. The 4 right ones pass, but so do vandyke on the zigzag and on the horseshoe photo: "sure" says the place is clear, not that the pattern is right.
 - Unseen, run once, 8 patterns to choose from: eyelet chevron (texturedknits 2013/08), mini horseshoe (makedoandmendnovice 2024/05), periwinkle (undeniableglitter 2014/04, photo turned upright, both ways tried): right pattern first 3 of 3, but for periwinkle no other pattern came close enough to be weighed. Place "not sure" 3 of 3. Used up. Fishtail: photo on a blocked host.
-- Owner's shawl, looked at only, chart not in this repo: rows 97 to 105 build as one string. On 4 of 5 crops the holes fit equally well in several places (.0 to .07 ahead), on the fifth too few are found. The part in view is a plain mesh, gathered on the needles, without the double yarn overs that would tell where it is. A photo of the piece spread flat, one whole wedge in view, should settle it.
+- Owner's shawl, looked at only, chart not in this repo: rows 97 to 105 build as one string. On 4 of 5 crops the holes fit equally well in several places (.0 to .07 ahead), on the fifth too few are found. The part in view is a plain mesh, gathered on the needles, without the double yarn overs that would tell where it is. The owner's word: use pictures online, don't ask for new photos.
 - Not yet: patterns where a decrease crosses the edge of the repeat in some row and can't be moved off it (cascading leaves), rows that change the number of stitches, stitches made several from one (kyok, m5).
+
+## 2026-12-23 (night): mistakes in lace, checked against the written rows (chart.mistakes)
+
+- The string says which stitch of which row each spot is. Three checks: a yarn over opens a hole, plain stitches don't, a decrease leans the way of the loop on top (ssk left, k2tog right). Answers give row and stitch of the repeat, counted as worked.
+- Share of ground in a disc of .6 stitch: pattern holes .08 and up, plain stitches mostly 0, at most .2. "Yarn over missing" below .03; "hole where the pattern has none" above .25, .75 stitch from any pattern hole, and not the smaller part of a hole parted by its own strand. A yarn over too many and a dropped stitch look the same to it: both are named.
+- Lean: from the legs seen just under the decrease, at three heights, the one that suits the pattern best counts. Marked only beyond -.3.
+- "Can't tell": place not sure, under 8 holes, or under 80% of the pattern's holes open (horseshoe: 22 of 80 closed).
+- Sound lace (vandyke, zigzag, candelabra; 111 holes laid, 80 decreases judged): 0 marks. Not blind: the limits were set on these three.
+- False mark on the way: zigzag, last decrease at the left edge. Outside the outermost holes nothing holds the string, it lay almost a stitch off. Decreases more than half a stitch outside them are no longer judged. A missing yarn over or extra hole was already judged only inside.
+- Real photos, one row of the pattern changed so that it disagrees with the knitting at a known place (string built and laid anew each time):
+
+| changed | named |
+|---|---|
+| vandyke row 5, one yarn over out | extra hole, row 5: 6 of 6 |
+| vandyke row 1, two yarn overs in | missing, right row and stitch: 6 |
+| vandyke row 7, decreases swapped | wrong lean, row 7: 4 of 8 |
+| zigzag row 3, plain | extra hole, row 3: 3 of 4 |
+| zigzag row 5, other half's stitches | missing, right row and stitch: 2 of 2 |
+| candelabra row 7, one yarn over out | can't tell (place not sure, lead .16) |
+
+  No mark at a wrong place in any of them.
+- All 80 decreases asked the wrong way round: 50 marked. So a wrong lean is missed about 4 times in 10; no mark doesn't prove the decrease right.
+- This is a stand-in: the knitting is sound and the pattern is wrong. No photo of a real lace mistake with its pattern stated was found on hosts in reach (drawings, a video, blocked pictures), so there is no result on real mistakes.
+- The command line prints the mistakes and circles them.

@@ -87,6 +87,8 @@ def follow_chart(im, wide, rows, H=None, p=None, piece=None):
     e, _ = spots(P, res, z, np.full(len(z), -1), k=8, step=(.5, .5)); xy = np.c_[z, np.ones(len(z))] @ A + e; unit = float(np.sqrt(abs(np.linalg.det(A[:2])))); d = cKDTree(P).query(z)[0]; h, w = im.shape[:2]
     hull = cv2.convexHull(P.astype(np.float32)); near = np.array([cv2.pointPolygonTest(hull, (float(a), float(b)), True) for a, b in z[::5]]).repeat(5)[:len(z)]; return dict(share=share, lead=lead, X=np.c_[xy, X[:, 2] * unit], T=T, path=L, inside=(near > -1.5) & (xy >= 0).all(1) & (xy < [w, h]).all(1), unit=unit, at=at, holes=H, A=A)
 
+def sure_of(R): return R['share'] >= .4 and R['lead'] >= .2          # does it lie in one place only?
+
 def nestle(X, T, ok, unit, F, sure, shape, rounds=8, wide=(2.5, .9)):
     """Moves the string onto the legs seen in the photo (F, sure: from follow.pool), neighbours together: the holes say where the pattern lies to about half a stitch, the legs say the rest. Only bends, so every crossing stays. wide: how far around a leg pulls, first and last, in stitch widths."""
     X = X.copy(); c = np.array([(f[0] + f[-1]) / 2 for f in F]); v = np.array([f[-1] - f[0] for f in F]); a = np.arctan2(v[:, 1], v[:, 0]); tree = cKDTree(c)
@@ -104,8 +106,49 @@ def which(net, im, patterns, p=None, H=None):
     if not R: return []
     F, sure = follow.pool(net, im, [p]); top = max(r['share'] for r in R.values()); out = []
     for n, r in R.items():
-        if r['share'] >= .5 * top: w = lace.weigh(r['X'], r['T'], r['inside'], r['unit'], F, sure, im.shape); out.append((n, w['score'] - w['slots'], dict(r, sure=r['share'] >= .4 and r['lead'] >= .2)))
+        if r['share'] >= .5 * top: w = lace.weigh(r['X'], r['T'], r['inside'], r['unit'], F, sure, im.shape); out.append((n, w['score'] - w['slots'], dict(r, sure=sure_of(r))))
     out.sort(key=lambda o: -o[1]); n, v, r = out[0]; out[0] = n, v, dict(r, X=nestle(r['X'], r['T'], r['inside'], r['unit'], F, sure, im.shape), laid=r['X']); return out
+
+LEANS = {'ssk': -1, 'skp': -1, 'k2tog': 1}
+
+def leans(R, F, sure):
+    """Which way each decrease of the pattern leans in the photo: the loop on top runs over the other one, and is the one seen. -> [(loop number, the way it should lean: 1 right, -1 left; how far it leans that way, how much was seen there)]. R: from which(), its string moved onto the legs"""
+    u = R['unit']; c = np.array([(f[0] + f[-1]) / 2 for f in F]); v = np.array([f[-1] - f[0] for f in F]); v = v * np.where(v[:, 1:2] > 0, -1, 1); t = np.clip(v[:, 0] / np.maximum(-v[:, 1], .2 * u), -1.5, 1.5); long = np.hypot(*v.T) / u; down = R['A'][1] / np.linalg.norm(R['A'][1]) * .3 * u; out = []; tilt = R['A'][1][0] / R['A'][1][1]
+    for i, l in enumerate(R['path']):
+        if l[0] in LEANS and R['inside'][m := R['T'] == i].all():
+            V = []
+            for far in (0, 1, 2.5):                              # the row is only known to about half a one: the clearest of three heights counts for the pattern
+                x = R['X'][m, :2].mean(0) + far * down; w = sure * long * np.exp(-((c - x) ** 2).sum(1) / 2 / (.5 * u) ** 2)
+                if w.sum() > .05: V.append((LEANS[l[0]] * float((w * (t + tilt)).sum() / w.sum()), float(w.sum())))
+            if len(V) == 3: out.append((i, LEANS[l[0]], *max(V)))
+    return out
+
+def mistakes(im, R, piece, F=None, sure=None):
+    """Where the knitting isn't what the rows say. R: from which(), sure of its place. A yarn over opens a hole, plain stitches don't, and a decrease leans the way of the loop on top.
+    -> [dict(at, name, row, stitch)] with row and stitch of the repeat, counted from 1 as they are worked; None if the photo can't tell: the string could lie elsewhere, or the holes of this yarn are too closed"""
+    import taut
+    from follow import spots
+    if not sure_of(R): return None
+    C, dx, dy = piece; a = max(k[1] for k in C) + 1; A, H, u = R['A'], R['holes'], R['unit']; h, w = im.shape[:2]; J = [j for j, _ in R['at']]; got = {k: n for n, (_, k) in enumerate(R['at'])}; put = lambda k: ((C[k[2:]][2] if C[k[2:]][2] is not None else C[k[2:]][1][:, :2].mean(0)) + k[0] * dx[:2] + k[1] * dy[:2]) * [1, -1]
+    M = taut.yarn(im, H[J])
+    if M is None: return None
+    P = np.array([put(k) for k in got]); res = H[J, :2] - np.c_[P, np.ones(len(P))] @ A; hull = cv2.convexHull(P.astype(np.float32)); q = np.array([k[:2] for k in got]); lo, hi = q.min(0) - 1, q.max(0) + 1; r = max(2, int(.6 * u)); disc = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)).astype(np.float32); share = cv2.filter2D((~M[0]).astype(np.float32), -1, disc / disc.sum(), borderType=cv2.BORDER_REPLICATE); look = lambda x: float(share[int(np.clip(x[1], 0, h - 1)), int(np.clip(x[0], 0, w - 1))])
+    K = [(i, j, *k) for i in range(lo[0], hi[0] + 1) for j in range(lo[1], hi[1] + 1) for k in C if C[k][2] is not None]; z = np.array([put(k) for k in K]); x = np.c_[z, np.ones(len(z))] @ A + spots(P, res, z, np.array([got.get(k, -1) for k in K]), k=8, step=(.5, .5))[0]
+    keep = [n for n in range(len(K)) if cv2.pointPolygonTest(hull, (float(z[n][0]), float(z[n][1])), True) > -.1 and (x[n] > .7 * u).all() and (x[n] < [w - .7 * u, h - .7 * u]).all()]; o = {n: look(H[J[got[K[n]]], :2]) if K[n] in got else look(x[n]) for n in keep}
+    if len(keep) < 8 or np.mean([v > .08 for v in o.values()]) < .8: return None
+    say = lambda k: dict(row=k[2] + 1, stitch=k[3] + 1); out = [dict(at=x[n], name='yarn over missing: the pattern has a hole here', **say(K[n])) for n, v in o.items() if v < .03 and K[n] not in got]
+    rise = np.median([C[k][2][1] - np.mean([C[k[0], q][1][:, 1].mean() for q in range(a)]) for k in C if C[k][2] is not None])          # how far above its row a hole opens
+    made_in = {k[0] for k in C if C[k][2] is not None}; all_ = np.array([(i, j, *k) for i in range(lo[0], hi[0] + 1) for j in range(lo[1], hi[1] + 1) for k in C if k[0] % 2 in {r % 2 for r in made_in}]); mid = np.array([(C[k[2], k[3]][1][:, :2].mean(0) + [0, rise] + k[0] * dx[:2] + k[1] * dy[:2]) * [1, -1] for k in all_.tolist()]); near = np.c_[mid, np.ones(len(mid))] @ A + spots(P, res, mid, np.full(len(mid), -1), k=8, step=(.5, .5))[0]
+    for j in set(range(len(H))) - set(J):
+        y = H[j, :2]; d = np.hypot(*(near - y).T); n = d.argmin()
+        g = np.hypot(*(H[J, :2] - y).T); part = g.min() < 1.6 * u and H[j, 2] < H[J[g.argmin()], 2]          # the strand of a yarn over can part its hole in two
+        if not part and look(y) > .25 and H[j, 2] > .5 * np.median(H[J, 2]) and np.hypot(*(x - y).T).min() > NEAR * u and cv2.pointPolygonTest(hull, (float(mid[n][0]), float(mid[n][1])), True) > 0: out.append(dict(at=y, name='hole where the pattern has none: a yarn over too many, or a dropped stitch', **say(all_[n].tolist())))
+    if F is not None:
+        held = cv2.convexHull(H[J, :2].astype(np.float32))
+        for i, _, t, _ in leans(R, F, sure):                     # judged only between the holes: further out nothing holds the string, it can lie a stitch off
+            y = R['X'][R['T'] == i, :2].mean(0); k = R['path'][i]; b = max(q[0] for q in C) + 1
+            if t < -.3 and cv2.pointPolygonTest(held, (float(y[0]), float(y[1])), True) > -.5 * u: out.append(dict(at=y, name=f'decrease leans the wrong way: the pattern says {k[0]}', row=k[1] % b + 1, stitch=k[3] + 1))
+    return out
 
 def draw(im, R, size=1000):
     """The string over the photo, right side rows red, wrong side rows yellow."""
@@ -116,6 +159,9 @@ def draw(im, R, size=1000):
 
 if __name__ == '__main__':                                       # python3 chart.py weights.pth in.jpg out.jpg "row 1 / row 2 / ..."      one repeat, right side row first, each row leaving as many stitches as the repeat is wide
     import sys, eval_legs
-    im = cv2.imread(sys.argv[2]); rows = [r.strip() for r in sys.argv[4].split('/')]; wide = sum(st.ST[s][0] for s in st.parse(rows[0])); W = which(eval_legs.load(sys.argv[1]), im, {'yours': (wide, rows)})
+    import follow, legnet
+    im = cv2.imread(sys.argv[2]); rows = [r.strip() for r in sys.argv[4].split('/')]; wide = sum(st.ST[s][0] for s in st.parse(rows[0])); net = eval_legs.load(sys.argv[1]); p = legnet.stitch(net, im)[0]; piece = tile(wide, rows); W = which(net, im, {'yours': (wide, rows, piece)}, p)
     if not W: sys.exit("can't tell: too few holes found")
-    R = W[0][2]; cv2.imwrite(sys.argv[3], draw(im, R)); print(len(R['at']), 'of', len(R['holes']), 'holes laid on the pattern;', 'sure' if R['sure'] else "not sure: it could lie on other stitches of the pattern as well")
+    R = W[0][2]; v = draw(im, R); D = mistakes(im, R, piece, *follow.pool(net, im, [p])); z = v.shape[0] / im.shape[0]; print(len(R['at']), 'of', len(R['holes']), 'holes laid on the pattern;', 'sure' if R['sure'] else "not sure: it could lie on other stitches of the pattern as well")
+    for n, d in enumerate(D or [], 1): c = tuple(int(q * z) for q in d['at']); cv2.circle(v, c, int(.8 * R['unit'] * z), (255, 0, 255), 3, cv2.LINE_AA); cv2.putText(v, str(n), (c[0] + 12, c[1]), 0, 1, (255, 0, 255), 2, cv2.LINE_AA); print(n, d['at'].round().astype(int).tolist(), f"row {d['row']}, stitch {d['stitch']}:", d['name'])
+    print("mistakes: can't tell" if D is None else '' if D else 'no mistake found'); cv2.imwrite(sys.argv[3], v)

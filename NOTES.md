@@ -404,3 +404,29 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Slower: up to three readings for photos that aren't clear.
 - Open: 288 (ribbing above plain knitting, 16 px a stitch, dark) isn't recognised as such. A slanting mesh with small holes might still pass for plain.
 - Next: k2, p2, seed or garter beside plain knitting.
+
+## 2026-12-23 (later): stretched lace as yarn pulled tight (taut.py), the dropped column (dropped.py), garter and seed next to plain (areas.py)
+
+### Stretched lace
+- Cause of the string crossing open holes on the shawl: every loop had a fixed length. In stretched lace the yarn slides through its neighbours until it is evenly tight.
+- `taut.repeat` / `taut.pull`: one repeat, going on for ever in all directions, crossings from build3d.py, spacing and slant from the holes in the photo, thickness given. Strands shorten until even; no strand passes another (test_taut.py). A bar across a yarn over mesh comes out as two strands side by side: the yarn over, and the strand of the purl row.
+- Where as many strands pull up as down, the pull alone does not say which loop ends up long. The loops worked together in a decrease were stretched on the needle, the new one was not: decreases pull 1.4 times as hard. 2.5 looks wrong.
+- `taut.yarn`: yarn and ground told apart near the grid's holes only (ground is known in a hole). `settle`: bends the string onto the yarn, crossings kept. `astray`: share of the string over ground, share of the yarn with no string.
+- lace.trace: the pattern is named BEFORE the string is moved. Moved first, a wrong pattern fits nearly as well (seen on one swatch: lead 17 fell to -1). The loop model (own length, or pulled tight at 3.4 or 4.2 yarn widths a stitch) is chosen by `astray`: lace with plain rows between is not pulled tight, there the old loops win.
+- `lace.trace(net, im, pattern)`: pattern given, only the path is looked for. `lace.together(net, ims)`: nats of several photos of one piece added up.
+- Shawl, 10 crops: over open holes 2 to 8% (17% before moving on the first crop), yarn uncovered 4 to 7% on the first 6, 6 to 19% on the other 4 (blurred, or another part of the pattern). Name by single crop: 2 sure and right, the rest too close to call. All 10 together: ssk, yo ahead of the other three by 30 nats, as the pattern says.
+- Swatches with marked strands: 46 of 58 (before 48; the pulled string sits 2 strands worse on one unstretched swatch). 7 other swatches: no name changed. NOT blind.
+- Pulled tight alone names one known swatch wrong (yo, ssk moved over for yo, k2tog moved over, 17 nats), so it only backs up the first name, never replaces it.
+
+### Dropped column
+- Every row undone leaves one loose strand from column to column. `dropped.ladder` counts the strands on many straight ways from fabric out to open ground. 10 views of the shawl's column: seven answer (the others have no loose strand long enough), 4 in four of them, 5 in two, 3 in one. `dropped.together` takes the vote: 4.
+- It doesn't find dropped columns: of 380 other photos and drawings 28 give a number (yarn tails, needles). Use it when a column is known to be undone.
+- Parity check: in this mesh an undone right side row leaves two loops (the ssk lets both go), an undone wrong side row leaves the ssk below. One free loop is seen, so an even number is undone when a right side row is on the needle: `dropped.undone(['ssk, yo', 'p2'], 4, 109)`: rows 109, 108, 107, 106; free loop: ssk of row 105.
+- Repair, lowest strand first: (106) pull it through the free loop from behind, and again through the yarn over of row 105 on its left; (107) ssk those two loops with the next strand, the slack next to it is the yarn over; (108) as 106; (109) as 107, then onto the needle.
+
+### Garter and seed next to plain
+- areas.py: small windows are weighed against the measured look of knit, purl, garter and seed (textures.npz: mark positions and slants from real swatches, no pictures), joined to areas on one net, then read stitch by stitch and laid as one string. Used when it beats a seam by .15 nats a mark.
+- `alone`: the same for a whole photo. Purl is never sure: turned on its side it fits small knit columns.
+- 12 photos with two or more textures, or one that is not plain (link only, not blind): 7 named right, 3 can't tell, 2 wrong before and still (k2, p2 below plain in tiny pictures called knit only). A first run on 7 unseen crops had 0 right, 2 wrong, 5 can't tell; causes fixed since.
+- Earlier photos: no right answer lost. 288 is no longer called plain for sure.
+- Open: k2, p2 below plain in tiny pictures; dropped stitches without a hole.

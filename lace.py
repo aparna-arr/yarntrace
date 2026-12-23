@@ -125,7 +125,11 @@ def tiled(name, w, h, over=OVERS[0]):
             q, s = divmod(l[2] - 2, a); at[u - 1 - q if l[1] % 2 == 0 else q, l[1] // b, l[1] % b, s] = i           # right side rows run right to left
         mean = {k: X[T == i].mean(0) for k, i in at.items()}; inner = lambda k: 0 < k[0] < u - 1 and 1 < k[1] * b + k[2] < b * v - 2; step = lambda i, j: np.median([mean[k[0] + i, k[1] + j, *k[2:]] - mean[k] for k in mean if inner(k) and inner((k[0] + i, k[1] + j, *k[2:]))], 0); dx, dy = step(1, 0), step(0, 1); kx, ky = u // 2, v // 2
         _tile[name, over] = {(r, s): (f['path'][at[kx, ky, r, s]][0], X[T == at[kx, ky, r, s]] - kx * dx - ky * dy, M.get(f['path'][at[kx, ky, r, s]])) for r in range(b) for s in range(a)}, dx * [1, 1, 0], dy * [1, 1, 0], kx, ky
-    C, dx, dy, kx, ky = _tile[name, over]; L, X, T, M = [], [], [], {}
+    C, dx, dy, kx, ky = _tile[name, over]; return lay(name, w, h, C, dx, dy, kx, ky)
+
+def lay(name, w, h, C, dx, dy, kx=0, ky=0):
+    """w x h repeats of a tile. -> as tiled()"""
+    a, rows = KNOWN[name]; b = len(rows); L, X, T, M = [], [], [], {}
     for r in range(b * h):
         for n in range(a * w):
             q, s = divmod(n, a); q = w - 1 - q if r % 2 == 0 else q; kind, P, m = C[r % b, s]; l = (kind, r, n); d = q * dx + r // b * dy; X.append(P + d); T += [len(L)] * len(P); L.append(l)
@@ -153,10 +157,10 @@ def ways(B, t, u):
         if x[0] > .7 * nx and y[1] < -.7 * ny and .35 < ny / nx < 1.7 and abs(x @ y) < .5 * nx * ny: out.append((abs(x @ y) / nx / ny + abs(np.log(ny / nx / .8)), G))
     return sorted(out, key=lambda g: g[0])
 
-def fit(im, F, sure, H, at, name, thick=.3, D=.6, spread=.17, ang=np.radians(20), G=None, over=OVERS[0]):
-    """Lays the pattern over the holes at grid places `at`. G: from ways(). -> dict(score, X in the photo, T, f, ...). Score: nats by which the legs seen speak for it."""
+def fit(im, F, sure, H, at, name, thick=.3, D=.6, spread=.17, ang=np.radians(20), G=None, over=OVERS[0], tile=None):
+    """Lays the pattern over the holes at grid places `at`. G: from ways(). tile: from taut.tile(), in place of the kept ones. -> dict(score, X in the photo, T, f, ...). Score: nats by which the legs seen speak for it."""
     from follow import spots
-    a, rows = KNOWN[name]; b = len(rows); ij = np.array(list(at.values())) @ G; w, h = np.ptp(ij, 0); f, X, T, M = tiled(name, int(-(-w // a)) + 4, int(-(-h // b)) + 3, over); S = np.zeros(len(X)); W = b3.seen(X, T, S, thick, longest=1.); Y, B = chart(name, M); each = B[0, 0]; K = {k: v * [1, -1] for k, v in Y.items()}; ok = []
+    a, rows = KNOWN[name]; b = len(rows); ij = np.array(list(at.values())) @ G; w, h = np.ptp(ij, 0); size = int(-(-w // a)) + 4, int(-(-h // b)) + 3; f, X, T, M = lay(name, *size, *tile) if tile else tiled(name, *size, over); S = np.zeros(len(X)); W = b3.seen(X, T, S, thick, longest=1.); Y, B = chart(name, M); each = B[0, 0]; K = {k: v * [1, -1] for k, v in Y.items()}; ok = []
     for m in range(-60, 60):                                     # slide the holes onto the piece, away from its edges
         for n in range(-60, 60):
             q = ij - ij[0] + np.array(min(K)) + [m, n] @ B
@@ -185,14 +189,26 @@ def decreases(name):
     """What sets one mesh apart from another: how it decreases, not in which order or where. (Which of a pair comes first is too close to call: small changes to a photo turn it round.)"""
     return tuple(list(sorted(s for s in st.parse(KNOWN[name][1][0]) if st.ST[s][0] > 1)) + ([str(KNOWN[name][0]), str(len(KNOWN[name][1]))] if KNOWN[name][0] > 2 else []))
 
-def trace(net_, im):
+def trace(net_, im, pattern=None):
     """-> the best pattern fitted (see fit), with `lead`: nats by which it beats the best pattern whose decreases lean the other way, and `sure`: may the answer be given?
-    None if too few holes lie on a grid. A photo turned on its side fits badly all round and comes out as not sure."""
+    pattern: its name in KNOWN if you know what was knitted: then only its path is looked for. None if too few holes lie on a grid. A photo turned on its side fits badly all round and comes out as not sure."""
     import follow, legnet
     A = [(g, h) for g, h in grids(im) if g[0] >= .4 and len(g[1]) >= 12]
     if not A: return None
     p, known, _ = legnet.stitch(net_, im); legs = {}; T = [t for t in (on_grid(net_, im, g, h, p if known else None, legs) for g, h in A) if t]          # which grid is the pattern's is not known beforehand either: the legs decide
-    return dict(max(T, key=lambda t: t['all'][0][1]), known=known) if T else None
+    if not T: return None
+    R = max(T, key=lambda t: t['all'][0][1]); R = dict(R, known=known, seen=legs[R['stitch']])
+    if pattern: return next((dict(R, **{**r, 'sure': True, 'given': True, 'pulled': [(pattern, round(r['net'], 1), r['ratio'], r['astray'])]}) for r in sorted(pulled(im, *legs[R['stitch']], R['holes'], *R['grid'][1:], [pattern]), key=lambda r: sum(r['astray']))), None)
+    return pull(net_, im, R, legs)
+
+def together(net_, ims, names=None):
+    """Several photos of one piece of lace. One spot is often too close to call, and all of them were knitted the same way, so their nats add up. names: patterns to weigh. -> ([(name, nats)], best first; lead over the best whose decreases lean the other way; how many photos count)"""
+    import collections
+    T = [(im, R) for im in ims if (R := trace(net_, im))]; names = names or [m for m, _ in collections.Counter(a for _, R in T for a, _ in R['all'][:4]).most_common(5)]; S = []
+    for im, R in T:
+        b = {m: max((r['net'] for r in P if r['name'] == m and r['ratio']), default=None) for P in [pulled(im, *R['seen'], R['holes'], *R['grid'][1:], names)] for m in names}
+        if None not in b.values(): S.append(b)              # a pattern that can't be laid over one of them would drop out of the sum there
+    A = sorted(((m, sum(b[m] for b in S)) for m in names), key=lambda a: -a[1]) if S else []; return A, min((A[0][1] - s for m, s in A if decreases(m) != decreases(A[0][0])), default=0.) if A else 0., len(S)
 
 def on_grid(net_, im, grid, H, p, legs):
     """The best pattern on one grid of holes. p: stitch size if known. legs: found so far, by stitch size."""
@@ -207,6 +223,36 @@ def on_grid(net_, im, grid, H, p, legs):
     if not R: return None
     other = max((net_score(r) for r in R if kind(r) != kind(R[0])), default=None); lead = 0. if other is None else net_score(R[0]) - other          # nothing to weigh it against: no answer
     return dict(R[0], lead=lead, sure=lead >= 5 and net_score(R[0]) > -12, grid=grid, holes=H, stitch=p, all=[(r['name'], round(net_score(r), 1)) for r in R])
+
+def pull(net_, im, R, legs, most=4):
+    """R with its string pulled tight and moved onto the yarn in the photo. The pattern is named before the string is moved: bent onto the yarn, a wrong one fits nearly as well. A string pulled tight is a second opinion: if it names the same decreases by a clear lead, that makes a doubtful name sure.
+    Whether this lace is pulled tight or has loops with a length of their own, the yarn tells: the string that leaves least of it uncovered, and least lies over open holes."""
+    n = lambda r: r['net']; kind = lambda r: decreases(r['name']); P = pulled(im, *legs[R['stitch']], R['holes'], *R['grid'][1:], list(dict.fromkeys(a for a, _ in R['all']))[:most]); same = [r for r in P if r['name'] == R['name']]
+    if not same: return R
+    A = sorted((r for r in P if r['ratio']), key=n, reverse=True); lead = min((n(A[0]) - n(r) for r in A if kind(r) != kind(A[0])), default=0.) if A and A[0]['name'] == R['name'] else 0.; Q = min(same, key=lambda r: sum(r['astray']))
+    return dict(R, **{k: Q[k] for k in ('X', 'T', 'inside', 'unit', 'pieces', 'ratio', 'astray')}, lead=max(lead, R['lead']), sure=R['sure'] or lead >= 5 and n(A[0]) > -12, pulled=[(r['name'], round(n(r), 1), r['ratio'], r['astray']) for r in P])
+
+RATIOS = None, 3.4, 4.2                                          # how many times as thick as the yarn a stitch is, in stretched lace; None: loops with a length of their own, as in lace that isn't pulled tight
+
+def pulled(im, F, sure, H, at, t, u, names):
+    """The patterns `names` laid as knitted and as yarn pulled tight between the holes as the photo has them (taut.py), then moved onto the yarn seen. -> as fit(), best first. [] if yarn and ground can't be told apart."""
+    import taut
+    from texture import several
+    M = taut.yarn(im, H[list(at)]); flip = np.array([1, -1])
+    if M is None: return []
+    def one(j):
+        m, q = j; a, rows = KNOWN[m]; w = ways(chart(m, tiled(m, 3, 3)[3])[1], t, u)
+        if not w: return None
+        G = w[0][1]; x, y = np.linalg.inv(G) @ np.stack([t, u]); r = max((r for r in (fit(im, F, sure, H, at, m, G=G, over=o) for o in OVERS) if r), key=lambda r: r['score'] - r['slots'], default=None) if q is None else fit(im, F, sure, H, at, m, G=G, tile=taut.tile(m, a, rows, a * x * flip, len(rows) * y * flip, q * np.sqrt(a * len(rows))))
+        if r is None: return None
+        X = taut.settle(r['X'], r['inside'], *M, r['unit']); return dict(r, X=X, net=r['score'] - r['slots'], ratio=q, moved=float(np.linalg.norm((X - r['X'])[r['inside'], :2], axis=1).mean() / r['unit']), astray=taut.astray(X, r['inside'], *M, r['unit']), **weigh(X, r['T'], r['inside'], r['unit'], F, sure, im.shape))
+    R = [r for r in several(one, [(m, q) for m in names for q in RATIOS]) if r]; return sorted(R, key=lambda r: -r['net'])
+
+def weigh(X, T, ok, unit, F, sure, shape, thick=.26, D=.6, spread=.17, ang=np.radians(20)):
+    """How well the string explains the legs seen, where it lies now: as in fit()."""
+    flip = np.array([unit, -unit]); U = np.c_[X[:, :2] / flip, X[:, 2] / unit]; W = b3.seen(U, T, np.zeros(len(U)), thick, longest=1.); a, b = (np.array([p[k][:2] for p, _, _ in W]) * flip for k in (0, -1)); mid, d = (a + b) / 2, b - a; on = cKDTree(X[ok, :2]); inside = (on.query(mid)[0] < .1 * unit) & (mid > 0).all(1) & (mid < shape[1::-1]).all(1); c = np.array([(x[0] + x[-1]) / 2 for x in F]); v = np.array([x[-1] - x[0] for x in F]); near = on.query(c)[0] < .5 * unit
+    w = np.clip(np.hypot(*d.T) / unit / .8, .3, 1) * inside; r2 = ((c[:, None] - mid[None]) ** 2).sum(-1) / unit ** 2; t = (np.arctan2(v[:, 1], v[:, 0])[:, None] - np.arctan2(d[:, 1], d[:, 0])[None] + np.pi / 2) % np.pi - np.pi / 2; G = (D * w * np.exp(-r2 / 2 / spread ** 2 - t * t / 2 / ang ** 2) / (2 * np.pi * spread ** 2 * unit ** 2) * np.pi / ang / np.sqrt(2 * np.pi)).sum(1); base = sure.sum() / shape[0] / shape[1]
+    return dict(score=float((sure[near] * np.log((.35 * base + G[near]) / base)).sum()), slots=float(D * w.sum() * np.median(sure[sure > np.median(sure)])), legs=int(near.sum()), pieces=[(p[:, :2] * flip, l, k) for (p, l, k), o in zip(W, inside) if o])
 
 def places(at, c, b):
     """Where the holes round about say grid place b is. -> (x, y), how many of its eight neighbours are holes that were seen"""

@@ -300,7 +300,13 @@ def trace(net, im, p=None):
     if not A: return None
     S = sorted((R for R in A if R['sure']), key=lambda R: -R['share'])
     if S: rest = [R['share'] for R in S[1:] if R['name'].split(' to ')[0] != S[0]['name'].split(' to ')[0] or 45 < (R['about'] - S[0]['about']) % 180 < 135]; S[0]['sure'] = bool(S[0]['share'] > max(rest, default=-1) + AHEAD)          # the same said from 30 degrees further round is no other answer
-    return (S or A)[0]
+    R = (S or A)[0]
+    if M[3] > 12 and len(M[0]) >= 50 and ('knit stitches only' in R['name'] and R['share'] <= .9 or not R['sure'] or 'purl bumps all over' in R['name'] or 'purl side or' in R['name']):          # what garter and seed stitch look like is measured, not built: areas.py
+        import areas
+        Q = areas.alone(*M, *im.shape[:2])
+        if Q and Q['sure'] and (not R['sure'] or "can't tell" in R['name'] or 'seam' not in R and Q['share'] > R['share'] + AHEAD): return Q
+        if Q and 'knit stitches only' in R['name'] and Q['share'] > R['share'] + AHEAD: R['sure'] = False
+    return R
 
 AHEAD = .15                                                        # nats per mark by which one way up has to explain the photo better than another
 
@@ -310,12 +316,14 @@ def level(net, im, p=None, see=None, Z=None, home=lambda x: x, R=None, core=None
     see = see or functools.lru_cache(None)(lambda z: marks(net, im, z))          # the network is slow on small stitches
     Z = Z or (legnet.sizes(net, im) if p is None else None); R = R or whole([see(z) for z in ([p] if p else legnet.span(*Z[::2]))], *im.shape[:2]); partly = lambda R: R and 'repeat' in R and 'step' not in R and (not R['sure'] or uneven(R))
     J = joined(*see(p or Z[0][0]), *im.shape[:2], R['P']) if partly(R) or R and 'knit stitches only' in R['name'] else None          # ribbing above or below plain knitting; k1 ribs pass for wide knit stitches. First, because ribbing alone can be made to fit the plain part too, out of step
-    if J: return J
+    if J:                                                        # blocks of seed stitch between knit columns were taken for ribbing: the seam has to explain the photo about as well as areas would
+        Q = patchwork(*see(p or Z[0][0]), *im.shape[:2], home); return Q if Q and Q['share'] > J['share'] + AHEAD else J
     if not (R and R['sure'] and (R['share'] > .9 or 'ribbing' not in R['name'] and 'knit stitches only' not in R['name'])): R = stepped([see(z) for z in sorted({q * f for q in ([p] if p else Z[0]) for f in (1, .85)}) if z > 12], *im.shape[:2]) or R          # ribbing out of step; a grid that fits all over, or rows of purl, leave no room for that. Short bands need the right size, and the likely one is often too large for drawn-in ribbing, so smaller ones are tried too
     q = patch_of_other(R['repeat'], R['E']) if R and R['sure'] and 'step' not in R else None
     if not (R and R['sure']) or q or R['share'] <= .9 and 'knit stitches only' in R['name']: R2 = beside(*see(p or Z[0][0]), *im.shape[:2]); R, q = (R2, None) if R2 else (R, q)          # two textures, each read for itself
     if q: x = np.array(home(R['place']([[(q[0] + q[1]) / 2, (q[2] + q[3]) / 2]])[0] * [1, -1])[0]); R['part'] = x; R['name'] += f"; another texture about ({x[0]:.0f}, {x[1]:.0f}) in the photo"
     if partly(R): R = matched(*see(p or Z[0][0]), *im.shape[:2], R['P']) or R
+    if not (R and R['sure']) or 'part' in R or R['share'] <= .9 and 'knit stitches only' in R['name'] and 'seam' not in R: R = patchwork(*see(p or Z[0][0]), *im.shape[:2], home) or R          # garter, seed or purl fabric beside plain knitting, on any side
     holes = max((g[0] for g, _ in lace.grids(im[core] if core else im) if len(g[1]) >= 12), default=0.)
     if core and R and np.ptp(R['faces']) == 0 and holes >= .4: return None          # a mesh whose columns slant looks like plain knitting that was turned, up to its holes: .5 on two photos of one; plain knitting that was turned had .34 at most
     if holes < .5 or R and R['sure'] and R['share'] > .9 and np.ptp(R['faces']) == 0 or R and 'seam' in R: return R
@@ -341,6 +349,12 @@ def beside(c, a, w, p, H, W):
     """Knit columns beside another texture: two.py."""
     import two
     return next((R for t in (0., TWIST) for R in [two.read(c, a - t, w, p, H, W)] if R), None) if p > 12 else None
+
+def patchwork(c, a, w, p, H, W, home=lambda x: x):
+    """Plain knitting, garter, seed stitch and purl fabric next to each other: areas.py."""
+    import areas
+    R = areas.best(c, a, w, p, H, W) if p > 12 and len(c) >= 50 else None
+    return areas.told(R, home) if R else None
 
 def several(work, jobs):
     """work(job) for every job, side by side on the cores there are, in order. Inside such a job, or with YARN_CORES=1, one after the other."""

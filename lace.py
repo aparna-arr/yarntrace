@@ -35,9 +35,9 @@ def by_colour(im, lo=.02, hi=.3, kinds=2, which=None):
     k = int(np.argmin(w)) if which is None else int(np.argsort(mu[:, 0])[which]); l = logp(L); m = cv2.morphologyEx((l.argmax(-1) == k).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))); n, _, S, C = cv2.connectedComponentsWithStats(m); r = np.sqrt(S[:, 4] / np.pi)
     return np.array([(*(C[i] / s), r[i] / s) for i in range(1, n) if lo * 320 < r[i] < hi * 320]).reshape(-1, 3)
 
-def grounds(im):
-    """The holes for each way of taking the ground: two colours, or three where shadows between the stitches are dark and the ground is light, or the other way round."""
-    S = [by_colour(im)] + [by_colour(im, kinds=3, which=k) for k in (0, 2)]; return [h for h in S if len(h) > 5]
+def grounds(im, many=False):
+    """The holes for each way of taking the ground: two colours, or three where shadows between the stitches are dark and the ground is light, or the other way round. many: six colours, for yarn of many colours, where one of three takes yarn in as well: only to be asked when the others don't fit, it also takes in small gaps."""
+    S = [by_colour(im, kinds=6, which=k) for k in (0, 5)] if many else [by_colour(im)] + [by_colour(im, kinds=3, which=k) for k in (0, 2)]; return [h for h in S if len(h) > 5]
 
 def net(H, size):
     """Puts the holes on a grid. -> [(score, {hole: (column, row)}, across step, up step)], best first"""

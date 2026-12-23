@@ -109,8 +109,14 @@ def twins(piece, near=.6):
     return out
 
 def alike(a, c, T):
-    """Do two lays, as from match(), say the same of most holes? T: from twins()"""
-    m = {j: k[2:] for j, k in a}; return any(np.mean([j not in m or t[m[j]] != k[2:] for j, k in c]) <= .5 for t in T)
+    """Do two lays, as from match(), say the same of most holes? T: from twins(). The same stitch of the repeat is not enough: holes in an even grid can be laid with the rows slanting up a row at every repeat, then the repeats don't agree"""
+    m = dict(a)
+    for t in T:
+        far = {}
+        for j, k in c:
+            if j in m and t[m[j][2:]] == k[2:]: far.setdefault(k[2:], []).append((k[0] - m[j][0], k[1] - m[j][1]))
+        if sum(max(v.count(q) for q in set(v)) for v in far.values()) >= .5 * len(c): return True
+    return False
 
 LOOSE, RATIO = 1.3, .9                                           # RATIO: height to width of a stitch in the photo, against the build's
 
@@ -140,10 +146,13 @@ def yielding(tries, score, c, K, most=24):
         if best and not any(np.abs(best[1] - e[1]).max() < 2 for e in end): end.append(best)
     return end
 
+POOR = .6                                                        # holes explained less than this: the ground may have been told from the yarn badly
+
 def follow_chart(im, wide, rows, H=None, p=None, piece=None):
     """The whole of it. wide, rows: one repeat, as written, right side row first. -> dict: share (of the holes explained), lead (by how much, over the best way to lay it on other stitches of the pattern), X (x, y in the photo, towards you), T, path, inside (points the holes round about pin down), unit (stitch width), at"""
     piece = piece or tile(wide, rows); C, dx, dy = piece
-    if H is None or isinstance(H, list): return max((r for h in (lace.grounds(im) if H is None else H) if (r := follow_chart(im, wide, rows, h, p, piece))), key=lambda r: r['share'], default=None)          # whichever way of telling ground from yarn fits the pattern best
+    if H is None: r = follow_chart(im, wide, rows, lace.grounds(im), p, piece); q = None if r and r['share'] >= POOR else follow_chart(im, wide, rows, lace.grounds(im, True), p, piece); return max(filter(None, (r, q)), key=lambda r: r['share'], default=None)
+    if isinstance(H, list): return max((r for h in H if (r := follow_chart(im, wide, rows, h, p, piece))), key=lambda r: r['share'], default=None)          # whichever way of telling ground from yarn fits the pattern best
     m = match(C, dx, dy, H, im.shape, p, keep=8, im=im) if len(H) > 5 else None
     if not m: return None
     share, A, at = m[0]; same = twins(piece); other = [t for t in m[1:] if not alike(at, t[2], same)]; return dict(carry(piece, H, im.shape, A, at), share=share, lead=share - max((t[0] for t in other), default=0.), others=other)
@@ -168,22 +177,33 @@ def nestle(X, T, ok, unit, F, sure, shape, rounds=8, wide=(2.5, .9)):
     return X
 
 def lays(r, piece, F, sure, shape, most=5):
-    """The holes alone often fit several places of the pattern. Each is asked of the legs, which had no say in it. r: from follow_chart(). -> r of the best place, with nats, and ahead: how many nats it leads any other place by"""
+    """The holes alone often fit several places of the pattern. Each is asked of the legs, which had no say in it. r: from follow_chart(). -> r of the best place, with nats, and ahead: how many nats it leads any other place by. Places that explain far fewer holes aren't asked for"""
     C = [r]; same = twins(piece)
     for v, A, at in r['others']:
-        if len(C) < most and not any(alike(c['at'], at, same) for c in C): C.append(dict(r, **carry(piece, r['holes'], shape, A, at), share=v))
+        if v >= .75 * r['share'] and len(C) < most and not any(alike(c['at'], at, same) for c in C): C.append(dict(r, **carry(piece, r['holes'], shape, A, at), share=v))
     for c in C: w = lace.weigh(c['X'], c['T'], c['inside'], c['unit'], F, sure, shape); c['nats'] = w['score'] - w['slots']
     C.sort(key=lambda c: -c['nats']); return dict(C[0], lead=r['lead'] if C[0]['share'] == r['share'] else 0., ahead=C[0]['nats'] - C[1]['nats'] if len(C) > 1 else np.inf)
 
+CLEAR = 30                                                       # nats by which a pattern must lead the next: photos of the wrong one led by up to 25
+
 def which(net, im, patterns, p=None, H=None):
-    """Which of these written patterns is this, and where does it lie? patterns: {name: (stitches, rows)}, or with a tile() as third. The holes only lay each pattern, the legs seen then say which one it is. -> [(name, how much better it explains the legs than no knitting at all, in nats, follow_chart()'s result with sure: is there only one place it can lie)], best first; the best one's string then moved onto the legs, laid: where the holes had it"""
+    """Which of these written patterns is this, and where does it lie? patterns: {name: (stitches, rows)}, or with a tile() as third. The holes only lay each pattern, the legs seen then say which one it is. -> [(name, how much better it explains the legs than no knitting at all, in nats, follow_chart()'s result with sure: is there only one place it can lie)], best first; named: does the best one lead clearly; its string then moved onto the legs, laid: where the holes had it"""
     import legnet, follow
-    p = p or legnet.stitch(net, im)[0]; H = lace.grounds(im) if H is None else H; P = {n: q[2] if len(q) > 2 else tile(*q) for n, q in patterns.items()}; R = {n: r for n, q in P.items() if (r := follow_chart(im, None, None, H=H, p=p, piece=q))}
+    q, _, V = legnet.stitch(net, im) if H is None or not p else (p, 0, {}); p = p or q; P = {n: q[2] if len(q) > 2 else tile(*q) for n, q in patterns.items()}; R = {}
+    def lay(H, p):
+        for n, q in P.items():
+            r = follow_chart(im, None, None, H=H, p=p, piece=q)
+            if r and (n not in R or r['share'] > R[n]['share']): R[n] = dict(r, asked=p)
+    lay(lace.grounds(im) if H is None else H, p); poor = lambda: max((r['share'] for r in R.values()), default=0) < POOR
+    if H is None and poor(): lay(lace.grounds(im, True), p)
+    if H is None and poor():                                     # the stitch size read wrong: thick yarn with purls sunk between knits looks like stitches twice as large
+        for t in (p / 1.8, p * 1.8):
+            if max([v for s, v in V.items() if abs(np.log(s / t)) < .3], default=0) >= .5 * max(V.values()): lay(lace.grounds(im), t)
     if not R: return []
-    F, sure = follow.pool(net, im, [p]); top = max(r['share'] for r in R.values()); out = []
+    size = sorted({r['asked'] for r in R.values()}); F, sure = follow.pool(net, im, size); top = max(r['share'] for r in R.values()); out = []
     for n, r in R.items():
         if r['share'] >= .5 * top: r = lays(r, P[n], F, sure, im.shape, 1 if sure_of(r) else 5); out.append((n, r['nats'], dict(r, sure=sure_of(r))))
-    out.sort(key=lambda o: -o[1]); n, v, r = out[0]; out[0] = n, v, dict(r, X=nestle(r['X'], r['T'], r['inside'], r['unit'], F, sure, im.shape), laid=r['X']); return out
+    out.sort(key=lambda o: -o[1]); n, v, r = out[0]; out[0] = n, v, dict(r, named=len(out) < 2 or v - out[1][1] >= CLEAR, X=nestle(r['X'], r['T'], r['inside'], r['unit'], F, sure, im.shape), laid=r['X']); return out
 
 LEANS = {'ssk': -1, 'skp': -1, 'k2tog': 1}
 

@@ -21,12 +21,18 @@ ST = {'k': (1, 1, (0,)), 'p': (1, 1, (0,)), 'yo': (0, 1, ()), 'sl': (1, 0, (0,))
 
 for _n in range(4, 12): ST |= {f'k{_n}tog': (_n, 1, tuple(range(_n))[::-1]), f'p{_n}tog': (_n, 1, tuple(range(_n))[::-1]), f'ssk{_n}': (_n, 1, tuple(range(_n)))}          # many at once: nupps, the tops of leaves
 
+OVER = {'k2o': ['k', 'k'], 'k3o': ['k', 'k', 'k'], 'kyoko': ['k', 'yo', 'k'], 'kyoo': ['k', 'yo'], 'yoko': ['yo', 'k']}          # sl1, k2, psso: the slipped loop is lifted over all that was made since, so each of them comes up through it as well as through its own loop
+OVER |= {n + 't': s for n, s in OVER.items()}          # ...t: slipped as if to purl, so its legs stay crossed under the stitches; slipped as if to knit it turns round and they lie open
+for _n, _s in OVER.items(): ST[_n] = (1 + _s.count('k'), len(_s), tuple(range(1 + _s.count('k'))))
+
 PURLS = {'p', 'p2tog', 'ssp', 'p3tog'} | {f'p{n}tog' for n in range(4, 12)}
 MANY = {'kyok', 'm5', 'm7', 'm9'}                                  # worked as a purl
 
 def parse(text):
     """'k2, (yo, ssk) x3, c4f' -> list of stitches. cNf / cNb = cable of N stitches, half in front / behind."""
     while m := re.search(r'\(([^()]*)\)\s*x\s*(\d+)', text): text = text[:m.start()] + ', '.join([m[1]] * int(m[2])) + text[m.end():]
+    for n, s in OVER.items():                                    # sl1 is as if to purl, sl1k as if to knit
+        if n[-1] == 't': text = re.sub(r'\bsl ?1(k?), (' + ', '.join(f'(?:{q}|{q}1)' for q in s) + '|' + (f'k{len(s)}' if set(s) == {'k'} else '-') + r'), psso\b', lambda m: n[:-1] if m[1] else n, text)
     out = []
     for w in filter(None, (t.strip() for t in text.split(','))):
         m = re.fullmatch(r'(k|p|sl)(\d+)', w)
@@ -35,9 +41,9 @@ def parse(text):
 
 def knit(cast_on, rows):
     """A row ending in 'turn' leaves the rest unworked (short row), on purpose or by mistake.
-    -> dict(path, through, face, crossed, live, around). through[loop] = loops it is pulled through, front first if known. around[loop]: the loop a 'wrap' lies behind, between two others made from it."""
+    -> dict(path, through, face, crossed, live, around). through[loop] = loops it is pulled through, front first if known. around[loop]: the loop a 'wrap' lies behind, between two others made from it. inside[loop]: the slipped loop that was lifted over it, see OVER. bent: those of them whose legs are crossed."""
     path = [('co', -1, i) for i in range(cast_on)]
-    through, face, crossed, off, around = {l: [] for l in path}, {}, [], [], {}
+    through, face, crossed, off, around = {l: [] for l in path}, {}, [], [], {}; inside = {}; bent = set()
     left, right = [], list(path)                                 # needle tips: left[0] and right[-1]
     for r, row in enumerate(rows):
         row = parse(row) if isinstance(row, str) else row
@@ -60,6 +66,12 @@ def knit(cast_on, rows):
             got = [left.pop(0) for _ in range(use)]
             if s == 'sl': right += got; continue
             if s == 'drop': off += got; continue
+            if s in OVER:
+                own = iter(got[1:])
+                for q in OVER[s]:
+                    make(q, [got[0]] if q == 'yo' else [got[0], next(own)]); inside[path[-1]] = got[0]
+                if s[-1] == 't': bent.add(got[0])
+                continue
             if stack: got = [got[i] for i in stack]
             if s in MANY:
                 for q in range(new):
@@ -68,7 +80,7 @@ def knit(cast_on, rows):
                 continue
             for q in range(new): make(s, got, turned=q == 1)               # kfb: its second stitch is worked through the back and shows as a purl bump
         assert short or not left, f'row {r}: {len(left)} stitches not worked'
-    return dict(path=path, through=through, face=face, crossed=crossed, live=right + left, off=off, around=around)
+    return dict(path=path, through=through, face=face, crossed=crossed, live=right + left, off=off, around=around, inside=inside, bent=bent)
 
 def unheld(f):
     """Loops that nothing holds although they are not on the needle: dropped stitches."""

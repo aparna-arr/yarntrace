@@ -537,3 +537,19 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - `chart.mistakes` on more sound photos (periwinkle, two crops of one photo; garland): 8 gaps beside decreases were called holes too many. They are half as wide as the pattern's holes. Limit is now the size of the smallest twentieth of the laid holes (was half the median). Chevron gave 35 marks on 134 holes, laid with only 31% of the holes explained: more than one mark per five holes now means "can't tell".
 - After both, not blind: vandyke, zigzag, candelabra, garland, periwinkle right: 0 marks. Periwinkle left: 1 false "leans the wrong way" (stitches 21 pixels wide), left as it is. Horseshoe, mini horseshoe, chevron, bulb vine, cascading leaves: can't tell. The 6 changed patterns are still named at the right row.
 - Not yet: a slipped stitch passed over several, patterns without holes.
+
+## 2026-12-23 (night): a slipped stitch passed over several (sl1, k2, psso)
+
+- `stitches.OVER`; written as in patterns: `sl1, k2, psso`, `sl1, k3, psso`, `sl1, k1, yo, k1, psso`. `sl1` is slipped as if to purl, `sl1k` as if to knit. Path: KNITTING.md. The slipped loop is one ring round the foot of all it was lifted over (`inside`), its legs crossed or not (`bent`). 6 pieces, both ways: one string, 3D and table agree on every crossing, all ravel.
+- Photos, rows stated on the pages, links only, all used up now: wrapped openwork columns (makedoandmendnovice 2021/03, 4 photos of 2 yarns), eyelet mock cable (texturedknits.blogspot.com 2015/03). In both the lifted loop can be seen lying across two stitches the way the string has it. Photos w2 and w3 were turned level by hand first.
+- First run, code untouched, against meshes with the same holes (yo with k2tog, ssk, cdd, sk2p, and k in every place):
+
+| photo | first run | after the fixes, not blind |
+|---|---|---|
+| columns, sock yarn, w3 | first, by 24 nats | first, 40 against 25; place sure |
+| columns, sock yarn, w2 | third, 25 nats behind | first, 134 against 29; place sure |
+| mock cable | not laid | first, -49 against -74; place right by eye, "not sure" |
+
+- Causes. (1) The build had the slipped loop's legs open; the page says slipped as if to purl. Crossed, it is 130 nats better on w2: the photo tells which way it was slipped (on w3 only 5). (2) Yarn of many colours: one of three colours took yarn in with the ground. `lace.grounds(many=True)`: six colours, asked only when under .6 of the holes are explained; always asked, it took small gaps for holes (3 false marks on periwinkle). (3) One hole per repeat in an even grid can be laid with the rows slanting; `alike` called that the same place, so the legs were never asked. (4) Mock cable: stitch size read twice too large (purls sunk between the knits); `which` now also tries 1.8 times smaller and larger where the holes don't fit. Places that explain under three quarters of the best one's holes are no longer offered to the legs.
+- Then one run on the page's other two photos (thick purple yarn, taken steeply from the side): wrong, a k2tog mesh first by 11 and 8 nats. On one the stitch size came out at 267 pixels, twice too large, 9 holes laid. So: a lead of less than 30 nats between patterns names nothing (`which`: `named`). By that rule w2 is named, w3 and the mock cable are not, the two wrong ones neither.
+- Vandyke, zigzag, horseshoe, candelabra, garland, periwinkle, cascading leaves: same as before.

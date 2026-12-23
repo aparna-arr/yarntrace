@@ -47,3 +47,15 @@ def test_many_stitches_from_one_are_still_one_string():
         f = st.knit(co, rows); X, T, _ = b3.string(f, even=True); C = f3.crossings(X, T); assert f3.one_strand(X, C), n; L = f['path']; unit = []
         for i, l in enumerate(L): unit.append(unit[-1] if l[0] == 'wrap' or i and L[i - 1][0] == 'wrap' else i)          # all that is made from one loop comes out of it together
         K, of, _ = f3.cross_table(f); assert f3.ravel(K, lambda p: unit[of(p)]) is None, n; a, b = f3.held(C, lambda p: int(T[int(p)])), f3.held(K, of); assert np.mean([a.get(k) == v for k, v in b.items()]) > .9, n
+
+LIFT = {'over two': (7, ['k7', 'p7', 'k2, sl1, k2, psso, k2', 'p6', 'k6', 'p6']), 'on a purl side': (7, ['k7', 'k7', 'k2, sl1, k2, psso, k2', 'p6', 'k6', 'p6']), 'over a yarn over': (7, ['k7', 'p7', 'k2, sl1, k1, yo, k1, psso, k2', 'p7', 'k7', 'p7']), 'over three': (8, ['k8', 'p8', 'k2, sl1, k3, psso, k2', 'p7', 'k7', 'p7']),
+        'between purl ribs': (8, ['p2, k3, p3', 'k3, p3, k2', 'p2, sl1, k2, psso, p3', 'k3, p1, yo, p1, k2', 'p2, k3, p3', 'k3, p3, k2']), 'yarn over beside it': (7, ['k7', 'p7', 'k2, yo, sl1, k2, psso, k2', 'p7', 'k7', 'p7'])}
+
+def test_a_slipped_stitch_lifted_over_several_is_still_one_string():
+    """Slipped as if to purl (sl1) or to knit (sl1k): the loop lies round all it was lifted over, in 3D as in the table."""
+    import build3d as b3
+    for n, (co, rows) in LIFT.items():
+        for how in ('sl1,', 'sl1k,'):
+            f = st.knit(co, [r.replace('sl1,', how) for r in rows]); assert len(f['inside']) > 1 and bool(f['bent']) == (how == 'sl1,'); X, T, _ = b3.string(f, even=True); C = f3.crossings(X, T); assert f3.one_strand(X, C), n; L = f['path']; unit = []
+            for i, l in enumerate(L): unit.append(unit[-1] if i and l in f['inside'] and f['inside'].get(L[i - 1]) == f['inside'][l] else i)          # they come out of it together
+            K, of, _ = f3.cross_table(f); assert f3.ravel(K, lambda p: unit[of(p)]) is None, n; a, b = f3.held(C, lambda p: int(T[int(p)])), f3.held(K, of); assert all(a.get(k) == v for k, v in b.items()), n

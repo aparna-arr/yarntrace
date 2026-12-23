@@ -67,3 +67,7 @@ def test_small_gaps_beside_the_holes_are_no_mistakes():
     H, W = photo(); H[:, 2] = 9; at = dict(zip(W, H)); x = [at[k][:2] + [75, 0] for k in W if k[0] in (2, 3) and k[1] == 1][:3]; im = np.random.default_rng(1).integers(150, 190, (800, 950, 3)).astype(np.uint8); H = np.r_[H, [(*e, 5) for e in x]]
     for a, b, r in H: cv2.circle(im, (int(a), int(b)), int(r), (40, 45, 50), -1)
     assert chart.mistakes(im, dict(chart.follow_chart(im, None, None, H=H, piece=P), lead=1.), P) == []
+
+def test_an_even_grid_of_holes_can_be_laid_slanted_and_that_is_another_place():
+    T = chart.twins(chart.tile(3, ['yo, k, ssk', 'p3'], rounds=40)); a = [(i * 5 + j, (i, j, 0, 0)) for i in range(5) for j in range(5)]; b = [(n, (i, j + i, 0, 0)) for n, (i, j, *_) in a]; c = [(n, (i + 1, j, 0, 0)) for n, (i, j, *_) in a]
+    assert chart.alike(a, c, T) and not chart.alike(a, b, T)

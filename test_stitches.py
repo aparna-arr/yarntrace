@@ -64,3 +64,8 @@ def test_mistakes():
 def test_yarn_over_stops_a_run():
     f = knit(12, ['k12', 'p12', 'k6, yo, k6', 'p13', 'k13']); gone, free = drop(f, f['live'][6], 99)
     assert not free and [l[1] for l in sorted(gone, key=lambda l: l[1])] == [2, 3, 4]
+
+def test_a_slipped_stitch_lifted_over_others_is_read_as_one():
+    import stitches as st
+    assert [st.parse(t) for t in ('k2, sl1, k2, psso', 'sl1k, k1, yo, k1, psso', 'sl 1, k, k, psso', 'sl1, k2, k')] == [['k', 'k', 'k2ot'], ['kyoko'], ['k2ot'], ['sl', 'k', 'k', 'k']]
+    f = st.knit(3, ['sl1, k2, psso']); a, b = f['live'][::-1] if f['live'][0][2] else f['live']; assert f['through'][a][0] == f['through'][b][0] and f['through'][a][1] != f['through'][b][1] and not st.unheld(f)

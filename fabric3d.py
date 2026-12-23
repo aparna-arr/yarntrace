@@ -100,10 +100,21 @@ def cross_table(f):
             if n == 0: Q.append((i + .1, .7, not knit))
             if n == len(G) - 1: Q.append((i + .9, .3, not knit))
             for bp, x, over in Q: C.append((bp, j + way(x)) if over else (j + way(x), bp))
+    ring = {}
+    for l, a in f.get('inside', {}).items(): ring.setdefault(a, []).append(l)
+    for a, G in ring.items():                                    # a slipped stitch lifted over these: side by side over its head, only the outer two pass its legs
+        j, w = no[a], np.linspace(.64, .36, 2 * len(G)); right = .8 if a[1] % 2 else .2
+        if a in f.get('bent', ()): C.append((j + right, j + 1 - right))
+        for n, b in enumerate(G):
+            way = lambda x: 1 - x if (b[1] + a[1]) % 2 == 0 else x; i = no[b]; e = .05 + .1 * (len(f['through'][b]) - 1); Q = [(i + e + .01, w[2 * n], True), (i + 1 - e - .01, w[2 * n + 1], True)]
+            if n == 0: Q.append((i + .03, .7, False))              # its legs lie outside those of the loops it is held together with
+            if n == len(G) - 1: Q.append((i + .97, .3, False))
+            for bp, x, over in Q: C.append((bp, j + way(x)) if over else (j + way(x), bp))
     for b in L:
         if b[0] in MANY or b[0] == 'wrap': continue
         S = f['through'][b]; m = len(S); i = no[b]; knit = f['face'].get(b) == 'knit'
         for d, a in enumerate(S):                                # front one first, as the knitter sees it; a loop through two loops passes the front one's head last on the way up
+            if f.get('inside', {}).get(b) == a: continue
             j = no[a]; n = use[a]; use[a] += 1; e = d if b[0] not in PURLS else m - 1 - d; up = .05 + .2 * (m - 1 - e) / m
             at = (.7, .58, .42, .3)                              # where b passes a: leg, head, head, leg, from the side the row comes from
             if b[0] == 'kfb': at = (.25, .50, .46, .3) if n else (.7, .58, .54, .2)        # two loops from one: the second hangs on the far leg, inside the first

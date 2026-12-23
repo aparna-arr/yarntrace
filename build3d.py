@@ -47,17 +47,20 @@ def together(f, a, b):
 
 def string(f, N=None, n=24, even=False):
     """-> X (points in yarn order: across, up, towards the viewer), T (loop number of each point), S (place along the loop, 0 to 1). even: rows spaced by ranks() and every loop stepping sideways at one height, so that neighbours can't cross"""
-    even = even or bool(f.get('around')); L = f['path']; no = {l: i for i, l in enumerate(L)}; slim = np.ones(len(L))
+    even = even or bool(f.get('around') or f.get('inside')); L = f['path']; no = {l: i for i, l in enumerate(L)}; slim = np.ones(len(L))
     if even and N is None: N, slim = ranks(f)
     N = layout(f) if N is None else N; kid = {}; order = {}; up = np.array([0, RHO])
     for l in L:
         S = f['through'][l]; S = S if l[1] % 2 == 0 else S[::-1]             # front to back as seen from the right side
-        for d, a in enumerate(S): kid.setdefault(a, l); order[a] = ((len(S) - 1) / 2 - d) * min(1, 4 / max(1, len(S) - 1))
+        for d, a in enumerate(S):
+            if kid.setdefault(a, l) == l: order[a] = ((len(S) - 1) / 2 - d) * min(1, 4 / max(1, len(S) - 1))
     group = {}                                                   # loops made from one loop stand in it side by side
     for l in L:
         a = f.get('around', {}).get(l) or (f['through'][l][0] if l[0] in MANY else None)
         if a is not None: group.setdefault(a, []).append(l)
-    n = 4 * n if even else n                          # close turns there
+    ring = {}                                                    # loops a slipped stitch was lifted over: its head lies round all of them
+    for l, a in f.get('inside', {}).items(): ring.setdefault(a, []).append(l)
+    group |= ring; n = 4 * n if even else n                          # close turns there
     s = np.linspace(.07, .93, n); u, y = s + LEAN * np.sin(4 * np.pi * s) - .5, -TALL / 2 * np.cos(2 * np.pi * s); d = -np.cos(4 * np.pi * s); body = []
     for i, l in enumerate(L):
         S = f['through'][l]; low = N[i] - np.mean([N[no[a]] for a in S], 0) if S else .8 * up; high = np.mean([N[no[k]] for k in group.get(l, [kid[l]])], 0) - N[i] if l in kid else up; mate = next((m for m in ((a, group[a]) for a in ([f['around'][l]] if l[0] == 'wrap' else S[:1])) if len(m[1]) > 1), None) if l[0] == 'wrap' or l[0] in MANY else None
@@ -72,6 +75,9 @@ def string(f, N=None, n=24, even=False):
         e = d if len(S) < 2 else -np.cos(4 * np.pi * np.interp(w, (0, RISE, .25, .5), (0, .125, .25, .5))); z = DEEP * e * (g * (1 - t) + h * t)       # a decrease must stay behind all the loops it goes through until it is inside every one of them
         if l in order: z = z + HEAD * DEEP * order[l] * np.clip((y + (.6 if tied else START)) / (.15 if tied else .4), 0, 1)
         wide = 1 + (0, 0, *FOOT)[min(len(S), 3)] * np.clip((-y - .2) / .5, 0, 1)                                                # the foot reaches round all the loops it goes through
+        if l in f.get('inside', {}): wide = 1.
+        if l in ring: wide = 1 + (1.5 * np.ptp([N[no[m]][0] for m in ring[l]]) / slim[i] + .3) * np.clip((y + .3) / .3, 0, 1)
+        if l in f.get('bent', ()): b = np.clip((y + .5) / .3, 0, 1); b = b * b * (3 - 2 * b); wide = wide * (1 - 2 * b); z = z + .5 * DEEP * (2 * b * (1 - b)) * np.where(s > .5, 1, -1)          # the leg that starts right comes out in front
         if mate: wide = 1 + (slot / slim[i] - 1) * np.clip((.12 - y) / .17, 0, 1)
         if l[0] == 'wrap': b = -1. if f['face'][mate[1][0]] == 'knit' else 1.; z = z + (2.2 * DEEP * b - z) * np.clip((-y - .06) / .06, 0, 1)
         P = np.c_[c[:, 0] + u * wide * (slim[i] + (slim[no[kid[l]]] - slim[i] if l in kid else 0) * np.clip((y + .1) / .22, 0, 1)), c[:, 1], z]; body.append(P if l[1] % 2 else P[::-1])

@@ -60,6 +60,7 @@ Checked 2026-12-21. Tags: [S] published source (text), [D] seen in a published d
 - Worked on the wrong side, the right side shows the reverse order.
 - kfb: the second stitch hangs on the far leg inside the first, with the opposite face, which is the little bar.
 - ktbl twists the loop it is worked into, not the loop it makes.
+- sl1, k2, psso (also over k1, yo, k1 or k3): the slipped loop is lifted over all that was made since and off the needle. It ends up round the foot of every one of them: each comes up through its own loop and through the slipped one. The needle count drops by one. It shows as one strand lying across them, from low on the right to high on the left. Slipped as if to purl its legs stay crossed, as if to knit they lie open. Derived from the needle's path, checked against two photos (NOTES.md).
 - What a stitch did shows on the loops of the row BELOW it. Matching a chart to a photo is off by one row otherwise.
 
 ## Dropped stitches and repair

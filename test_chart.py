@@ -1,0 +1,25 @@
+"""Lace from its written rows: laid on holes put where another pull of the same pattern has them, bent and with some missing."""
+import numpy as np, chart
+
+ZIG = 5, ['k2, yo, ssk, k', 'p5', 'k3, yo, ssk', 'p5', 'k, k2tog, yo, k2', 'p5', 'k2tog, yo, k3', 'p5']; P = chart.tile(*ZIG, rounds=60); K = {k: v[2] for k, v in P[0].items() if v[2] is not None}
+
+def photo(lose=0, extra=0, bend=0., seed=0):
+    rng = np.random.default_rng(seed); H, W = [], []
+    for i in range(6):
+        for j in range(4):
+            for k, m in K.items(): x, y = m + i * P[1][:2] + j * P[2][:2]; H.append([40 + 30 * x + 2 * y + bend * np.sin(y / 5), 760 - 24 * y + .8 * x, 7]); W.append((i, j, *k))
+    H = np.array(H) + np.c_[rng.normal(0, 1.5, (len(H), 2)), np.zeros(len(H))]; keep = rng.permutation(len(H))[lose:]; return np.r_[H[keep], np.c_[rng.uniform(0, 900, (extra, 2)), np.full(extra, 3)].reshape(-1, 3)], [W[k] for k in keep]
+
+def right(m, W): d = {tuple(np.subtract(k[:2], W[j][:2])) + (k[2:] == W[j][2:],) for j, k in m[0][2] if j < len(W)}; return len(d) == 1 and next(iter(d))[2]
+
+def test_a_repeat_has_every_stitch_and_its_holes():
+    assert len(P[0]) == 40 and len(K) == 4 and abs(P[1][0] - 5) < 1.5 and P[2][1] > 4
+
+def test_every_hole_gets_its_own_stitch_of_the_pattern():
+    H, W = photo(lose=15, extra=8, bend=12.); m = chart.match(*P, H, (800, 950)); assert m[0][0] > .4 and len(m[0][2]) > 60 and right(m, W)
+
+def test_the_string_runs_unbroken_row_after_row():
+    L, X, T = chart.laid(*P, (0, 2), (0, 1)); assert len(L) == 3 * 5 * 16 and [l[1] for l in L] == sorted(l[1] for l in L) and np.linalg.norm(np.diff(X, axis=0), axis=1).max() < 2.5
+
+def test_another_pattern_places_fewer_holes():
+    H, W = photo(); mesh = 5, ['yo, ssk, k3', 'p5'] * 2; assert chart.match(*P, H, (800, 950))[0][0] > 1.4 * max([q[0] for q in chart.match(*chart.tile(*mesh, rounds=40), H, (800, 950))] or [0])

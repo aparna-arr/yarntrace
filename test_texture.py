@@ -82,3 +82,8 @@ def test_ribbing_in_a_wedge_is_no_wider_ribbing():
 def test_plain_fabric_with_another_texture_beside_it():
     E = {(i, j): np.array([-4., 5.]) if i > 9 and j > 7 else np.array([5., -4.]) for i in range(16) for j in range(16)}; o = (9., 1, 1, {(0, 0): (-9., False)}); assert tx.patch_of_other(o, E) == (10, 16, 8, 16)
     rng = np.random.default_rng(0); assert tx.patch_of_other(o, {(i, j): np.array([5., -4.]) + rng.normal(0, 3, 2) for i in range(16) for j in range(16)}) is None
+
+def test_no_ribbing_from_the_gap_between_knit_columns():
+    """A real photo of plain knitting: columns drawn together in threes, a repeat of five."""
+    knit, purl, gap = [1., 0., 1.], [1., 0., 1.], [.17, 0., .12]; of = lambda P: (0., len(P), 1, {(i, 0): (1. if p else -1., False) for i, p in enumerate(P)})
+    assert not tx.drawn_in(of([0, 0, 0, 1, 0]), np.array([knit, purl, gap])) and not tx.drawn_in(of([0, 0, 1]), np.array([knit, knit, gap])) and tx.drawn_in(of([0, 1, 1]), np.array([knit, purl, gap])) and tx.drawn_in(of([0, 0]), np.array([knit, gap])) and tx.drawn_in(of([0, 1]), None)

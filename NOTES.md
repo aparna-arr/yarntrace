@@ -387,3 +387,20 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - TECHknitting transition swatches (4 small crops, 2 to 3 rows of each part): no seam found, 3 "knit stitches only", 1 can't tell. Under 6 stitch widths in height it isn't asked.
 - No new photo of ribbing joined to plain knitting left on the hosts in reach, so no blind test of this.
 - Next: photos turned over 30 degrees.
+
+## Photos turned any way: turned.py (2026-12-23)
+- The fault: a sure wrong answer. The legs of plain knitting lie about 22 degrees either side of the column, so on its side it looks like purl. Swatches turned 90 degrees: plain called purl side, purl side and garter called knit, ribbing can't tell.
+- `ways`: every direction in steps of 15 degrees is tried on the three clearest patches, as plain fabric and as ribbing, and the nats are compared. No direction is assumed. When others come within 1.5 times the best, up to three are read over the whole photo; the best has to lead by .15 nats a mark, or it isn't sure.
+- `upright`: the whole photo is turned; its corners are filled with the mirror image and marks there are dropped. Cutting the corners off instead left so few stitches that k2, p2 was called purl side once and k1, p1, k1, p2 once.
+- The string is laid back over the photo as it was. `about`: degrees it had to be turned.
+- Results, 14 swatch pictures turned by me (45 to 90 degrees; NOT blind): 13 named right. The other, k1, p1 above plain knitting turned 60 degrees, is called "knit stitches only; purl columns sunk between them would not show": the ribbed part is missed (turned 90 degrees it is found). Before: 2 right, 4 wrong and sure, 8 can't tell.
+- 11 more, run once: 2 right, 2 wrong, 7 can't tell. After keeping the corners (not blind any more): 4 right, 0 wrong, 7 can't tell. A twelfth wasn't run: picture not found.
+- Really turned photos (small, 13 to 26 px a stitch): direction right on 8 of 11; the other 3 have too small stitches. Names: mostly still can't tell, but the closest answer is now the right one (knit) where it was purl.
+- Earlier photos: of 118, 32 are asked more than one way or turned. None lost a right answer (final version run on the 12 that changed or were doubtful, the version before it on the others).
+- False answers this brought up, with causes:
+  - Plain striped knitting called k4, p1: the gap between two knit columns (.12 stitch) taken for purl. `drawn_in`: at least .3 of a stitch of purl must be in sight, and the repeat must fit the columns that were found.
+  - Slanting mesh (Turkish stitch) called plain: its columns lean 45 degrees, so it looks like plain knitting that was turned. Its holes tell: turned plain knitting is let through only if they fit a grid by less than .4 (mesh .5, plain .34 at most).
+  - two.py called a plain hat and a dark plain and ribbed photo two textures. If nothing but the width of knit columns says so, each part needs 8 windows, and at most a tenth may be in between.
+- Slower: up to three readings for photos that aren't clear.
+- Open: 288 (ribbing above plain knitting, 16 px a stitch, dark) isn't recognised as such. A slanting mesh with small holes might still pass for plain.
+- Next: k2, p2, seed or garter beside plain knitting.

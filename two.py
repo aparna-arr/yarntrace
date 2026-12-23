@@ -51,6 +51,9 @@ def choose(Q, s):
         k, rows = size(K) / size(P), np.log(np.median([high(q) for q in K]) / np.median([high(q) for q in P]))
         n = 2 if 1.3 < k < 2.1 else 1 if bumps and .85 < k < 1.2 else 0          # ribbing draws in: k1, p1 takes less room than two stitches
         t = tidy(K, P, s)
+        if not bumps:                                            # two sorts of knit columns, told apart by nothing but their width. A bend or a blur makes some look wide too, but then in few windows (4 and 6 in the photos misread, 18 in a real one), or with widths in between (10 of 48, 2 of 50)
+            z = [np.log(wide(q) / size(P)) / np.log(k) for q in Q if not q[2] and q[1] >= FAIR]
+            if min(len(K), len(P)) < 8 or np.mean([.3 < x < .7 for x in z]) > .1: continue
         if n and abs(rows) < .15 and t > .75: out.append(dict(K=K, P=P, bumps=bumps, n=n, ratio=float(k), rows=float(rows), tidy=t, apart=s, nats=float(sum(q[1] for q in K + P))))          # other rows: not one fabric, or one part misread
     return max(out, key=lambda o: o['nats'], default=None)
 

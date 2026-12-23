@@ -279,8 +279,20 @@ def trace(net, im, p=None):
     q = patch_of_other(R['repeat'], R['E']) if R and R['sure'] and 'step' not in R else None
     if not (R and R['sure']) or q or R['share'] <= .9 and 'knit stitches only' in R['name']: R2 = beside(*marks(net, im, p or Z[0][0]), *im.shape[:2]); R, q = (R2, None) if R2 else (R, q)          # two textures, each read for itself
     if q: R['part'] = R['place']([[(q[0] + q[1]) / 2, (q[2] + q[3]) / 2]])[0][0] * [1, -1]; R['name'] += f"; another texture about ({R['part'][0]:.0f}, {R['part'][1]:.0f}) in the photo"
-    if not any(g[0] >= .5 and len(g[1]) >= 12 for g, _ in lace.grids(im)) or R and R['sure'] and R['share'] > .9 and np.ptp(R['faces']) == 0: return R
-    return None                                                  # holes in a grid are yarn overs: lace.py. In plain fabric the dark gaps between stitches can look the same, but there the stitches fit all over; ladders of holes between knit columns pass for ribbing, so ribbing isn't let through
+    if R and R['sure'] and 'repeat' in R and 'step' not in R and uneven(R): R = joined(*marks(net, im, p or Z[0][0]), *im.shape[:2], R['P']) or R          # ribbing above or below plain knitting
+    if not any(g[0] >= .5 and len(g[1]) >= 12 for g, _ in lace.grids(im)) or R and R['sure'] and R['share'] > .9 and np.ptp(R['faces']) == 0 or R and 'seam' in R: return R
+    return None                                                  # holes in a grid are yarn overs: lace.py. In plain fabric the dark gaps between stitches can look the same, but there the stitches fit all over; ladders of holes between knit columns pass for ribbing, so ribbing isn't let through, unless its columns are counted on plain knitting it is joined to
+
+def uneven(R, most=.6):
+    """Does the reading fit the top of the photo much worse than the bottom, or the other way round? Nats per stitch, thirds of the photo."""
+    K = list(R['E']); y = R['place'](np.array(K) + .5)[0][:, 1]; e = np.array([R['E'][k].max() for k in K]); q = np.quantile(y, [1 / 3, 2 / 3]); a, b = e[y <= q[0]].mean(), e[y >= q[1]].mean(); return min(a, b) < most * max(a, b)
+
+def joined(c, a, w, p, H, W, P):
+    """Ribbing with plain knitting above or below it: seam.py. P: the stitch width of the reading so far."""
+    import seam
+    S = [(s['proof'], t, s) for t in (0., TWIST) for s in [seam.find(c, a - t, w, P, H, W)] if s] if P > 12 else []
+    if not S: return None
+    _, t, s = max(S, key=lambda s: s[0]); return seam.read(c, a - t, w, P, H, W, s)
 
 def beside(c, a, w, p, H, W):
     """Knit columns beside another texture: two.py."""

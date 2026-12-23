@@ -345,4 +345,16 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - False answers: 52 earlier photos and crops, 0. Before the limits on row height and strewn windows there were 2: a dark blurred cuff, and k1, p1 ribbing seen as knit here and purl there (that one wouldn't have been asked).
 - Slower: about a minute more of computing for photos that aren't clear.
 - Not covered: ribbing with purl columns in sight beside plain fabric (four photos of ribbing joined to plain knitting still read "knit stitches only"); k2, p2 beside plain; seed or garter as the second part; stitches under 12 px.
-- Next: ribbing joined to plain knitting; photos turned over 30 degrees.
+- Next: photos turned over 30 degrees.
+
+## Ribbing with plain knitting above or below it: seam.py (2026-12-23)
+- Knowledge used: every loop is pulled through one below it, so columns run straight on through the seam and none is lost. A repeat of the ribbing is then a whole number of plain columns wide (drawn in a little, never wider), its knit columns stand on plain ones, and the plain side says how many purl columns are hidden.
+- `bands`: bands three rows high, each read as plain and as ribbing. Known photos: the plain side fits plain by 50 to 160 nats more, the k1, p1 side fits ribbing by 5 to 30 more. `split`: the height where one gives way to the other, if 70% of the bands agree on the repeat and it passes the counting above. `find`: at least half of the strips of the photo must agree.
+- `read`: the plain part's columns give each repeat of the ribbing its place at the seam; the repeats may lean each its own way from there. One string through both parts.
+- texture.py asks it only when a sure reading fits one end of the photo much worse than the other (`uneven`: under .6 of the nats per stitch). Such an answer may pass the lace check (the gaps between drawn-in columns look like holes), as its columns are counted on plain knitting.
+- Seen while building (Modern Daily Knitting, 4 photos): k1, p1 below plain, and k1, p1 above plain twice: right, string follows; a few stretches at the seam of the first are not followed. k3, p2 below plain: still "knit stitches only".
+- Unseen, run once, 5 crops (examples/texture_blind3.json): 0 seams found, 0 wrong seams. Two say "knit stitches only; purl columns sunk between them would not show" (only 2 to 3 rows of each part in view), two can't tell (wide ribbing; stitches of about 10 px), one stopped after 13 minutes without an answer (dark, small stitches: step.py tries too many strips there; open).
+- False answers: `find` on 93 earlier photos and crops (27 of them lace or not read at all), both twists, without the `uneven` limit: 0.
+- Built pieces: k1, p1 below and above plain read right. k2, p2 isn't found: a stretched plain grid fits it as well. No seam claimed in plain, ribbing, purl, or plain below purl.
+- Limits: needs about 4 rows of each part; k1, p1 only in practice. A strip 11 stitches wide instead of 7 doesn't find k3, p2 either: the columns bend too much for one grid.
+- Next: use the plain part's grid as the start for the ribbing (same stitch width, same rows, columns given), so that only the repeat is left to find. That should bring k2, p2 and k3, p2. Then photos turned over 30 degrees.

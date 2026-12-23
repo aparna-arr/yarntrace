@@ -422,5 +422,70 @@
     "blind": "k1, p1 and knit stitches side by side"
    }
   ]
+ },
+ "seam": {
+  "about": "seam.py, run once; crops are x0, y0, x1, y1",
+  "swatches": [
+   {
+    "page": "https://techknitting.blogspot.com/2007/03/where-ribbing-ends-improving-transition.html",
+    "what": "\"bottom up 1 x 1 ribbing\" picture",
+    "crop": [
+     212,
+     422,
+     738,
+     682
+    ],
+    "stated": "k1, p1 below plain",
+    "blind": "knit stitches only; purl columns sunk between them would not show"
+   },
+   {
+    "page": "https://techknitting.blogspot.com/2007/03/where-ribbing-ends-improving-transition.html",
+    "what": "the same picture, right swatch",
+    "crop": [
+     870,
+     422,
+     1396,
+     682
+    ],
+    "stated": "k1, p1 below plain, one slipped row",
+    "blind": "knit stitches only; purl columns sunk between them would not show"
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/lyons-march-rib-7-032021-800.jpg",
+    "crop": [
+     0,
+     70,
+     800,
+     545
+    ],
+    "stated": "wide ribbing below plain",
+    "blind": "can't tell"
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/sites/1/2022/02/Skill-Set-Hat-Brims-Feb-2022.jpg",
+    "crop": [
+     455,
+     235,
+     725,
+     400
+    ],
+    "enlarged": 3,
+    "stated": "k1, p1 below plain",
+    "blind": "can't tell"
+   },
+   {
+    "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/lyons-march-rib-6-032021-800.jpg",
+    "crop": [
+     360,
+     500,
+     660,
+     980
+    ],
+    "enlarged": 2,
+    "stated": null,
+    "seen": "ribbing below plain",
+    "blind": "stopped after 13 minutes in step.py, no answer"
+   }
+  ]
  }
 }

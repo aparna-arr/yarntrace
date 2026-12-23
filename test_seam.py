@@ -23,5 +23,9 @@ def test_the_plain_columns_count_the_ribbing(below, k, m):
     c, a, w, p, H, W = sunk(piece(below, k, m, wide=15), k, m, below); S = seam.counted(c, a, w, p, H, W); assert S; x, rib, ok = right(seam.read(c, a, w, p, H, W, S), below, k, m); assert ok
     u = x / W * 15; I = (u > .7) & (u < 14.3) & (np.abs(u % 1 - .5) < .3); assert I.sum() > 4 and ((np.floor(u[I]) % m >= k) == rib[I]).mean() > .8          # knit and purl in the right places
 
+@pytest.mark.parametrize('size', [1.4, 1.65])
+def test_a_size_taken_from_the_wide_ribs_is_put_right(size):
+    c, a, w, p, H, W = sunk(piece(True, 1, 2, n=(12, 12)), 1, 2, True); S = seam.counted(c, a, w, p * size, H, W); assert S and (S['m'], S['k'], S['below']) == (2, 1, True)
+
 @pytest.mark.parametrize('f', [np.zeros((18, 12), int), piece(True, 1, 2)[:9].repeat(2, 0), piece(True, 3, 6)[:9].repeat(2, 0), np.ones((18, 12), int), np.concatenate([np.zeros((9, 12), int), np.ones((9, 12), int)])], ids=['plain', 'k1p1', 'k3p3', 'purl', 'plain below purl'])
 def test_no_seam_where_there_is_none(f): x = shown(f, turn=1.); assert seam.find(*x) is None and seam.counted(*x) is None

@@ -376,4 +376,14 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Now 6 minutes on 4 cores, answer: can't tell. Most of what is left: step.py and two.py, 1.5 minutes each.
 - The finished program first called lyons-march-rib-7 "k1, p1, out of step": step.py made ribbing fit the plain part too. So the plain columns are asked first now, before a step.
 - Seen on the way, not new: a wide crop of the Cockleshell cuff is called "k1, p2, out of step"; it is k1, p1 (the tight crop is read right).
-- Next: stitch size from the plain part when k1, p1 is below it (the miss above); then photos turned over 30 degrees.
+
+## Stitch size when k1, p1 ribs are wide (seam.py `narrower`, 2026-12-23)
+- The miss: in drawn-in k1, p1 the knit columns alone pass for plain knitting with stitches 1.6 times too wide. The ribs filled most of the photo, so they set the size: 107 to 115 px. Read end by end, at every size tried, the top gives 67 px and the bottom 110.
+- Rule: one yarn, so if the other end reads as plain with stitches 1.35 to 2.2 times narrower, those are the stitches. The search starts from them. "Knit stitches only" is now always asked, also when the reading fits all over.
+- At most 1.5 purl stitches can hide in one gap (as in texture.py). That was missing in `drawn`: k3, p3 with all its purls hidden copied k1, p1. Lead over the next repeat on the k1, p1 photos: 0 to 40 nats before, 29 to 55 now.
+- The rows before the seam need 12 nats now (20 before), and both sides together a quarter of what they explain (`SPLIT`): .28 or more in photos with a seam, .15 in the k1, p1 swatch that was taken for one without this.
+- The missed photo (lyons-march-1x1rib-1) reads k1, p1 at 6 of 6 combinations of size and marks; string on the ribs. Not blind any more. The other known photos: same answers.
+- False answers: 118 earlier photos run (12 too small to be asked), 0 with SPLIT.
+- TECHknitting transition swatches (4 small crops, 2 to 3 rows of each part): no seam found, 3 "knit stitches only", 1 can't tell. Under 6 stitch widths in height it isn't asked.
+- No new photo of ribbing joined to plain knitting left on the hosts in reach, so no blind test of this.
+- Next: photos turned over 30 degrees.

@@ -7,6 +7,8 @@ import texture as tx, step, build3d as b3
 
 HIGH, WIDE, STEP = 3., 7., .6                                     # bands: rows they take in, width, distance, in stitches
 PLAIN, RIB, SURE = 20., 4., 20.                                   # nats, middle band of each side: plain over ribbing on the plain side, ribbing over plain on the other, ribbing over marks at random
+CLEAR = 12.                                                       # nats by which the three rows before the seam are plain rather than anything else
+SPLIT = .25                                                       # both together, as a share of what the two sides explain. The photos with a seam: .28 or more; k1, p1 all over, whose top passed for plain: .15
 AT = .28                                                          # how far, in columns, the knit columns of both sides may miss each other
 
 better = lambda b: (b['ribs'][0][0] if b['ribs'] else 0.) - b['plain'][0]          # ribbing over plain
@@ -59,13 +61,14 @@ def find(c, a, w, p, H, W):
 REPEATS = [(1, 0), (1, -1), (1, -2)] + [(m, m) for m in range(1, 7)] + [(2, 1), (3, 1), (3, 2), (4, 2), (4, 3), (5, 2), (5, 3), (6, 3), (6, 4), (8, 6)]          # stitches of a repeat, knit ones among them; (1, 0) purl fabric, (1, -1) and (1, -2) garter, purl rows first or second, (m, m) plain
 SIGHT, NARROW, LEAN, PHASE = (.1, .3, .6, 1.), (.85, .95, 1.05), np.arange(-.45, .46, .15), (-.4, -.15, .1, .35)          # how much of the purl columns is in sight; how much the repeat draws in; how it leans away from the seam, in rows; how far off the rows are
 GAIN, LEAD, FULL, ODD = 5., 10., 60., 1.5                          # nats: over plain, over the next repeat, plain part, one repeat being unlike the others by one step of the above
+BROAD = 1.6                                                        # how much wider than a stitch a k1 rib is
 MOST = 24                                                          # columns looked at
 
 def drawn(m, k, sight):
     """Columns (width, from, to) of a repeat of m whose purl columns lie partly behind the k knit ones, which spread to fill the place."""
     n = m - k
     if not 0 < k < m: return np.tile([1., 0., 1.], (m, 1))
-    a = n * (1 - sight) / 2; i = np.arange(n); f = np.clip(a - i, 0, .95); t = np.maximum(np.clip(n - a - i, .05, 1), f + .05); return np.r_[np.tile([min((m - (t - f).sum()) / k, 1.5), 0., 1.], (k, 1)), np.c_[t - f, f, t]]
+    a = min(n * (1 - sight), tx.HIDE) / 2; i = np.arange(n); f = np.clip(a - i, 0, .95); t = np.maximum(np.clip(n - a - i, .05, 1), f + .05); return np.r_[np.tile([min((m - (t - f).sum()) / k, 1.5), 0., 1.], (k, 1)), np.c_[t - f, f, t]]
 
 def soft(S):
     """S: nats for each (sight, narrowing, phase). One repeat may differ from the rest, at a price for each step."""
@@ -127,9 +130,16 @@ def number(x, G, place):
     for _ in range(12): u = u + np.clip((x - place(u)[0][0]) @ np.linalg.inv(G[1:]), -1, 1) * .7
     return u
 
+def narrower(c, a, w, p, H, W, turns):
+    """The stitch size to begin with. In k1, p1 the knit columns alone pass for plain knitting with stitches half again to twice as wide. But it is one yarn: if the other end of the photo reads as plain with stitches that much narrower, those are the stitches."""
+    E = [(s, away, np.hypot(*G[1])) for q in (p, p / BROAD) if q > 12 for t in turns for s, away, _, G in plain_ends(c, a - t, w, q, H, W) if s >= FULL]
+    pairs = [(n[0] + b[0], n[2]) for n in E for b in E if n[1] != b[1] and 1.35 < b[2] / n[2] < 2.2]; return max(pairs)[1] if pairs else p
+
 def counted(c, a, w, p, H, W, turns=(0., tx.TWIST)):
     """Follows the plain columns to where they stop being plain, and asks which repeat of knit and purl goes on from them. -> dict or None"""
-    if len(c) < 40 or H < 6 * p or W < 5 * p: return None
+    if len(c) < 40: return None
+    p = narrower(c, a, w, p, H, W, turns)
+    if H < 6 * p or W < 5 * p: return None
     E = [(*e, t) for t in turns for e in plain_ends(c, a - t, w, p, H, W)]          # the slant of the strands is the same all over: the plain part tells it
     if not E: return None
     s, away, mid, G, t = max(E, key=lambda e: e[0]); a = a - t          # only the clearer end: trying the other as well took garter and k2, p2 all over for a seam
@@ -144,10 +154,10 @@ def counted(c, a, w, p, H, W, turns=(0., tx.TWIST)):
         J = int(np.round(number(np.array([W / 2, L]), G, place)[1])); l, r = (number(np.array([x, L]), G, place)[0] for x in (0, W)); n = (l + r) / 2; l, r = max(l, n - MOST / 2), min(r, n + MOST / 2); I = np.arange(int(np.ceil(l)) - 8, int(np.floor(r)) + 2); T = fits(c, a, w, place, J, I, away, P, H, W, 3.); R, plain, bumps = repeats(T, I); rest = max(plain, bumps)
         if max(R.values()) - rest < GAIN: continue
         B, still, bumps = repeats(fits(c, a, w, place, J, I, -away, P, H, W, 3.), I); before = still - max(bumps, *B.values())          # the three rows this side of the line have to be plain
-        if before < PLAIN: return None
+        if before < CLEAR or before + max(R.values()) - rest < SPLIT * (still + max(R.values())): return None
         T2 = fits(c, a, w, place, J, I, away, P, H, W, 6.); R2 = repeats(T2, I)[0]; S = {q: R[q] + R2[q] for q in R}; best, second = sorted(S, key=lambda q: -S[q])[:2]; lead = S[best] - S[second]          # near the line it shows whether, further on which
         if lead < LEAD: return None
-        gain = R[best] - rest; m, k, i0 = best; x = place([[n, J]])[0][0]; return dict(L=float(-x[1]), mid=float(x[0]), below=away < 0, m=m, k=k, i0=i0, J=J, how=whole(T, I, *best)[1], G=G, plain=(s, mid, G), turn=t, lead=lead, second=second, nats=(gain, before), proof=gain + before)
+        gain = R[best] - rest; m, k, i0 = best; x = place([[n, J]])[0][0]; return dict(L=float(-x[1]), mid=float(x[0]), below=away < 0, m=m, k=k, i0=i0, J=J, how=whole(T, I, *best)[1], G=G, plain=(s, mid, G), turn=t, lead=lead, second=second, split=(gain + before) / (still + R[best]), nats=(gain, before), proof=gain + before)
     return None
 
 def read(c, a, w, p, H, W, S=None):

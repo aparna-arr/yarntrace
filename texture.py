@@ -289,7 +289,7 @@ def trace(net, im, p=None):
     import lace, legnet, functools
     see = functools.lru_cache(None)(lambda z: marks(net, im, z))          # the network is slow on small stitches
     Z = legnet.sizes(net, im) if p is None else None; M = [see(z) for z in ([p] if p else legnet.span(*Z[::2]))]; R = whole(M, *im.shape[:2]); partly = lambda R: R and 'repeat' in R and 'step' not in R and (not R['sure'] or uneven(R))
-    J = joined(*see(p or Z[0][0]), *im.shape[:2], R['P']) if partly(R) else None          # ribbing above or below plain knitting. First, because ribbing alone can be made to fit the plain part too, out of step
+    J = joined(*see(p or Z[0][0]), *im.shape[:2], R['P']) if partly(R) or R and 'knit stitches only' in R['name'] else None          # ribbing above or below plain knitting; k1 ribs pass for wide knit stitches. First, because ribbing alone can be made to fit the plain part too, out of step
     if J: return J
     if not (R and R['sure'] and (R['share'] > .9 or 'ribbing' not in R['name'] and 'knit stitches only' not in R['name'])): R = stepped([see(z) for z in sorted({q * f for q in ([p] if p else Z[0]) for f in (1, .85)}) if z > 12], *im.shape[:2]) or R          # ribbing out of step; a grid that fits all over, or rows of purl, leave no room for that. Short bands need the right size, and the likely one is often too large for drawn-in ribbing, so smaller ones are tried too
     q = patch_of_other(R['repeat'], R['E']) if R and R['sure'] and 'step' not in R else None

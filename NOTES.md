@@ -441,3 +441,11 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Without a drop: 1,719 other pictures, 73 judged (doubles among them): one false (dark ribbed scarf, twice in the pile), one of our own drawings, and one real ladder in a TECHknitting drawing. Most knitting photos are not lace and get no answer.
 - Not tested on an unseen dropped column in lace: no such photo found on hosts that can be opened. Pages that have some (ysolda.com, lavisch.com) keep them on blocked hosts.
 - k2, p2 below plain in tiny pictures was surely called "knit stitches only". Cause: the network found 1.1 and 1.5 pieces of yarn for each stitch there; a knit stitch shows two legs. `texture.legs`: under 1.7 a stitch the answer isn't sure. Right ones have 1.8 to 7 (20 photos: 10 read again, 10 from saved readings).
+
+## 2026-12-23 (night): the 5 of 12 photos with garter, seed or k2, p2 beside plain that say "can't tell"; nothing changed in the code
+
+- Two (light blue and dark blue garter beside plain): the size guessed is small for the plain part. At 1.17 to 1.35 times that size both are read right.
+- Tried and taken back: reading at 3 or 4 sizes and keeping the one with the most nats a mark. It gains those two, but calls the garter edge of a third photo, right before, purl; and at larger sizes a plain photo gets a seed area it doesn't have. The same marks weighed at several sizes: gains none, and one gets a seed area that is garter. What the bumps are called changes with the size, so more sizes mean more wrong names.
+- Two (k2, p2 below plain, 420 x 200 px): too few pieces of yarn are found at any size from 45 to 68 px.
+- One: about 3 by 5 stitches, too few to tell a pattern.
+- Left at "can't tell". What would help: larger photos of k2, p2 below plain, and garter marks for the leg finder that don't change with the size.

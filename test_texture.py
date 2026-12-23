@@ -71,3 +71,14 @@ def test_ribbing_out_of_step(faces, row):
     if row is None: assert K is None; return
     assert abs(K['step']['row'] - row) <= 1 and ', out of step by ' in K['name']; F, n = K['faces'], K['step']['row']; assert (F[:n] == F[0]).all() and (F[n:] == F[-1]).all() and (F[0] != F[-1]).all()
     assert f3.one_strand(K['X'], f3.crossings(K['X'], K['T'])) if len(K['X']) < 1500 else True
+
+def test_ribbing_in_a_wedge_is_no_wider_ribbing():
+    """k1, p1 with its purl columns out of sight, in a wedge with purl fabric round it: columns that are knit below and purl above aren't sunk purl columns, and that is no repeat."""
+    E = lambda knit: {(i, j): np.array([5., -4.]) if knit(i, j) else np.array([-4., 5.]) for i in range(16) for j in range(16)}
+    for knit in (lambda i, j: abs(i - 7.5) < 7.5 - j / 3, lambda i, j: i % 8 < 6 or j < 8): e = E(knit); assert all(tx.mixed(o, e) or o[1] * o[2] == 0 or not any(s for _, s in o[3].values()) for o in tx.pattern(e)[:1])
+    sunk = {(i, j): np.array([5., -4.]) if i % 8 < 6 else np.array([-2., -1.]) for i in range(16) for j in range(16)}; o = tx.pattern(sunk)[0]; assert o[1:3] == (8, 1) and not tx.mixed(o, sunk)
+    half = {(i, j): np.array([5., -9.]) if i % 8 < 6 or j < 8 else np.array([-9., 5.]) for i in range(16) for j in range(16)}; o = next(o for o in tx.pattern(half) if o[1:3] == (8, 1)); assert tx.mixed(o, half)
+
+def test_plain_fabric_with_another_texture_beside_it():
+    E = {(i, j): np.array([-4., 5.]) if i > 9 and j > 7 else np.array([5., -4.]) for i in range(16) for j in range(16)}; o = (9., 1, 1, {(0, 0): (-9., False)}); assert tx.patch_of_other(o, E) == (10, 16, 8, 16)
+    rng = np.random.default_rng(0); assert tx.patch_of_other(o, {(i, j): np.array([5., -4.]) + rng.normal(0, 3, 2) for i in range(16) for j in range(16)}) is None

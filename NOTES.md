@@ -328,4 +328,11 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Marks of 10 real ribbing photos with the upper half moved over by half a repeat: 4 found (k1, p1; k2, p2 twice; one more ribbing only just, 51 nats), 0 false before the move. Missed: photos with under 6 stitches in height or 5 across, and k3, p3 (a strip holds under two repeats).
 - Limits: only half a repeat (k2, p2 one stitch over isn't looked for); a step that starts in the middle of a row; the string over the far right of the cuff.
 - Not a mistake but looks alike: stitches picked up and knitted the other way sit half a STITCH over, a quarter of a k1, p1 repeat, under the limit.
-- Next: wrong sizes in drawn-in k1, p1 (called k6, p2); two textures in one photo; photos turned over 30 degrees.
+
+## k1, p1 cuff called "k6, p2 to 3" (2026-12-23)
+- Cause: two textures in one photo, not the stitch size as guessed before. The Cockleshell cuff is a wedge of k1, p1 with purl fabric round it. On the wedge's slanted edges a column is knit below and purl above. Added up along the column neither fits, and "neither" is how a sunk purl column looks.
+- `mixed`: a sunk column shows nothing much all the way up. If most of the columns called sunk show knit stitches over a stretch (over 4 nats, longest run), it is no ribbing. Of 56 sure answers on earlier photos only this wrong one goes.
+- Rows or columns each for themselves (no repeat) are never sure now: they fit two textures just as well ("k12, p6" on this cuff; "k1, p3" on a garter swatch before).
+- `patch_of_other`: in plain fabric, the block of stitches that speaks most for the other face. Over 8 nats: the answer says so and where. It is 12 and 15 on the two photos of the cuff, 42 and 21 on two earlier ones (a crumpled fold; a turned-up edge), at most 5 on 38 others of plain fabric.
+- The cuff now: "knit stitches only; purl columns sunk between them would not show; another texture about ...". True, but not yet k1, p1 with purl round it. The string is still laid as if all of it were knit columns.
+- Next: read the two textures each for itself and join them, as step.py does for two ribbings; photos turned over 30 degrees.

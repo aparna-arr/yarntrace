@@ -216,6 +216,30 @@ def pattern(E, most=8, trust=.6):
     out = [o for o in out if not any(s for _, s in o[3].values()) or any(d < 0 for d, _ in o[3].values())]          # sunk between what?
     return sorted(out, key=lambda o: -o[0])
 
+def mixed(o, E, least=6, most=4., trust=.6):
+    """Are columns taken for sunk purl columns that show knit stitches over a stretch? A sunk column shows nothing much, all the way up. Knit here and purl there also comes out as neither, but that is two textures in one photo, and no repeat."""
+    C = {}
+    for (i, j), e in E.items():
+        d, s = at(o, i, j)
+        if s and d > 0: C.setdefault(i, {})[j] = e[0] * trust
+    runs = []
+    for c in C.values():
+        if len(c) >= least:
+            t = m = 0.
+            for j in sorted(c): t = max(0., t + c[j]); m = max(m, t)
+            runs.append(m)
+    return bool(runs) and float(np.median(runs)) > most
+
+def patch_of_other(o, E, least=8., trust=.6):
+    """Where plain fabric isn't plain: the block of stitches, 3 x 3 or more, that speaks most for the other face. -> (columns from, to, rows from, to) or None. Sound plain photos got up to 5 nats, photos with purl fabric or a turned edge beside the knit columns 12 to 42."""
+    if o[1] * o[2] != 1: return None
+    s = 1 if at(o, 0, 0)[0] < 0 else -1; K = np.array(list(E)); lo = K.min(0); K -= lo; M = np.zeros(K.max(0) + 1); M[tuple(K.T)] = [s * (e[1] - e[0]) * trust for e in E.values()]; S = np.pad(M.cumsum(0).cumsum(1), ((1, 0), (1, 0))); best = (least, None)
+    for i in range(M.shape[0] - 2):
+        for n in range(i + 3, M.shape[0] + 1):
+            d = S[n] - S[i]; V = np.triu(d[None] - d[:, None], 3); j, m = np.unravel_index(V.argmax(), V.shape)
+            if V[j, m] > best[0]: best = float(V[j, m]), tuple(int(v) for v in (i + lo[0], n + lo[0], j + lo[1], m + lo[1]))
+    return best[1]
+
 def at(o, i, j): return o[3].get((i % o[1] if o[1] else i, j % o[2] if o[2] else j), (0., False))
 
 def faces(o, E):
@@ -252,6 +276,8 @@ def trace(net, im, p=None):
     import lace, legnet
     Z = legnet.sizes(net, im) if p is None else None; M = [marks(net, im, z) for z in ([p] if p else legnet.span(*Z[::2]))]; R = whole(M, *im.shape[:2])
     if not (R and R['sure'] and (R['share'] > .9 or 'ribbing' not in R['name'] and 'knit stitches only' not in R['name'])): R = stepped([marks(net, im, z) for z in sorted({q * f for q in ([p] if p else Z[0]) for f in (1, .85)}) if z > 12], *im.shape[:2]) or R          # ribbing out of step; a grid that fits all over, or rows of purl, leave no room for that. Short bands need the right size, and the likely one is often too large for drawn-in ribbing, so smaller ones are tried too
+    q = patch_of_other(R['repeat'], R['E']) if R and R['sure'] else None
+    if q: R['part'] = R['place']([[(q[0] + q[1]) / 2, (q[2] + q[3]) / 2]])[0][0] * [1, -1]; R['name'] += f"; another texture about ({R['part'][0]:.0f}, {R['part'][1]:.0f}) in the photo"
     if not any(g[0] >= .5 and len(g[1]) >= 12 for g, _ in lace.grids(im)) or R and R['sure'] and R['share'] > .9 and np.ptp(R['faces']) == 0: return R
     return None                                                  # holes in a grid are yarn overs: lace.py. In plain fabric the dark gaps between stitches can look the same, but there the stitches fit all over; ladders of holes between knit columns pass for ribbing, so ribbing isn't let through
 
@@ -290,7 +316,7 @@ ODD = 6.                                                           # nats agains
 TILT = 30                                                          # degrees the columns may lean: beyond that the row direction is a guess, and a turned mesh and turned ribbing have passed for plain knitting
 
 def upright(c, a, w, H, W, start, turn):
-    """One reading of the whole photo from one start. told: nats it explains, all patches taken together"""
+    """One reading of the whole photo from one start. told: nats it explains, all patches taken together. Sure only if it repeats: rows or columns each for themselves describe two textures in one photo just as well"""
     R = cover(c, a, w, H, W, start)
     if R is None: return None
     told = float(np.mean([x for *_, x in R['patches']]) * w.sum())
@@ -299,7 +325,7 @@ def upright(c, a, w, H, W, start, turn):
     O = pattern(E); o = O[0]; G = [g for _, g, x in R['patches'] if x > .1] or [R['patches'][0][1]]; rho = float(np.median([np.hypot(*g[2]) / np.hypot(*g[1]) for g in G])) / (1 if R['W'] is None else R['W'][:, 0].max()); lean = float(np.degrees(np.median([np.arctan2(-g[2][0], g[2][1]) for g in G]))); F, lo = faces(o, E); same = lambda q: (faces(q, E)[0] != F).mean() < .1
     other = [q for q in O[1:] if not same(q)]; lead = o[0] - other[0][0] if other else np.inf; 
     share = told / w.sum(); against = lambda k: (E[k][1] - E[k][0]) * (1 if at(o, *k)[0] < 0 else -1); odd = [k for k in E if share > .9 and against(k) > ODD and not (at(o, *k)[1] and at(o, *k)[0] > 0) and all((k[0] + i, k[1] + j) in E for i in (-1, 0, 1) for j in (-1, 0, 1))]
-    return dict(told=told, share=share, turn=turn, name=name(o, rho, R['W']), sure=bool(R['nats'] > 15 and o[0] > 10 and lead > 3 and .4 < rho < 1.1 and abs(lean) < TILT and share > .4 and F.shape[1] >= 1.5 * o[1] and F.shape[0] >= 1.5 * o[2]), nats=R['nats'] - 2 * turn, lead=lead, score=o[0], repeat=o, rho=rho, other=[(round(o[0] - q[0], 1), name(q, rho, R['W'])) for q in other[:4]], P=R['P'], widths=R['W'], faces=F, start=lo, E=E, place=place, odd=odd, unit=R['P'])
+    return dict(told=told, share=share, turn=turn, name=name(o, rho, R['W']), sure=bool(o[1] * o[2] > 0 and not mixed(o, E) and R['nats'] > 15 and o[0] > 10 and lead > 3 and .4 < rho < 1.1 and abs(lean) < TILT and share > .4 and F.shape[1] >= 1.5 * o[1] and F.shape[0] >= 1.5 * o[2]), nats=R['nats'] - 2 * turn, lead=lead, score=o[0], repeat=o, rho=rho, other=[(round(o[0] - q[0], 1), name(q, rho, R['W'])) for q in other[:4]], P=R['P'], widths=R['W'], faces=F, start=lo, E=E, place=place, odd=odd, unit=R['P'])
 
 def string(R):
     """The stitches of R as one string laid over the photo."""

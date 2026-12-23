@@ -1,0 +1,210 @@
+[
+{
+"name": "sjk1",
+"source": "seejayneknit.blogspot.com 2007/04 ladder lace 2",
+"crop": [
+0,
+0,
+1370,
+1093
+],
+"known": "yo, k2tog",
+"stated": "yo, k2tog; p",
+"first_run": "not sure k2tog, yo 54"
+},
+{
+"name": "sjk2",
+"source": "same",
+"crop": [
+100,
+140,
+1190,
+900
+],
+"known": "yo, k2tog",
+"stated": "yo, k2tog; p",
+"first_run": "no grid 17"
+},
+{
+"name": "sjk3",
+"source": "same",
+"crop": [
+240,
+0,
+1200,
+470
+],
+"known": "yo, k2tog",
+"stated": "yo, k2tog; p",
+"first_run": "not sure ssk, yo 62"
+},
+{
+"name": "net1",
+"source": "makedoandmendnovice.blogspot.com 2019/09 net knit stitch",
+"crop": [
+0,
+0,
+600,
+385
+],
+"known": null,
+"stated": "pass over twice, yo twice, k1 (3 stitches, 2 rows)",
+"first_run": "not sure yo, k2tog 42"
+},
+{
+"name": "net2",
+"source": "same",
+"crop": [
+0,
+0,
+1072,
+733
+],
+"known": null,
+"stated": "same",
+"first_run": "not sure yo, k2tog 32"
+},
+{
+"name": "open",
+"source": "makedoandmendnovice.blogspot.com 2021/03 openwork lace",
+"crop": [
+100,
+100,
+1100,
+1600
+],
+"known": null,
+"stated": "yo, k4; (k1, p1) in the yo, p2tog twice; staggered",
+"first_run": "not sure yo, ssk 30"
+},
+{
+"name": "bud",
+"source": "makedoandmendnovice.blogspot.com 2021/03 bud lace",
+"crop": [
+0,
+0,
+1600,
+1243
+],
+"known": null,
+"stated": "k1, yo, p5; p2tog on row 6; staggered, 12 rows",
+"first_run": "SURE yo, k2tog every row 19"
+},
+{
+"name": "ratch",
+"source": "makedoandmendnovice.blogspot.com 2021/03 ratchet eyelet",
+"crop": [
+0,
+0,
+1600,
+1152
+],
+"known": null,
+"stated": "28 rows, 8 stitches",
+"first_run": "not sure ssk, k2tog, double yo 22"
+},
+{
+"name": "cand",
+"source": "yearofswatches.blogspot.com/2011/05 candelabra",
+"crop": [
+560,
+200,
+1100,
+960
+],
+"known": null,
+"stated": "14 rows",
+"first_run": "no grid 3"
+},
+{
+"name": "vand",
+"source": "yearofswatches.blogspot.com/2011/05 vandyke",
+"crop": [
+440,
+180,
+1260,
+880
+],
+"known": null,
+"stated": "8 rows",
+"first_run": "not sure ssk, k2tog, double yo 12"
+},
+{
+"name": "zig",
+"source": "yearofswatches.blogspot.com/2011/05 zigzag eyelets",
+"crop": [
+500,
+280,
+1060,
+980
+],
+"known": null,
+"stated": "16 rows",
+"first_run": "no grid 2"
+},
+{
+"name": "peri",
+"source": "undeniableglitter.blogspot.com 2014/04",
+"crop": [
+0,
+0,
+640,
+479
+],
+"known": null,
+"stated": "8 rows, 10 stitches; photo on its side",
+"first_run": "no grid 3"
+},
+{
+"name": "dent",
+"source": "knituition.blogspot.com 2007/05",
+"crop": [
+0,
+0,
+1600,
+1200
+],
+"known": null,
+"stated": "13 rows; edge row k2tog, yo",
+"first_run": "no grid 3"
+},
+{
+"name": "muff",
+"source": "iandcknit.blogspot.com 2008/01",
+"crop": [
+80,
+280,
+560,
+520
+],
+"known": null,
+"stated": "4 stitches, 4 rows with sk2p and yo; not one of ours",
+"first_run": "no grid 7"
+},
+{
+"name": "whim",
+"source": "505whimsygirl.blogspot.com 2013/04",
+"crop": [
+70,
+350,
+150,
+640
+],
+"known": null,
+"stated": "yo, k2tog, k2 every row",
+"first_run": "no grid 1"
+},
+{
+"name": "horse",
+"source": "texturedknits.blogspot.com 2013/02 horseshoe",
+"crop": [
+0,
+0,
+500,
+331
+],
+"known": null,
+"stated": "8 rows, 10 stitches",
+"first_run": "no grid 1"
+}
+]

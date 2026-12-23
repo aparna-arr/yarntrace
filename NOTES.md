@@ -460,3 +460,12 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - The mark sits up to 1.2 stitches beside the decrease, to the left each time. Counted on the mirrored photo it stays on the same side, so the counting itself does not lean; cause open. The circle is drawn 1.5 stitches wide for that.
 - No unseen photo of a dropped loop that closed up was found on hosts in reach, so for the mistake itself there is no blind result.
 - Not covered: one column more above (an increase without a hole). It came out false in 3 photos (blurred knitting, lace, coloured stripes).
+
+## 2026-12-23 (night): second blind test on lace
+
+- 16 crops of 13 photos, 6 blogs, posts not used before (examples/lace_blind2.json: sources, crops, stated pattern, first answers; link only). Pattern and right answer written down before running, run once with untouched code. Used up.
+- 3 crops (one fabric: yo, k2tog, purl back) show a pattern in KNOWN: 0 named. Two came down to a k2tog against ssk tie (lead .4 and 2.7), one had no grid. The yarn is a ribbon of two threads with a bar between, seen on dark knitting: the network finds no single strand to follow.
+- 13 crops show patterns not in KNOWN, so "can't tell" is right: 12 did, 1 was surely wrong (bud lace, called yo, k2tog every row).
+- Cause: the holes of bud lace lie on a grid 6 stitches wide. The two-stitch mesh was stretched over it, with loops many stitches long, and a third of the yarn had no string on it (.34; right answers .03 to .21). The fabric is one strand, so the string has to cover all the yarn there is. `pull` now asks for less than .25 uncovered. Bud lace: can't tell. 7 known photos: same answers as before, 6 right and sure, swatch 2 can't tell as before. Not blind any more.
+- What the search showed: nearly all lace that people knit has plain stitches between the holes (vandyke, zigzag, horseshoe, leaves). A list of small meshes doesn't reach it. No grid is found in 8 of the 13.
+- Next: follow lace from its written pattern or chart: build the string from the rows as given, find where its yarn overs come out, and lay it by matching those holes to the holes in the photo. Vandyke, zigzag, candelabra (yearofswatches 2011/05) and horseshoe have their rows stated and clear photos.

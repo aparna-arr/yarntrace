@@ -230,7 +230,7 @@ def pull(net_, im, R, legs, most=4):
     n = lambda r: r['net']; kind = lambda r: decreases(r['name']); P = pulled(im, *legs[R['stitch']], R['holes'], *R['grid'][1:], list(dict.fromkeys(a for a, _ in R['all']))[:most]); same = [r for r in P if r['name'] == R['name']]
     if not same: return R
     A = sorted((r for r in P if r['ratio']), key=n, reverse=True); lead = min((n(A[0]) - n(r) for r in A if kind(r) != kind(A[0])), default=0.) if A and A[0]['name'] == R['name'] else 0.; Q = min(same, key=lambda r: sum(r['astray']))
-    return dict(R, **{k: Q[k] for k in ('X', 'T', 'inside', 'unit', 'pieces', 'ratio', 'astray')}, lead=max(lead, R['lead']), sure=R['sure'] or lead >= 5 and n(A[0]) > -12, pulled=[(r['name'], round(n(r), 1), r['ratio'], r['astray']) for r in P])
+    return dict(R, **{k: Q[k] for k in ('X', 'T', 'inside', 'unit', 'pieces', 'ratio', 'astray')}, lead=max(lead, R['lead']), sure=(R['sure'] or lead >= 5 and n(A[0]) > -12) and Q['astray'][1] < .25, pulled=[(r['name'], round(n(r), 1), r['ratio'], r['astray']) for r in P])
 
 RATIOS = None, 3.4, 4.2                                          # how many times as thick as the yarn a stitch is, in stretched lace; None: loops with a length of their own, as in lace that isn't pulled tight
 

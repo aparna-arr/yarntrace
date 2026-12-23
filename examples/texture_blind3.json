@@ -342,7 +342,7 @@
     ],
     "stated": "k1, p1 cuff, in step",
     "blind": "WRONG: ribbing k6, p2 to 3 (no step)",
-    "after": "knit stitches only, sunk purls would not show; another texture beside it (after the two-textures fix, 2026-12-23)"
+    "after": "k1, p1 and purl fabric side by side (two.py, 2026-12-23)"
    },
    {
     "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/kaycockleshellcorrectsleeve.jpg",
@@ -354,7 +354,7 @@
     ],
     "stated": "k1, p1 cuff, in step",
     "blind": null,
-    "after": "knit stitches only, sunk purls would not show; another texture beside it (after the two-textures fix, 2026-12-23)"
+    "after": "k1, p1 and purl fabric side by side (two.py, 2026-12-23)"
    },
    {
     "url": "https://mdk-wordpress.s3.amazonaws.com/wp-content/uploads/sites/1/2022/01/1x1.jpg",
@@ -403,6 +403,23 @@
     "stated": "k1, p1 ribbing above plain knitting",
     "blind": "knit stitches only (half right)",
     "after": "the same"
+   }
+  ]
+ },
+ "two textures": {
+  "about": "two.py, run once",
+  "swatches": [
+   {
+    "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEidK1fAkDR-YxOII5g_TXAsseJq77p2KiF8GwrIcwD1EeVmOZ0zdGe-KKiIHHfNU0PHHvYSL5vZN61ju4B9P8aMIHpwpkA30VgFbWjP_ZCbTvisZ1zjvp_X9jAThM6yUBbr5p0b/s2048/ribbing+by+transf%252Bstructure_slipped+afterknitting+overview.jpg",
+    "crop": [
+     250,
+     270,
+     1630,
+     860
+    ],
+    "shrunk": 0.7,
+    "stated": "k1, p1 on the right, plain knit on the left",
+    "blind": "k1, p1 and knit stitches side by side"
    }
   ]
  }

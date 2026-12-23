@@ -276,10 +276,16 @@ def trace(net, im, p=None):
     import lace, legnet
     Z = legnet.sizes(net, im) if p is None else None; M = [marks(net, im, z) for z in ([p] if p else legnet.span(*Z[::2]))]; R = whole(M, *im.shape[:2])
     if not (R and R['sure'] and (R['share'] > .9 or 'ribbing' not in R['name'] and 'knit stitches only' not in R['name'])): R = stepped([marks(net, im, z) for z in sorted({q * f for q in ([p] if p else Z[0]) for f in (1, .85)}) if z > 12], *im.shape[:2]) or R          # ribbing out of step; a grid that fits all over, or rows of purl, leave no room for that. Short bands need the right size, and the likely one is often too large for drawn-in ribbing, so smaller ones are tried too
-    q = patch_of_other(R['repeat'], R['E']) if R and R['sure'] else None
+    q = patch_of_other(R['repeat'], R['E']) if R and R['sure'] and 'step' not in R else None
+    if not (R and R['sure']) or q or R['share'] <= .9 and 'knit stitches only' in R['name']: R2 = beside(*marks(net, im, p or Z[0][0]), *im.shape[:2]); R, q = (R2, None) if R2 else (R, q)          # two textures, each read for itself
     if q: R['part'] = R['place']([[(q[0] + q[1]) / 2, (q[2] + q[3]) / 2]])[0][0] * [1, -1]; R['name'] += f"; another texture about ({R['part'][0]:.0f}, {R['part'][1]:.0f}) in the photo"
     if not any(g[0] >= .5 and len(g[1]) >= 12 for g, _ in lace.grids(im)) or R and R['sure'] and R['share'] > .9 and np.ptp(R['faces']) == 0: return R
     return None                                                  # holes in a grid are yarn overs: lace.py. In plain fabric the dark gaps between stitches can look the same, but there the stitches fit all over; ladders of holes between knit columns pass for ribbing, so ribbing isn't let through
+
+def beside(c, a, w, p, H, W):
+    """Knit columns beside another texture: two.py."""
+    import two
+    return next((R for t in (0., TWIST) for R in [two.read(c, a - t, w, p, H, W)] if R), None) if p > 12 else None
 
 def stepped(M, H, W):
     """Ribbing that changes step at some row: step.py. The clearest of the sizes and twists."""

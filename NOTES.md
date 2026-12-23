@@ -335,4 +335,14 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Rows or columns each for themselves (no repeat) are never sure now: they fit two textures just as well ("k12, p6" on this cuff; "k1, p3" on a garter swatch before).
 - `patch_of_other`: in plain fabric, the block of stitches that speaks most for the other face. Over 8 nats: the answer says so and where. It is 12 and 15 on the two photos of the cuff, 42 and 21 on two earlier ones (a crumpled fold; a turned-up edge), at most 5 on 38 others of plain fabric.
 - The cuff now: "knit stitches only; purl columns sunk between them would not show; another texture about ...". True, but not yet k1, p1 with purl round it. The string is still laid as if all of it were knit columns.
-- Next: read the two textures each for itself and join them, as step.py does for two ribbings; photos turned over 30 degrees.
+
+## Two textures in one photo: two.py (2026-12-23)
+- Knowledge used: one sheet of one yarn. Rows run on from one part into the other, so both parts must show the same row height. A knit column 1.3 to 2.1 times as wide as a stitch of the plain part then has a purl column hidden behind it (k1, p1). Where the seam runs across the columns, counting them says the same. That settles "purl columns sunk between them would not show" when plain fabric is in the picture.
+- `windows`: up to 70 small windows (5 stitch sizes wide), each read for itself as all knit or all purl. `choose`: the largest groups of neighbouring windows alike in face, width and row height; the two groups must agree on row height (15%) and lie apart, not strewn (75% of neighbours in the same part).
+- `read`: each part gets its own grid. Then one net of stitches over the photo, two columns to a knit column: the steps between stitches come from the part they lie in, knit columns are tied to their places, and stitches of the other part settle on the nearest place a stitch is seen, slowly. Laid through as one string.
+- Cockleshell cuff (seen while building): 29 px a purl stitch, 45 px a knit column, rows 7% apart. Both photos: k1, p1, wedge of the right shape, one knit column more on each side every two rows; the string follows both parts.
+- Unseen, run once: TECHknitting's half and half fabric (figure 14, k1, p1 beside plain knit): right, seam in the right place, string follows.
+- False answers: 52 earlier photos and crops, 0. Before the limits on row height and strewn windows there were 2: a dark blurred cuff, and k1, p1 ribbing seen as knit here and purl there (that one wouldn't have been asked).
+- Slower: about a minute more of computing for photos that aren't clear.
+- Not covered: ribbing with purl columns in sight beside plain fabric (four photos of ribbing joined to plain knitting still read "knit stitches only"); k2, p2 beside plain; seed or garter as the second part; stitches under 12 px.
+- Next: ribbing joined to plain knitting; photos turned over 30 degrees.

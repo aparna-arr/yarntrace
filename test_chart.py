@@ -48,3 +48,22 @@ def test_a_step_that_repeats_is_learnt():
 
 def test_rows_may_gain_and_lose_stitches():
     C, dx, dy = chart.tile(3, ['yo, cdd, yo', 'p3', 'kyok, k2', 'p5', 'k1, k3tog, k1', 'p3'], rounds=40); assert [sum(k[0] == r for k in C) for r in range(6)] == [3, 3, 5, 5, 3, 3]; L, X, T = chart.laid(C, dx, dy, (0, 1), (0, 1)); assert len(L) == 2 * 2 * 22 and np.linalg.norm(np.diff(X, axis=0), axis=1).max() < 3.5
+
+DROP = chart.tile(6, ['k, yo, cdd, yo, k2', 'p6', '1| yo, k3, yo, cdd', 'p6'], rounds=60)          # the second decrease takes the first stitch of the next repeat
+
+def test_a_decrease_may_take_a_stitch_of_the_next_repeat():
+    C, dx, dy = DROP; assert len(C) == 24 and abs(dx[0] - 6) < 1.5; L, X, T = chart.laid(*DROP, (0, 1), (0, 1)); assert len(L) == 2 * 2 * 24 and np.linalg.norm(np.diff(X, axis=0), axis=1).max() < 3
+
+def test_a_moved_repeat_is_still_one_string():
+    import build3d, fabric3d, stitches as st
+    f = st.knit(16, [st.parse('k2, k, yo, cdd, yo, k2, k, yo, cdd, yo, k2, k2'), ['p'] * 16, st.parse('k, k2tog, yo, k3, yo, cdd, yo, k3, yo, cdd, yo, k'), ['p'] * 16]); X, T, _ = build3d.string(f, even=True); assert fabric3d.one_strand(X, fabric3d.crossings(X, T))
+
+def test_the_same_fabric_half_a_repeat_over_is_not_another_place():
+    T = chart.twins(DROP); assert len(T) == 2 and all((v[0] - k[0]) % 4 == 2 for k, v in T[1].items()) and len(chart.twins(P)) == 1
+    a = [(n, (0, 0, *k)) for n, k in enumerate(T[0])]; b = [(n, (0, 0, *T[1][k])) for n, k in enumerate(T[0])]; assert chart.alike(a, b, T) and not chart.alike(a, b, T[:1])
+
+def test_small_gaps_beside_the_holes_are_no_mistakes():
+    import cv2
+    H, W = photo(); H[:, 2] = 9; at = dict(zip(W, H)); x = [at[k][:2] + [75, 0] for k in W if k[0] in (2, 3) and k[1] == 1][:3]; im = np.random.default_rng(1).integers(150, 190, (800, 950, 3)).astype(np.uint8); H = np.r_[H, [(*e, 5) for e in x]]
+    for a, b, r in H: cv2.circle(im, (int(a), int(b)), int(r), (40, 45, 50), -1)
+    assert chart.mistakes(im, dict(chart.follow_chart(im, None, None, H=H, piece=P), lead=1.), P) == []

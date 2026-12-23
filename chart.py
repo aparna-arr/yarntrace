@@ -10,13 +10,22 @@ import stitches as st, build3d as b3, lace
 
 NEAR = .75                                                       # stitches a hole may lie from where the pattern has it
 
+def moved(row):
+    """'1| k3, yo, k1, yo, k3, sk2p': this row's repeat starts 1 stitch later than the others, as its last decrease takes 1 stitch of the next repeat; -1|: 1 earlier, its first decrease takes the last stitch of the one before. -> how many, the row"""
+    n, _, t = row.rpartition('|'); return int(n or 0), t
+
 def tile(wide, rows, u=3, v=None, rounds=500):
     """One repeat from the middle of a pulled piece, as in lace.tiled(). -> {(row, place): (stitch, points, hole or None)}, step across, step up"""
     from relax import relax
-    b = len(rows); v = v or max(2, -(-14 // b)); v += v * b < 14; f = st.knit(wide * u + 4, [f"{'kp'[r % 2]}2, ({rows[r % b]}) x{u}, {'kp'[r % 2]}2" for r in range(b * v)]); X, T, _ = b3.string(f, even=True); X, T = relax(f, X, T, 1., 1.2, rounds=rounds, over=lace.OVERS[0]); M = lace.middle(f, X, T); at = {}; a = [sum(st.ST[s][1] for s in st.parse(r)) for r in rows]          # stitches each row leaves: rows may add some and later rows take them off again
+    b = len(rows); v = v or max(2, -(-14 // b)); v += v * b < 14; R = [moved(r) for r in rows]; e = 3 if any(n for n, _ in R) else 2
+
+    def whole(r):
+        """A row over all repeats with e plain stitches at each edge. A moved repeat takes stitches of the edge at one end and leaves as many at the other: the edge makes up for both."""
+        (n, t), k = R[r % b], 'kp'[r % 2]; less = lambda n: [k] * (e - 1) + [f'{k}{n + 1}tog'] if n else [k] * e; more = lambda n: [k] * (e - n) + ['yo'] * n; return (less(n) if n > 0 else more(-n)) + st.parse(t) * u + (more(n) if n > 0 else less(-n))[::-1]
+    f = st.knit(wide * u + 2 * e, [whole(r) for r in range(b * v)]); X, T, _ = b3.string(f, even=True); X, T = relax(f, X, T, 1., 1.2, rounds=rounds, over=lace.OVERS[0]); M = lace.middle(f, X, T); at = {}; a = [sum(st.ST[s][1] for s in st.parse(t)) for _, t in R]          # stitches each row leaves: rows may add some and later rows take them off again
     for i, l in enumerate(f['path']):
-        if l[1] < 0 or not 2 <= l[2] < 2 + a[l[1] % b] * u: continue
-        q, s = divmod(l[2] - 2, a[l[1] % b]); at[u - 1 - q if l[1] % 2 == 0 else q, l[1] // b, l[1] % b, s] = i                    # right side rows run right to left
+        if l[1] < 0 or not e <= l[2] < e + a[l[1] % b] * u: continue
+        q, s = divmod(l[2] - e, a[l[1] % b]); at[u - 1 - q if l[1] % 2 == 0 else q, l[1] // b, l[1] % b, s] = i                    # right side rows run right to left
     assert a[-1] == wide and len({k[2:] for k in at}) == sum(a), 'the last row must leave as many stitches as the first one starts with'
     mean = {k: X[T == i].mean(0) for k, i in at.items()}; step = lambda i, j: np.median([mean[k[0] + i, k[1] + j, *k[2:]] - mean[k] for k in mean if (k[0] + i, k[1] + j, *k[2:]) in mean and 1 < k[1] * b + k[2]], 0); dx, dy = step(1, 0) * [1, 1, 0] if u > 1 else np.array([np.median([np.ptp([mean[k[:3] + (s,)][0] for s in (0, a[k[2]] - 1)]) for k in mean]) + 1, 0, 0]), step(0, 1) * [1, 1, 0]; C = {}          # a pattern worked once across has no step to the next: it is as wide as it is
     for r in range(b):                                           # each row from the set of rows furthest from the edges
@@ -89,6 +98,20 @@ def match(C, dx, dy, H, shape, p=None, keep=1, tilt=35, im=None):
         end = sorted(end + yielding(tries, score, c, K), key=lambda t: -t[0])
     return end[:keep]
 
+def twins(piece, near=.6):
+    """Patterns that are the same fabric again when shifted, as leaves set half a repeat over: laid that way they are laid the same. Holes must fall on holes and decreases on decreases of the same name. -> [{(row, place) of a hole: the hole it falls on}], the pattern itself first"""
+    C, dx, dy = piece; b = max(C)[0] + 1; D = np.stack([dx[:2], dy[:2]]); I = np.linalg.inv(D); K = [k for k in C if C[k][2] is not None]; m = np.array([C[k][2] for k in K]); S = [k for k in C if C[k][0] not in ('k', 'p', 'yo', 'wrap')]; q = np.array([C[k][1][:, :2].mean(0) for k in S]).reshape(-1, 2); out = []
+    off = lambda d: np.hypot(*np.moveaxis((d @ I - np.round(d @ I)) @ D, -1, 0))
+    for n, k in enumerate(K):
+        if (k[0] - K[0][0]) % 2: continue                        # right side rows stay right side rows
+        t = m[n] - m[0]; d = off(m[:, None] + t - m[None]); to = d.argmin(1); e = off(q[:, None] + t - q[None])
+        if (d.min(1) < near).all() and len(set(to)) == len(K) and all(C[S[j]][0] == C[S[i]][0] and e[i, j] < near for i, j in enumerate(e.argmin(1) if len(S) else [])): out.append({K[i]: K[j] for i, j in enumerate(to)})
+    return out
+
+def alike(a, c, T):
+    """Do two lays, as from match(), say the same of most holes? T: from twins()"""
+    m = {j: k[2:] for j, k in a}; return any(np.mean([j not in m or t[m[j]] != k[2:] for j, k in c]) <= .5 for t in T)
+
 LOOSE, RATIO = 1.3, .9                                           # RATIO: height to width of a stitch in the photo, against the build's
 
 def period(im, want, up, tilt=20, most=2):
@@ -123,7 +146,7 @@ def follow_chart(im, wide, rows, H=None, p=None, piece=None):
     if H is None or isinstance(H, list): return max((r for h in (lace.grounds(im) if H is None else H) if (r := follow_chart(im, wide, rows, h, p, piece))), key=lambda r: r['share'], default=None)          # whichever way of telling ground from yarn fits the pattern best
     m = match(C, dx, dy, H, im.shape, p, keep=8, im=im) if len(H) > 5 else None
     if not m: return None
-    share, A, at = m[0]; mine = {j: k[2:] for j, k in at}; other = [t for t in m[1:] if np.mean([mine.get(j) != k[2:] for j, k in t[2]]) > .5]; return dict(carry(piece, H, im.shape, A, at), share=share, lead=share - max((t[0] for t in other), default=0.), others=other)
+    share, A, at = m[0]; same = twins(piece); other = [t for t in m[1:] if not alike(at, t[2], same)]; return dict(carry(piece, H, im.shape, A, at), share=share, lead=share - max((t[0] for t in other), default=0.), others=other)
 
 def carry(piece, H, shape, A, at):
     """The string over the photo once the pattern's holes are laid on the photo's."""
@@ -146,9 +169,9 @@ def nestle(X, T, ok, unit, F, sure, shape, rounds=8, wide=(2.5, .9)):
 
 def lays(r, piece, F, sure, shape, most=5):
     """The holes alone often fit several places of the pattern. Each is asked of the legs, which had no say in it. r: from follow_chart(). -> r of the best place, with nats, and ahead: how many nats it leads any other place by"""
-    C = [r]
+    C = [r]; same = twins(piece)
     for v, A, at in r['others']:
-        if len(C) < most and not any(np.mean([m.get(j) == k[2:] for j, k in at]) > .5 for c in C for m in [{j: k[2:] for j, k in c['at']}]): C.append(dict(r, **carry(piece, r['holes'], shape, A, at), share=v))
+        if len(C) < most and not any(alike(c['at'], at, same) for c in C): C.append(dict(r, **carry(piece, r['holes'], shape, A, at), share=v))
     for c in C: w = lace.weigh(c['X'], c['T'], c['inside'], c['unit'], F, sure, shape); c['nats'] = w['score'] - w['slots']
     C.sort(key=lambda c: -c['nats']); return dict(C[0], lead=r['lead'] if C[0]['share'] == r['share'] else 0., ahead=C[0]['nats'] - C[1]['nats'] if len(C) > 1 else np.inf)
 
@@ -192,10 +215,12 @@ def mistakes(im, R, piece, F=None, sure=None):
     say = lambda k: dict(row=k[2] + 1, stitch=k[3] + 1); out = [dict(at=x[n], name='yarn over missing: the pattern has a hole here', **say(K[n])) for n, v in o.items() if v < .03 and K[n] not in got]
     rise = np.median([C[k][2][1] - np.mean([C[q][1][:, 1].mean() for q in C if q[0] == k[0]]) for k in C if C[k][2] is not None])          # how far above its row a hole opens
     made_in = {k[0] for k in C if C[k][2] is not None}; all_ = np.array([(i, j, *k) for i in range(lo[0], hi[0] + 1) for j in range(lo[1], hi[1] + 1) for k in C if k[0] % 2 in {r % 2 for r in made_in}]); mid = np.array([(C[k[2], k[3]][1][:, :2].mean(0) + [0, rise] + k[0] * dx[:2] + k[1] * dy[:2]) * [1, -1] for k in all_.tolist()]); near = np.c_[mid, np.ones(len(mid))] @ A + spots(P, res, mid, np.full(len(mid), -1), k=8, step=(.5, .5))[0]
+    least = np.percentile(H[J, 2], 5)          # a yarn over opens as wide as those of the pattern; the gap a pulled decrease leaves beside one is half that
     for j in set(range(len(H))) - set(J):
         y = H[j, :2]; d = np.hypot(*(near - y).T); n = d.argmin()
         g = np.hypot(*(H[J, :2] - y).T); part = g.min() < 1.25 * u and H[j, 2] < H[J[g.argmin()], 2]          # the strand of a yarn over can part its hole in two
-        if not part and look(y) > .25 and H[j, 2] > .5 * np.median(H[J, 2]) and np.hypot(*(x - y).T).min() > NEAR * u and cv2.pointPolygonTest(hull, (float(mid[n][0]), float(mid[n][1])), True) > -.3: out.append(dict(at=y, name='hole where the pattern has none: a yarn over too many, or a dropped stitch', **say(all_[n].tolist())))
+        if not part and look(y) > .25 and H[j, 2] >= least and np.hypot(*(x - y).T).min() > NEAR * u and cv2.pointPolygonTest(hull, (float(mid[n][0]), float(mid[n][1])), True) > -.3: out.append(dict(at=y, name='hole where the pattern has none: a yarn over too many, or a dropped stitch', **say(all_[n].tolist())))
+    if len(out) > .2 * len(keep): return None          # mistakes are few: with this many holes elsewhere it is another pattern, or laid in the wrong place
     if F is not None:
         held = cv2.convexHull(H[J, :2].astype(np.float32))
         for i, _, t, _ in leans(R, F, sure):                     # judged only between the holes: further out nothing holds the string, it can lie a stitch off
@@ -210,11 +235,12 @@ def draw(im, R, size=1000):
         if ok[a]: cv2.polylines(v, [x[a:b + 1] if b < len(x) and ok[b] else x[a:b]], False, (0, 0, 255) if R['path'][R['T'][a]][1] % 2 == 0 else (0, 230, 255), 2, cv2.LINE_AA)
     return v
 
-if __name__ == '__main__':                                       # python3 chart.py weights.pth in.jpg out.jpg "row 1 / row 2 / ..."      one repeat, right side row first, each row leaving as many stitches as the repeat is wide
+if __name__ == '__main__':                                       # python3 chart.py weights.pth in.jpg out.jpg "row 1 / row 2 / ..."      one repeat, right side row first, the last row leaving as many stitches as the first starts with; '1| ...': the row's repeat starts 1 stitch later, see moved()
     import sys, eval_legs
     import follow, legnet
-    im = cv2.imread(sys.argv[2]); rows = [r.strip() for r in sys.argv[4].split('/')]; wide = sum(st.ST[s][0] for s in st.parse(rows[0])); net = eval_legs.load(sys.argv[1]); p = legnet.stitch(net, im)[0]; piece = tile(wide, rows); W = which(net, im, {'yours': (wide, rows, piece)}, p)
+    im = cv2.imread(sys.argv[2]); rows = [r.strip() for r in sys.argv[4].split('/')]; wide = sum(st.ST[s][0] for s in st.parse(moved(rows[0])[1])); net = eval_legs.load(sys.argv[1]); p = legnet.stitch(net, im)[0]; piece = tile(wide, rows); W = which(net, im, {'yours': (wide, rows, piece)}, p)
     if not W: sys.exit("can't tell: too few holes found")
     R = W[0][2]; v = draw(im, R); D = mistakes(im, R, piece, *follow.pool(net, im, [p])); z = v.shape[0] / im.shape[0]; print(len(R['at']), 'of', len(R['holes']), 'holes laid on the pattern;', 'sure' if R['sure'] else "not sure: it could lie on other stitches of the pattern as well")
+    for t in twins(piece)[1:]: k = next(iter(t)); print(f'the same fabric again {(t[k][0] - k[0]) % len(rows)} rows on: rows may be counted from there as well')
     for n, d in enumerate(D or [], 1): c = tuple(int(q * z) for q in d['at']); cv2.circle(v, c, int(.8 * R['unit'] * z), (255, 0, 255), 3, cv2.LINE_AA); cv2.putText(v, str(n), (c[0] + 12, c[1]), 0, 1, (255, 0, 255), 2, cv2.LINE_AA); print(n, d['at'].round().astype(int).tolist(), f"row {d['row']}, stitch {d['stitch']}:", d['name'])
     print("mistakes: can't tell" if D is None else '' if D else 'no mistake found'); cv2.imwrite(sys.argv[3], v)

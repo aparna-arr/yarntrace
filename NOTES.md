@@ -522,3 +522,18 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Lace mistakes checked again with the new build: 3 sound swatches still 0 marks; all 6 changed patterns now named at the right row (candelabra's was "can't tell"), swapped decreases 6 of 8. Two limits moved for it: a hole counts as parted by its own strand only within 1.25 stitches (was 1.6), and a hole up to .3 stitch outside the laid ones is judged.
 - Looked for more photos with rows stated and changing counts: clamshell and clove (closed fabric, no holes to lay by), St. John's wort (slipped stitch passed over two; not in stitches.py, no holes). Nupp photos: turned or no rows stated. So nupps and kyok are tested as strings, not yet on a photo.
 - Not yet: a slipped stitch passed over several, decreases crossing the edge of the repeat, patterns without holes.
+
+## 2026-12-23 (night): decreases that cross the edge of the repeat
+
+- Written as `1| ...`: the row's repeat starts 1 stitch later, its last decrease takes 1 stitch of the next repeat (`-1|`: 1 earlier). `chart.moved`, `chart.tile`; plain stitches at the edges make up for it. The rows must come back in step: a repeat whose stitches drift sideways builds leaning fabric (seen with a wrong test pattern).
+- Blind, code untouched, 10 patterns to choose from, run once; links only, both used up now:
+
+| photo | right pattern | holes laid | place |
+|---|---|---|---|
+| garland lace, makedoandmendnovice 2021/12 | first, only one past the holes' cut | 131 of 144 | sure |
+| cascading leaves, makedoandmendnovice 2024/04 | first, 159 nats against -393 for the next | 98 of 141 | "not sure" |
+
+- Cascading leaves "not sure": its two halves are the same fabric, 8 rows and 5 stitches apart, so two places are equally right. `chart.twins` finds such patterns (also periwinkle); lays that differ only so count as one. After that it still says "not sure": the best other place is 41 nats behind (needs 100), so no word on mistakes there. Rows can be counted from either half; the command line says so.
+- `chart.mistakes` on more sound photos (periwinkle, two crops of one photo; garland): 8 gaps beside decreases were called holes too many. They are half as wide as the pattern's holes. Limit is now the size of the smallest twentieth of the laid holes (was half the median). Chevron gave 35 marks on 134 holes, laid with only 31% of the holes explained: more than one mark per five holes now means "can't tell".
+- After both, not blind: vandyke, zigzag, candelabra, garland, periwinkle right: 0 marks. Periwinkle left: 1 false "leans the wrong way" (stitches 21 pixels wide), left as it is. Horseshoe, mini horseshoe, chevron, bulb vine, cascading leaves: can't tell. The 6 changed patterns are still named at the right row.
+- Not yet: a slipped stitch passed over several, patterns without holes.

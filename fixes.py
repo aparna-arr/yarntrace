@@ -45,7 +45,7 @@ def _crossed(d, K, all_):
     return f"take only the {m} stitches off the needle that go to the {side} at this crossing, undo them to below row {d['row']}, lay them in front of the other {own[2] - m}, {BACK}; at crossings above, in front or behind as the pattern has it"
 
 COLUMN = 'let the one column above it down to '
-KNIT, PURL = 'from the front, for a knit keep the strand behind and pull it through to the front', 'for a purl keep the strand in front and pull it through to the back'
+KNIT, PURL = 'for a knit keep the strand behind and pull it through to the front', 'for a purl keep the strand in front and pull it through to the back'
 MISSED = 'let nothing down that is already worked: lift the strand between the two stitches in that row onto a hook and work it up as a new column, one strand a row; then ease yarn into the hole from the stitches beside it. If a stitch was made elsewhere to keep the count, take that one out'
 EXTRA = 'if the count is one too many, an accidental yarn over: let that one column down to the hole and spread the slack, or sew the hole shut and work two stitches together. If the count is right or one too few, a dropped stitch: catch the free loop at the foot of the hole first'
 DROPPED = 'catch the free loop with a hook before it runs. If the strands above it still lie loose, hook it up through them, one strand a row; if the stitches have closed over it, sew it to a neighbour from behind and make one stitch near the side'
@@ -64,6 +64,6 @@ def fix(d, K=None):
         say = w.split('says ')[-1]; top = 'left' if 'k2tog' in say else 'right' if 'ssk' in say or 'skp' in say else None
         return COLUMN + 'the decrease and undo that too; put its stitches back on the hook with ' + (f'the {top} one on top' if top else 'the one on top that the pattern has there') + ', pull the strand through all of them, and hook the column up'
     if 'the pattern has a ' in w: n = d.get('many', 1); return (COLUMN if n == 1 else f'let each of these {n} columns down, one at a time, to ') + f"row {d['row']} and hook it up the right way round: " + (KNIT if w.endswith('knit') else PURL)
-    if w.startswith('knits and purls'): return f"let these {d.get('many', 1)} columns down, one at a time, to row {d['row']} and hook each up the other way round: {KNIT}, {PURL}"
+    if w.startswith('knits and purls'): return f"let these {d.get('many', 1)} columns down, one at a time, to row {d['row']} and hook each up the other way round, seen from the front: {KNIT}, {PURL}"
     if 'a run from a dropped stitch' in w: return DROPPED
     return next((t for k, t in WAYS if w.startswith(k)), None)

@@ -95,17 +95,18 @@ Rows marked * are checked in stitches.py (`signs`, `diagnose`). Count is stitche
 - Seeing count, new columns or a wrong cross needs the plan or enough clean fabric around the spot.
 
 ## Mending: what comes off the needle, and how it goes back
-What has to come off is worked out in fixes.py from the yarn path and checked there; how it is worked up again is from the pages named.
+What has to come off is worked out in fixes.py from the yarn path; every mend was carried out on the 3D string by two independent checkers (NOTES.md, 2026-12-24). Knit and purl here: as seen from the front. How it is worked up again is from the pages named.
 
 | Mistake | Comes off | Then |
 |---|---|---|
 | Cable crossed the wrong way [T5] | only the half that should lie in front, to below the crossing | lay it in front, work it up with its own strands, lowest first. The half behind would do too, but is worked blind |
 | Cable not crossed, or in the wrong row | both halves, to below the lower of the two rows | the yarn reaches the halves in the other order, so one half alone can't be put right |
-| Knit for purl [M1] | that column, to that stitch | knit: strand behind, hook from the front; purl: strand in front, hook from behind |
-| k2tog for ssk [S9] | the one column above it and the decrease | other loop on top, strand through both |
-| Worked instead of slipped, or the yarn on the other side | that column | leave the strand lying in front or behind, hook up through the next one |
-| Missed yarn over [T2, S9] | nothing | lift the strand, work it up as a new column, ease yarn in |
-| Extra yarn over, dropped stitch [T1] | that column, or nothing | see T1; the count tells which it is |
+| Knit for purl [M1] | that column, that stitch too | knit: strand behind, hook from the front; purl: strand in front, hook from behind |
+| k2tog for ssk [S9] | the one column above it and the decrease | other loop on top, strand through both. Three loops, front to back: cdd middle, right, left; k3tog left, middle, right; sssk right, middle, left |
+| Worked instead of slipped, or the yarn on the other side | that column | leave the strand of that row alone lying in front or behind, hook up from the next one on |
+| Missed yarn over [T2, S9] | nothing | lift the strand open, not twisted, work it up as a new column through the strands above, ease yarn in |
+| Extra yarn over [T1] | that column with the yarn over | spread the slack |
+| Dropped stitch [T1] | nothing; with a yarn over above it, that column | hook the free loop up through the strands above it, also where the neighbours closed up (tight). Sewing it down only sets the count right |
 
 - Ladder over several stitches at once: on two thin double-pointed needles, strands kept in order. [T5, S9, M2]
 - M1 dummies.com, "How to fix an incorrect stitch" (only one row down is described there). M2 ktslowcloset.com/2017/03/09/hot-tip-if-it-aint-broke-dont-rip-it

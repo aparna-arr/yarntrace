@@ -26,7 +26,14 @@ def test_every_mistake_has_a_mend():
     assert 'below row 5' in fx.fix(dict(d, name='crossed two rows too late'), K) and 'below row 5' in fx.fix(dict(d, name='not crossed here'), K)
     K = cb.chart(['k1, sl1 wyif', 'p2', 'sl1 wyif, k1', 'p2']); assert 'lying in front of it' in fx.fix(dict(name='worked instead of slipped', row=1, column=0), K) and 'bring it behind' in fx.fix(dict(name='the yarn passes on the other side', row=1, column=0), K)
     assert 'right one on top' in fx.fix(dict(name='decrease leans the wrong way: the pattern says ssk', row=1)); t = fx.fix(dict(name='looks like a purl from the front, the pattern has a knit', row=3, many=1)); assert 'row 3' in t and 'behind' in t
-    import glob, re
+    import re
     for f in ('cables', 'chart', 'lace', 'faults', 'written'):          # names in the source that nothing is said about
         for n in re.findall(r"name=f?'([^']+)'", open(f + '.py').read()):
             if '{' not in n and n != 'the fabric is not what the rows say here': assert fx.fix(dict(name=n, row=1, column=0, first=3), cb.chart(['p3, c6f, p3', 'k3, p6, k3'])), (f, n)
+
+def test_mends_that_failed_on_the_3d_string():
+    t = fx.fix(dict(name='yarn over missing: the pattern has a hole here', row=3)); assert 'let nothing down there' in t and 'open loop, not twisted' in t          # was taken for a wrong purl
+    t = fx.fix(dict(name='hole where the pattern has none: a yarn over too many', row=3)); assert 'until its yarn over is undone too' in t
+    assert 'below row 3' in fx.fix(dict(name='looks like a purl from the front, the pattern has a knit', row=3))
+    for n, o in (('ssk', 'right left'), ('k2tog', 'left right'), ('cdd', 'middle right left'), ('k3tog', 'left middle right'), ('sk2p', 'right left middle'), ('p2tog', 'left right'), ('ssp', 'right left'), ('p3tog', 'left middle right')): assert fx.on_top(n) == o.split(), n
+    K = cb.chart(['k1, c6f, k1', 'p8', 'k8', 'p8']); assert 'below row 1' in (t := fx.fix(dict(name='crossed two rows too late', row=1, first=1), K)) and 'at row 3 straight across' in t

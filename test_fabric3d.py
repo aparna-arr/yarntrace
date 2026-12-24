@@ -59,3 +59,12 @@ def test_a_slipped_stitch_lifted_over_several_is_still_one_string():
             f = st.knit(co, [r.replace('sl1,', how) for r in rows]); assert len(f['inside']) > 1 and bool(f['bent']) == (how == 'sl1,'); X, T, _ = b3.string(f, even=True); C = f3.crossings(X, T); assert f3.one_strand(X, C), n; L = f['path']; unit = []
             for i, l in enumerate(L): unit.append(unit[-1] if i and l in f['inside'] and f['inside'].get(L[i - 1]) == f['inside'][l] else i)          # they come out of it together
             K, of, _ = f3.cross_table(f); assert f3.ravel(K, lambda p: unit[of(p)]) is None, n; a, b = f3.held(C, lambda p: int(T[int(p)])), f3.held(K, of); assert all(a.get(k) == v for k, v in b.items()), n
+
+def test_both_halves_of_a_cable_are_held():
+    import build3d as b3
+    P = lambda n: [f'k{n}', f'p{n}']
+    for c, a in (('c4f', 4), ('c6b', 6), ('2/1 rc', 3), ('1/1 lpc', 2), ('2/2 rpc', 4)):
+        f = st.knit(a + 2, P(a + 2) + [f'k1, {c}, k1', f'p{a + 2}'] + P(a + 2)); X, T, _ = b3.string(f); H = f3.held(f3.crossings(X, T), lambda p: int(T[int(p)])); L = f['path']; no = {l: i for i, l in enumerate(L)}
+        for l in L:
+            for s in f['through'][l]: assert H[no[l], no[s]] == f['face'][l], (c, l, s)
+    f = st.knit(6, P(6) + ['k2, drop, yo, k3', 'p6', 'k6', 'p6']); X, T, _ = b3.string(f); L = f['path']; off = L.index(f['off'][0]); H = f3.held(f3.crossings(X, T), lambda p: int(T[int(p)])); assert not any(j == off and v in ('knit', 'purl') for (_, j), v in H.items())          # nothing is pulled through a dropped loop

@@ -1,0 +1,1099 @@
+{
+ "about": "Mends of fixes.py carried out on the 3D string by two independent simulators, see NOTES.md. Verdicts before the texts were corrected; after it all right in both. Small made-up pieces, no published pattern",
+ "cases": [
+  {
+   "id": "cable-reversed-c6",
+   "cast_on": 8,
+   "wrong_rows": [
+    "k8",
+    "p8",
+    "k1, c6b, k1",
+    "p8",
+    "k8",
+    "p8",
+    "k8",
+    "p8"
+   ],
+   "right_rows": [
+    "k8",
+    "p8",
+    "k1, c6f, k1",
+    "p8",
+    "k8",
+    "p8",
+    "k8",
+    "p8"
+   ],
+   "mistake": "crossed the wrong way",
+   "row": 3,
+   "before": [
+    "right",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "cable-reversed-c6b",
+   "cast_on": 8,
+   "wrong_rows": [
+    "k8",
+    "p8",
+    "k1, c6f, k1",
+    "p8",
+    "k8",
+    "p8",
+    "k8",
+    "p8"
+   ],
+   "right_rows": [
+    "k8",
+    "p8",
+    "k1, c6b, k1",
+    "p8",
+    "k8",
+    "p8",
+    "k8",
+    "p8"
+   ],
+   "mistake": "crossed the wrong way",
+   "row": 3,
+   "before": [
+    "right",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "cable-reversed-under-another",
+   "cast_on": 8,
+   "wrong_rows": [
+    "k8",
+    "p8",
+    "k1, c6b, k1",
+    "p8",
+    "k8",
+    "p8",
+    "k8",
+    "p8",
+    "k1, c6f, k1",
+    "p8",
+    "k8",
+    "p8"
+   ],
+   "right_rows": [
+    "k8",
+    "p8",
+    "k1, c6f, k1",
+    "p8",
+    "k8",
+    "p8",
+    "k8",
+    "p8",
+    "k1, c6f, k1",
+    "p8",
+    "k8",
+    "p8"
+   ],
+   "mistake": "crossed the wrong way",
+   "row": 3,
+   "before": [
+    "right",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "cable-reversed-c4-purl-ground",
+   "cast_on": 8,
+   "wrong_rows": [
+    "p2, k4, p2",
+    "k2, p4, k2",
+    "p2, c4f, p2",
+    "k2, p4, k2",
+    "p2, k4, p2",
+    "k2, p4, k2",
+    "p2, k4, p2",
+    "k2, p4, k2"
+   ],
+   "right_rows": [
+    "p2, k4, p2",
+    "k2, p4, k2",
+    "p2, c4b, p2",
+    "k2, p4, k2",
+    "p2, k4, p2",
+    "k2, p4, k2",
+    "p2, k4, p2",
+    "k2, p4, k2"
+   ],
+   "mistake": "crossed the wrong way",
+   "row": 3,
+   "before": [
+    "right",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "cable-reversed-1-1",
+   "cast_on": 4,
+   "wrong_rows": [
+    "k4",
+    "p4",
+    "k1, 1/1 lc, k1",
+    "p4",
+    "k4",
+    "p4"
+   ],
+   "right_rows": [
+    "k4",
+    "p4",
+    "k1, 1/1 rc, k1",
+    "p4",
+    "k4",
+    "p4"
+   ],
+   "mistake": "crossed the wrong way",
+   "row": 3,
+   "before": [
+    "right",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "cable-not-crossed",
+   "cast_on": 8,
+   "wrong_rows": [
+    "k8",
+    "p8",
+    "k8",
+    "p8",
+    "k8",
+    "p8",
+    "k8",
+    "p8"
+   ],
+   "right_rows": [
+    "k8",
+    "p8",
+    "k1, c6f, k1",
+    "p8",
+    "k8",
+    "p8",
+    "k8",
+    "p8"
+   ],
+   "mistake": "not crossed here",
+   "row": 3,
+   "before": [
+    "right",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "cable-two-rows-early",
+   "cast_on": 8,
+   "wrong_rows": [
+    "k8",
+    "p8",
+    "k1, c6f, k1",
+    "p8",
+    "k8",
+    "p8",
+    "k8",
+    "p8",
+    "k8",
+    "p8"
+   ],
+   "right_rows": [
+    "k8",
+    "p8",
+    "k8",
+    "p8",
+    "k1, c6f, k1",
+    "p8",
+    "k8",
+    "p8",
+    "k8",
+    "p8"
+   ],
+   "mistake": "crossed two rows too early",
+   "row": 5,
+   "before": [
+    "right",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "cable-two-rows-late",
+   "cast_on": 8,
+   "wrong_rows": [
+    "k8",
+    "p8",
+    "k8",
+    "p8",
+    "k1, c6f, k1",
+    "p8",
+    "k8",
+    "p8"
+   ],
+   "right_rows": [
+    "k8",
+    "p8",
+    "k1, c6f, k1",
+    "p8",
+    "k8",
+    "p8",
+    "k8",
+    "p8"
+   ],
+   "mistake": "crossed two rows too late",
+   "row": 3,
+   "before": [
+    "right",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "purl-for-knit",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "p6",
+    "k2, p1, k3",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "right_rows": [
+    "k6",
+    "p6",
+    "k6",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "mistake": "looks like a purl from the front, the pattern has a knit",
+   "row": 3,
+   "before": [
+    "right in one reading",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "knit-for-purl-wrong-side-row",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "p6",
+    "k6",
+    "p3, k1, p2",
+    "k6",
+    "p6"
+   ],
+   "right_rows": [
+    "k6",
+    "p6",
+    "k6",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "mistake": "looks like a purl from the front, the pattern has a knit",
+   "row": 4,
+   "before": [
+    "right in one reading",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "knit-for-purl",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k2, p2, k2",
+    "p2, k2, p2",
+    "k2, k1, p1, k2",
+    "p2, k2, p2",
+    "k2, p2, k2",
+    "p2, k2, p2"
+   ],
+   "right_rows": [
+    "k2, p2, k2",
+    "p2, k2, p2",
+    "k2, p2, k2",
+    "p2, k2, p2",
+    "k2, p2, k2",
+    "p2, k2, p2"
+   ],
+   "mistake": "looks like a knit from the front, the pattern has a purl",
+   "row": 3,
+   "before": [
+    "right in one reading",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "three-purls-for-knits",
+   "cast_on": 7,
+   "wrong_rows": [
+    "k7",
+    "p7",
+    "k2, p3, k2",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "right_rows": [
+    "k7",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "mistake": "looks like a purl from the front, the pattern has a knit",
+   "row": 3,
+   "before": [
+    "right in one reading",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "knits-and-purls-swapped",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k2, p2, k2",
+    "p2, k2, p2",
+    "k1, p1, k1, p1, k2",
+    "p2, k2, p2",
+    "k2, p2, k2",
+    "p2, k2, p2"
+   ],
+   "right_rows": [
+    "k2, p2, k2",
+    "p2, k2, p2",
+    "k2, p2, k2",
+    "p2, k2, p2",
+    "k2, p2, k2",
+    "p2, k2, p2"
+   ],
+   "mistake": "knits and purls look the other way round",
+   "row": 3,
+   "before": [
+    "right in one reading",
+    "right in one reading"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "k2tog-for-ssk",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "p6",
+    "k2, k2tog, yo, k2",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "right_rows": [
+    "k6",
+    "p6",
+    "k2, ssk, yo, k2",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "mistake": "decrease leans the wrong way: the pattern says ssk",
+   "row": 3,
+   "before": [
+    "right",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "ssk-for-k2tog",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "p6",
+    "k2, ssk, yo, k2",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "right_rows": [
+    "k6",
+    "p6",
+    "k2, k2tog, yo, k2",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "mistake": "decrease leans the wrong way: the pattern says k2tog",
+   "row": 3,
+   "before": [
+    "right",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "k3tog-for-cdd",
+   "cast_on": 7,
+   "wrong_rows": [
+    "k7",
+    "p7",
+    "k1, yo, k3tog, yo, k3",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "right_rows": [
+    "k7",
+    "p7",
+    "k1, yo, cdd, yo, k3",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "mistake": "decrease leans the wrong way: the pattern says cdd",
+   "row": 3,
+   "before": [
+    "right in one reading",
+    "right in one reading"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "sssk-for-k3tog",
+   "cast_on": 7,
+   "wrong_rows": [
+    "k7",
+    "p7",
+    "k1, yo, sssk, yo, k3",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "right_rows": [
+    "k7",
+    "p7",
+    "k1, yo, k3tog, yo, k3",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "mistake": "decrease leans the wrong way: the pattern says k3tog",
+   "row": 3,
+   "before": [
+    "right in one reading",
+    "right in one reading"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "worked-not-slipped-yarn-behind",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "p6",
+    "k3, k1, k2",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "right_rows": [
+    "k6",
+    "p6",
+    "k3, sl1, k2",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "mistake": "worked instead of slipped",
+   "row": 3,
+   "before": [
+    "right",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "worked-not-slipped-yarn-in-front",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "p6",
+    "k3, k1, k2",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "right_rows": [
+    "k6",
+    "p6",
+    "k3, sl1 wyif, k2",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "mistake": "worked instead of slipped",
+   "row": 3,
+   "before": [
+    "right",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "slipped-yarn-in-front-not-behind",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "p6",
+    "k3, sl1 wyif, k2",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "right_rows": [
+    "k6",
+    "p6",
+    "k3, sl1, k2",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "mistake": "the yarn passes on the other side",
+   "row": 3,
+   "before": [
+    "right in one reading",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "slipped-yarn-behind-not-in-front",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "p6",
+    "k3, sl1, k2",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "right_rows": [
+    "k6",
+    "p6",
+    "k3, sl1 wyif, k2",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "mistake": "the yarn passes on the other side",
+   "row": 3,
+   "before": [
+    "right in one reading",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "worked-not-slipped-two-rows",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "p6",
+    "k6",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "right_rows": [
+    "k6",
+    "p6",
+    "k3, sl1, k2",
+    "p2, sl1, p3",
+    "k6",
+    "p6"
+   ],
+   "mistake": "worked instead of slipped",
+   "row": 3,
+   "before": [
+    "right",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "yarn-over-missed",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "p6",
+    "k2, k2tog, k2",
+    "p5",
+    "k5",
+    "p5"
+   ],
+   "right_rows": [
+    "k6",
+    "p6",
+    "k2, k2tog, yo, k2",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "mistake": "yarn over missing: the pattern has a hole here",
+   "row": 3,
+   "before": [
+    "wrong",
+    "can't be done"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "yarn-over-missed-stitch-made-elsewhere",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "p6",
+    "k2, k2tog, k2",
+    "p5",
+    "k5, m1",
+    "p6"
+   ],
+   "right_rows": [
+    "k6",
+    "p6",
+    "k2, k2tog, yo, k2",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "mistake": "yarn over missing: the pattern has a hole here",
+   "row": 3,
+   "before": [
+    "wrong",
+    "can't be done"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "extra-yarn-over",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "p6",
+    "k3, yo, k3",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "right_rows": [
+    "k6",
+    "p6",
+    "k6",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "mistake": "accidental yarn over: one stitch more above the hole than below",
+   "row": 3,
+   "before": [
+    "right in one reading",
+    "right in one reading"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "dropped-stitch",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "p6",
+    "k2, drop, k3",
+    "p5",
+    "k5",
+    "p5"
+   ],
+   "right_rows": [
+    "k6",
+    "p6",
+    "k6",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "mistake": "dropped stitch: one stitch fewer above the hole than below",
+   "row": 3,
+   "before": [
+    "right in one reading",
+    "wrong"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "dropped-stitch-with-yarn-over",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "p6",
+    "k2, drop, yo, k3",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "right_rows": [
+    "k6",
+    "p6",
+    "k6",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "mistake": "a hole the pattern does not have: an accidental yarn over or a dropped stitch",
+   "row": 3,
+   "before": [
+    "wrong",
+    "wrong"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "dropped-stitch-ran-down",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "p6",
+    "k6",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "right_rows": [
+    "k6",
+    "p6",
+    "k6",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "mistake": "dropped stitch: one stitch fewer above the hole than below",
+   "row": 3,
+   "before": [
+    "right",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "whole-row-purled",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "p6",
+    "p6",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "right_rows": [
+    "k6",
+    "p6",
+    "k6",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "mistake": "the whole row is not as written",
+   "row": 3,
+   "before": [
+    "right",
+    "right"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "yarn-over-missed-garter",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "k6",
+    "k2, k2tog, k2",
+    "k5",
+    "k5",
+    "k5"
+   ],
+   "right_rows": [
+    "k6",
+    "k6",
+    "k2, k2tog, yo, k2",
+    "k6",
+    "k6",
+    "k6"
+   ],
+   "mistake": "yarn over missing: the pattern has a hole here",
+   "row": 3,
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "dropped-stitch-garter",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "k6",
+    "k2, drop, k3",
+    "k5",
+    "k5",
+    "k5"
+   ],
+   "right_rows": [
+    "k6",
+    "k6",
+    "k6",
+    "k6",
+    "k6",
+    "k6"
+   ],
+   "mistake": "dropped stitch: one stitch fewer above the hole than below",
+   "row": 3,
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "dropped-stitch-wrong-side-row",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "p6",
+    "k6",
+    "p3, drop, p2",
+    "k5",
+    "p5"
+   ],
+   "right_rows": [
+    "k6",
+    "p6",
+    "k6",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "mistake": "dropped stitch: one stitch fewer above the hole than below",
+   "row": 4,
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "purl-in-moss",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k1, p1, k1, p1, k1, p1",
+    "p1, k1, p1, k1, p1, k1",
+    "p1, k1, p1, k1, p1, k1",
+    "k1, p1, k1, p1, k1, p1",
+    "k1, p1, k1, k1, k1, p1",
+    "p1, k1, p1, k1, p1, k1",
+    "p1, k1, p1, k1, p1, k1",
+    "k1, p1, k1, p1, k1, p1"
+   ],
+   "right_rows": [
+    "k1, p1, k1, p1, k1, p1",
+    "p1, k1, p1, k1, p1, k1",
+    "p1, k1, p1, k1, p1, k1",
+    "k1, p1, k1, p1, k1, p1",
+    "k1, p1, k1, p1, k1, p1",
+    "p1, k1, p1, k1, p1, k1",
+    "p1, k1, p1, k1, p1, k1",
+    "k1, p1, k1, p1, k1, p1"
+   ],
+   "mistake": "looks like a knit from the front, the pattern has a purl",
+   "row": 5,
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "sk2p-for-ssksp",
+   "cast_on": 7,
+   "wrong_rows": [
+    "k7",
+    "p7",
+    "k1, yo, sk2p, yo, k3",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "right_rows": [
+    "k7",
+    "p7",
+    "k1, yo, ssksp, yo, k3",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "mistake": "decrease leans the wrong way: the pattern says ssksp",
+   "row": 3,
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "cable-reversed-2-over-1",
+   "cast_on": 7,
+   "wrong_rows": [
+    "k7",
+    "p7",
+    "k2, 1/2 rc, k2",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "right_rows": [
+    "k7",
+    "p7",
+    "k2, 2/1 lc, k2",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "mistake": "crossed the wrong way",
+   "row": 3,
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  }
+ ]
+}

@@ -38,32 +38,38 @@ def smallest(wrong, right, row, over=False):
     """-> (first, n) of the fewest neighbouring stitches in the row below that will do, or None"""
     w = sum(l[1] == row - 1 for l in right['path']); return next(((i, n) for n in range(0 if over else 1, w + 1) for i in range(w - n + 1) if same_but(wrong, right, row, i, n, over)), None)
 
-BACK = 'work them up again, lowest strand first, one strand a row'
-def _crossed(d, K, all_):
+BACK = 'work them up again, lowest strand first, one strand a row, knits (seen from the front) pulled through to the front, purls to the back'
+def _crossed(d, K, all_, straight=0):
     r = (d['row'] - 1) % len(K['face']); own = next(x for x in K['crossed'] if x[0] == r and x[1] == d['first']); i = [(own[1] + q) % K['face'].shape[1] for q in range(own[2])]; m = int((K['arm'][r, i] == 1).sum()); side = {'r': 'right', 'l': 'left'}[own[3]]
-    if all_: return f"take all {own[2]} stitches of the cable off the needle, undo them to below row {all_}, {BACK}, the {m} that go to the {side} in front at row {d['row']}"
-    return f"take only the {m} stitches off the needle that go to the {side} at this crossing, undo them to below row {d['row']}, lay them in front of the other {own[2] - m}, {BACK}; at crossings above, in front or behind as the pattern has it"
+    if all_: return f"take all {own[2]} stitches of the cable off the needle, undo them to below row {all_}, {BACK}: at row {d['row']} the {m} that go to the {side} in front" + (f", at row {straight} straight across" if straight else '')
+    return f"take only the {m} stitch{'es' * (m > 1)} off the needle that {'go' if m > 1 else 'goes'} to the {side} at this crossing, undo them to below row {d['row']}, lay them in front of the other {own[2] - m}, {BACK}; at crossings above, in front or behind as the pattern has it"
 
-COLUMN = 'let the one column above it down to '
-KNIT, PURL = 'for a knit keep the strand behind and pull it through to the front', 'for a purl keep the strand in front and pull it through to the back'
-MISSED = 'stretch the fabric there first: if a hole opens it was only drawn shut. If not, let nothing down that is already worked: lift the strand between the two stitches in that row onto a hook and work it up as a new column, one strand a row; then ease yarn into the hole from the stitches beside it. If a stitch was made elsewhere to keep the count, take that one out'
-EXTRA = 'if the count is one too many, an accidental yarn over: let that one column down to the hole and spread the slack, or sew the hole shut and work two stitches together. If the count is right or one too few, a dropped stitch: catch the free loop at the foot of the hole first'
-DROPPED = 'catch the free loop with a hook before it runs. If the strands above it still lie loose, hook it up through them, one strand a row; if the stitches have closed over it, sew it to a neighbour from behind and make one stitch near the side'
+COLUMN = 'let the one column above it down to '; STRAND = 'lowest strand first, one strand a row'
+KNIT, PURL = 'for a stitch that is a knit seen from the front, keep the strand behind and pull it through to the front', 'for one that is a purl seen from the front, keep the strand in front and pull it through to the back'; HOOK = 'each pulled from behind to the front, or from the front to the back where the stitch should be a purl seen from the front (in garter stitch every other row)'; REST = 'the rows above as the pattern has them'
+TIGHT = 'It comes out tight: ease yarn in from the stitches on both sides'
+MISSED = f"stretch the fabric there first: if a hole opens it was only drawn shut. If not, let nothing down there: lift the strand of that row between the two stitches onto a hook as an open loop, not twisted, and hook it up through the strands between the same two columns in the rows above, {STRAND}, {HOOK}, then onto the needle. {TIGHT}. If a stitch was made elsewhere to keep the count, let that column down first, the made stitch too"
+FREE = f"catch the free loop at the foot of the hole; if a column goes on above the hole, let it down until its yarn over is undone too; then hook the caught loop up through the strands above it, {STRAND}, {HOOK}, then onto the needle"
+EXTRA = f'count the stitches. One too many, an accidental yarn over: let that one column down, the yarn over too, and spread the slack over the stitches beside it. The right number or one too few, a dropped stitch: {FREE}'
+DROPPED = f"{FREE}. Where the stitches beside it have closed up, the strands between them are still there: hook up through those. {TIGHT}. Only if there isn't enough yarn for that: sew the loop to a neighbour from behind and make one stitch near the side; the count is right then, the fabric isn't as written"
 WAYS = (('no hole, but a column ends here', DROPPED), ('yarn over missing', MISSED), ('no hole', MISSED), ('hole where the pattern has none', EXTRA), ('a hole the pattern does not have', EXTRA), ('a hole without a yarn over', EXTRA),
         ('dropped stitch', DROPPED), ('accidental yarn over', EXTRA), ('hole with as many stitches', 'pull the stitch beside it: if it is only large, spread its yarn into the neighbours. A free loop at the foot: let the column down to where the hole starts and hook it up from that loop. Neither: a turn in the middle of a row, sew it shut or rip back'),
-        ('the whole row', 'rip back to below this row; hooking up a whole row takes longer'))
+        ('the whole row', 'rip back to below this row and work the rows again as written; hooking up a whole row takes longer'))
+
+def on_top(name):
+    """The loops of a decrease from the front of the fabric to the back, by where they stood: 'left', 'middle', 'right' as seen from the front. Purled ones are worked from the back, where first and last change places too"""
+    use, _, S = st.ST[name]; at = [{0: 'right', use - 1: 'left'}.get(i, 'middle' if use == 3 else f'{i + 1}th from the right') for i in range(use)]; return [at[::-1][i] for i in S[::-1]] if name in st.PURLS else [at[i] for i in S]
 
 def fix(d, K=None):
     """The mend for one mistake (its dict from cables.faults, chart.mistakes, lace.faults, written.mistakes, faults.look), K: the chart from cables.chart where there is one. -> text, or None where there is nothing to say"""
     w = d['name']
     if w == 'crossed the wrong way' and K: return _crossed(d, K, 0)
-    if w.startswith(('not crossed here', 'crossed two rows')) and K: b = len(K['face']); return _crossed(d, K, (d['row'] - 3) % b + 1 if 'early' in w else d['row'])
-    if w == 'worked instead of slipped': front = K is not None and K['slip'][d['row'] - 1, d['column']] == 2; return COLUMN + f"below row {d['row']}, leave the strand of each row it should be slipped in lying {'in front of' if front else 'behind'} it, hook it up through the next one"
-    if w == 'the yarn passes on the other side': front = K is not None and K['slip'][d['row'] - 1, d['column']] == 2; return COLUMN + f"the slipped stitch, bring it {'behind' if front else 'in front of'} the loose strand and hook it up again"
+    if w.startswith(('not crossed here', 'crossed two rows')) and K: b = len(K['face']); made = (d['row'] - 1 + (-2 if 'early' in w else 2)) % b + 1; return _crossed(d, K, made if 'early' in w else d['row'], made if w.startswith('crossed') else 0)
+    if w == 'worked instead of slipped': front = K is not None and K['slip'][d['row'] - 1, d['column']] == 2; return COLUMN + f"below row {d['row']}, leave the strand of each row it should be slipped in lying {'in front of' if front else 'behind'} it, hook it up from the next strand on, {STRAND}, pulled through to the front (to the back where it should be a purl seen from the front)"
+    if w == 'the yarn passes on the other side': front = K is not None and K['slip'][d['row'] - 1, d['column']] == 2; return COLUMN + f"the slipped stitch, bring it {'behind' if front else 'in front of'} the lowest loose strand, that of row {d['row']}, and leave that one unhooked; hook it up from the next strand on, {STRAND}, pulled through to the front (to the back where it should be a purl seen from the front)"
     if w.startswith('decrease leans the wrong way'):
-        say = w.split('says ')[-1]; top = 'left' if 'k2tog' in say else 'right' if 'ssk' in say or 'skp' in say else None
-        return COLUMN + 'the decrease and undo that too; put its stitches back on the hook with ' + (f'the {top} one on top' if top else 'the one on top that the pattern has there') + ', pull the strand through all of them, and hook the column up'
-    if 'the pattern has a ' in w: n = d.get('many', 1); return (COLUMN if n == 1 else f'let each of these {n} columns down, one at a time, to ') + f"row {d['row']} and hook it up the right way round: " + (KNIT if w.endswith('knit') else PURL)
-    if w.startswith('knits and purls'): return f"let these {d.get('many', 1)} columns down, one at a time, to row {d['row']} and hook each up the other way round, seen from the front: {KNIT}, {PURL}"
+        n = w.split('says ')[-1]; top = on_top(n) if n in st.ST and len(st.ST[n][2]) > 1 else None
+        return COLUMN + 'the decrease and undo that too; put its stitches back on the hook with ' + (f'the {top[0]} one on top' + ''.join(f', then the {q} one' for q in top[1:-1]) + (f', the {top[-1]} one at the back' if len(top) > 2 else '') if top else 'the one on top that the pattern has there') + ', pull the strand through all of them from behind, and hook the column up'
+    if w.startswith('looks like a '): n = d.get('many', 1); return (COLUMN if n == 1 else f'let each of these {n} columns down, one at a time, to ') + f"below row {d['row']}, so that the wrong stitch is undone too, and hook it up again, {STRAND}: {KNIT if w.endswith('knit') else PURL}; {REST}"
+    if w.startswith('knits and purls'): return f"let these {d.get('many', 1)} columns down, one at a time, to below row {d['row']}, so that the wrong stitch is undone too, and hook each up again, {STRAND}, row {d['row']} the other way round, {REST}: {KNIT}, {PURL}"
     if 'a run from a dropped stitch' in w: return DROPPED
     return next((t for k, t in WAYS if w.startswith(k)), None)

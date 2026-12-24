@@ -11,7 +11,7 @@ from fabric3d import LEAN, TALL, DEEP
 from stitches import PURLS, MANY
 
 RHO = .72
-ARM, BAND = 2.2 * DEEP, (.24, .26)                                # how far in front of or behind the fabric half a cable passes, and over which part of its loops
+ARM, BAND = 2.2 * DEEP, (.2, .2)                                 # how far in front of or behind the fabric half a cable passes, and over which part of its loops: any longer and a loop leaves the one it is held by, all in front of it or all behind (.24, .26 did, one_strand() can't see that)
 PAST, ASIDE = .4, .6                                             # how far in front of or behind a slipped stitch the yarn passes, and how far to each side of its middle
 RISE = .2                                                        # how far along a decrease comes through to its own face; a plain loop does so at .125
 HEAD, START = .45, .4                                            # how far apart in depth loops held together lie, and how far below the middle that begins
@@ -72,6 +72,7 @@ def string(f, N=None, n=24, even=False):
         q = np.maximum(y, 0)
         if l in order and len(f['through'][kid[l]]) > 1: q = np.clip((y + LOW[len(f['through'][kid[l]]) > 2]) / .5, 0, 1); q = CLOSE[len(f['through'][kid[l]]) > 2] * q * q * (3 - 2 * q)          # heads held together close up below the place where they are held
         c = N[i] + np.where(y[:, None] < 0, y[:, None] * low, np.c_[q * high[0], y * high[1]]); g = 1 if f['face'].get(l, 'knit') != 'purl' else -1; h = 1 if l not in kid or f['face'][kid[l]] != 'purl' else -1
+        if l in f.get('off', ()): c[:, 1] = N[i][1] + np.where(y < 0, y * low[1], y * .1)          # a dropped loop shrinks back; else what is worked above it seems to be pulled through it
         if even: r = np.clip((y + .1) / .22, 0, 1); c[:, 0] = N[i][0] + high[0] * (1 if l not in kid or len(f['through'][kid[l]]) < 2 else .98) * r * r * (3 - 2 * r)
         tied = bool(mate) and l in kid and all(kid.get(m) == kid[l] for m in mate[1])
         if mate: r = np.clip((.12 - y) / .17, 0, 1); c[:, 0] -= low[0] * r * r * (3 - 2 * r)        # brought together before the head they come out over

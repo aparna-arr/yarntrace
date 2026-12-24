@@ -32,6 +32,12 @@ def test_right_cable_and_a_wrong_crossing():
     M, H, W = drawn(K, wrong=2); R = cb.among([M], H, W, {'f': ROPE})[0][2]; D = cb.mistakes(R); assert len(D) == 1 and abs(-D[0]['at'][1] + H - (2 * 6 + 4.5) * .72 * 40) < 40 and D[0]['row'] == 5
     S, none = cb.faults(dict(R, sure=False), H, W); assert none is None and [round(x['at'][1] - D[0]['at'][1], -2) for x in cb.doubtful(S)] == [0]          # not sure: only a place to look at
 
+def test_a_cable_that_is_not_there():
+    """Two cables asked for alone, only one of them in the photo: the one that lies well must not carry the other"""
+    two = ['p2, c6f, p2, c6f'] + ['k2, p6, k2, p6', 'p2, k6, p2, k6'] * 2 + ['k2, p6, k2, p6']; one = ['p2, c6f, p8'] + ['k8, p6, k2', 'p2, k6, p8'] * 2 + ['k8, p6, k2']
+    for rows, there in ((two, [True, True]), (one, [True, False])):
+        M, H, W = drawn(cb.chart(rows)); R = cb.among([M], H, W, {'two': two})[0][2]; S, D = cb.faults(dict(R, sure=True), H, W); assert sorted(f >= cb.THERE for *_, f in cb.ropes(S)) == sorted(there) and (D is None) == (not all(there)), cb.ropes(S)
+
 HALF = ['k1, sl1 wyif', 'p2', 'sl1 wyif, k1', 'p2']
 
 def test_where_the_yarn_passes_a_slipped_stitch():

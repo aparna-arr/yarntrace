@@ -16,6 +16,7 @@ SQUASH = .6                                                      # how much lowe
 NEAR = 6                                                         # rows before and after a crossing that may show it
 SPREAD, TURN = .25, np.radians(20)                                # stitches in a cable lie less evenly than in plain fabric: how far off its place, how far turned a mark may be
 MISPLACED, FORGOTTEN = 8., 12.                                                   # nats for a crossing to be wrong, forgotten, early or late: sound ones reached 6.6 (9 for forgotten), real wrong ones 18 to 23
+THERE = 1.                                                      # how well each cable has to fit, 1 as the build itself would: right ones 1.1 to 2.3, ones that aren't there -.1 to .9
 LOOK = 4.                                                        # nats for a crossing to be worth a look where the pattern isn't sure
 TOLD, CLEAR, WRONG = 100., 30., 5.                               # nats: for the pattern over marks strewn at random; by which it, or its place, has to lead the next; by which a crossing has to look the other way round (74 sound ones on four photos: the worst had 1.8)
 PLAIN = (['k2', 'p2'], ['p2', 'k2'])
@@ -329,11 +330,19 @@ def eyelets(R, H, W, any_place=False):
     inside = lambda p: len(set(np.sign((at - p)[far(p)[:6]]).astype(int).ravel().tolist()) - {0}) == 2 and all(np.ptp(np.sign((at - p)[far(p)[:6], n])) > 0 for n in (0, 1))
     return out + [dict(what='extra', at=h[j] * [1, -1], row=0, off=float(D[:, j].min())) for j in np.flatnonzero(D.min(0) > 1.5) if good(far(h[j])[:4]) and inside(h[j])]
 
+def ropes(S):
+    """Is every cable of the pattern there? How well the marks about each fit, 1 as the build itself would. Cables that touch count as one. -> [(first column, last column, fit)]"""
+    K, T = S['chart'], S['table']; a = K['face'].shape[1]; C = np.flatnonzero(K['arm'].any(0)); groups = np.split(C, np.flatnonzero(np.diff(C) > 1) + 1) if len(C) else []; X, wide, _ = layout(K, *S['build'][:2]); L = T['log'][:NA]; _, ny, nx = L.shape
+    rows = np.arange(ny) * len(X) // ny; near = np.abs(((np.arange(nx) + .5) * wide / nx - X[rows][:, :, None] + wide / 2) % wide - wide / 2).argmin(1); uv, at = _each(T, _marks(S), S['c'], S['a']); on = ~np.isnan(S['a']); v = at(); mine = near[(uv[:, 1] % T['high'] / T['high'] * ny).astype(int) % ny, (uv[:, 0] % wide / wide * nx).astype(int) % nx]; out = []
+    for g in groups:
+        k, q = on & np.isin(mine, g), np.isin(near, g); p = np.exp(L[:, q]); out.append((int(g[0]), int(g[-1]), float((v * S['w'])[k].sum() / max(S['w'][k].sum(), 1e-9) / ((p * L[:, q]).sum() / p.sum()))))
+    return out
+
 def faults(R, H, W):
     """All mistakes that are looked for, R from among(), laid as one sheet first (sheet.cloth). -> (R on the sheet, [dict(at (x, y), row, name, nats)] clearest first); None in place of the list if the place isn't sure"""
     import sheet
     S = sheet.cloth(R, H, W)
-    if not R['sure']: return S, None
+    if not R['sure'] or any(f < THERE for *_, f in ropes(S)): S['sure'] = False; return S, None          # one cable that lies well can carry another that isn't there
     out = [dict(at=x['at'], row=x['row'], name='crossed the wrong way', nats=-x['nats']) for x in crossings(S) if x['nats'] < -MISPLACED]; taken = [x['at'] for x in out]
     for x in misplaced(S):
         w = min(x['nats'], key=x['nats'].get); v = -x['nats'][w]
@@ -383,6 +392,8 @@ if __name__ == '__main__':                                       # python3 cable
     im = cv2.imread(sys.argv[2]); t = sys.argv[4]; rows = [r.strip() for r in t.removeprefix('round:').split('/')]; rows = st.flat(rows) if t.startswith('round:') else rows; O = which(eval_legs.load(sys.argv[1]), im, {'yours': rows})
     if not O: sys.exit("can't tell: too few stitches found")
     R, D = faults(O[0][2], *im.shape[:2]); R['cross'], R['slip'] = crossings(R), []; print('laid;', 'sure' if R['sure'] else 'not sure: it fits badly, or it could lie elsewhere as well')
+    for q in ropes(R):
+        if q[2] < THERE: print(f'the cable in columns {q[0] + 1} to {q[1] + 1} of the repeat, from the left, is not seen')
     if R['cross']: print(len(R['cross']), 'crossings,', sum(x['nats'] > WRONG for x in R['cross']), 'surely as written,', sum(abs(x['nats']) <= WRONG for x in R['cross']), 'too close to call which group is in front')
     v = draw(im, R, rows); z = v.shape[0] / im.shape[0]
     for x in D or []: print(x['at'].round().astype(int).tolist(), f"row {x['row']}:", x['name'], f"({x['nats']:.0f} nats)" if x['nats'] else ''); cv2.circle(v, tuple((x['at'] * z).astype(int).tolist()), int(.9 * R['P'] * z), (0, 0, 255), 3, cv2.LINE_AA)

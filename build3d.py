@@ -11,7 +11,7 @@ from fabric3d import LEAN, TALL, DEEP
 from stitches import PURLS, MANY
 
 RHO = .72
-ARM, BAND = 2.2 * DEEP, (.2, .2)                                 # how far in front of or behind the fabric half a cable passes, and over which part of its loops: any longer and a loop leaves the one it is held by, all in front of it or all behind (.24, .26 did, one_strand() can't see that)
+ARM, BAND = 2.2 * DEEP, (.17, .2)                                # how far in front of or behind the fabric half a cable passes, and over which part of its loops: any longer and a loop leaves the one it is held by, all in front of it or all behind (.24, .26 did, one_strand() can't see that)
 PAST, ASIDE = .4, .6                                             # how far in front of or behind a slipped stitch the yarn passes, and how far to each side of its middle
 RISE = .2                                                        # how far along a decrease comes through to its own face; a plain loop does so at .125
 HEAD, START = .45, .4                                            # how far apart in depth loops held together lie, and how far below the middle that begins
@@ -63,8 +63,9 @@ def string(f, N=None, n=24, even=False):
     ring = {}                                                    # loops a slipped stitch was lifted over: its head lies round all of them
     for l, a in f.get('inside', {}).items(): ring.setdefault(a, []).append(l)
     group |= ring; n = 4 * n if even else n                          # close turns there
-    arm = {}                                                     # cables: loops that change places before they are worked again. The front half passes in front of the other as a whole
-    for _, a, b, where in f.get('crossed', []): arm |= {l: 1. if where == 'front' else -1. for l in a} | {l: -1. if where == 'front' else 1. for l in b}
+    arm = {}                                                     # cables: loops that change places before they are worked again. The front half passes in front of the other as a whole, a middle that stays behind both
+    for _, a, b, where in f.get('crossed', []):
+        for l, w in [(l, 1.) for l in a] + [(l, -1.) for l in b]: arm[l] = arm.get(l, 0.) + (w if where == 'front' else -w)
     s = np.linspace(.07, .93, n); u, y = s + LEAN * np.sin(4 * np.pi * s) - .5, -TALL / 2 * np.cos(2 * np.pi * s); d = -np.cos(4 * np.pi * s); body = []
     for i, l in enumerate(L):
         S = f['through'][l]; low = N[i] - np.mean([N[no[a]] for a in S], 0) if S else .8 * up; high = np.mean([N[no[k]] for k in group.get(l, [kid[l]])], 0) - N[i] if l in kid else up; mate = next((m for m in ((a, group[a]) for a in ([f['around'][l]] if l[0] == 'wrap' else S[:1])) if len(m[1]) > 1), None) if l[0] == 'wrap' or l[0] in MANY else None

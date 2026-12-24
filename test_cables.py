@@ -5,8 +5,8 @@ ROPE = ['p3, k6, p3', 'k3, p6, k3'] * 2 + ['p3, c6f, p3', 'k3, p6, k3']
 other = lambda R: [r.replace('c6f', 'c6b') for r in R]
 
 def test_which_group_goes_where():
-    assert st.cross('c4f') == (2, 2, True, ['k'] * 4) and st.cross('k2') is None
-    assert st.cross('2/1 lpc') == (2, 1, True, ['p', 'k', 'k'])  # the two in front are taken aside, the one behind is purled first
+    assert st.cross('c4f') == (2, 2, True, ['k'] * 4, 0, False) and st.cross('k2') is None
+    assert st.cross('2/1 lpc') == (2, 1, True, ['p', 'k', 'k'], 0, False)  # the two in front are taken aside, the one behind is purled first
     assert st.cross('2/1 rpc') == (1, 2, False, ['k', 'k', 'p'])
     K = cb.chart(ROPE); assert K['crossed'] == [(4, 3, 6, 'l')] and cb.chart(other(ROPE))['crossed'] == [(4, 3, 6, 'r')]
     assert K['step'][4].tolist() == [0] * 3 + [-3] * 3 + [3] * 3 + [0] * 3 and K['arm'][4].tolist() == [0] * 3 + [1] * 3 + [-1] * 3 + [0] * 3          # held in front it goes to the left

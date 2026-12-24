@@ -42,7 +42,8 @@ BACK = 'work them up again, lowest strand first, one strand a row, knits (seen f
 def _crossed(d, K, all_, straight=0):
     r = (d['row'] - 1) % len(K['face']); own = next(x for x in K['crossed'] if x[0] == r and x[1] == d['first']); i = [(own[1] + q) % K['face'].shape[1] for q in range(own[2])]; m = int((K['arm'][r, i] == 1).sum()); side = {'r': 'right', 'l': 'left'}[own[3]]
     if all_: return f"take all {own[2]} stitches of the cable off the needle, undo them to below row {all_}, {BACK}: at row {d['row']} the {m} that go to the {side} in front" + (f", at row {straight} straight across" if straight else '')
-    return f"take only the {m} stitch{'es' * (m > 1)} off the needle that {'go' if m > 1 else 'goes'} to the {side} at this crossing, undo them to below row {d['row']}, lay them in front of the other {own[2] - m}, {BACK}; at crossings above, in front or behind as the pattern has it"
+    n = int((K['arm'][r, i] == 2).sum()); lay = f'lay them in front of the other {own[2] - m}' if not n else f'lay them in front of the {own[2] - m - n} that go the other way but behind the {n} in the middle'
+    return f"take only the {m} stitch{'es' * (m > 1)} off the needle that {'go' if m > 1 else 'goes'} to the {side} at this crossing, undo them to below row {d['row']}, {lay}, {BACK}; at crossings above, in front or behind as the pattern has it"
 
 COLUMN = 'let the one column above it down to '; STRAND = 'lowest strand first, one strand a row'
 KNIT, PURL = 'for a stitch that is a knit seen from the front, keep the strand behind and pull it through to the front', 'for one that is a purl seen from the front, keep the strand in front and pull it through to the back'; HOOK = 'each pulled from behind to the front, or from the front to the back where the stitch should be a purl seen from the front (in garter stitch every other row)'; REST = 'the rows above as the pattern has them'

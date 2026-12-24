@@ -769,3 +769,11 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Now 1 of 3 sure. The other two fit too poorly (1.08 and .75, `FIT` asks 1.2): small or blurred stitches.
 - The sure one showed 4 false hole mistakes: its cables pull 38 in 100 yarn overs shut. So a single one without a hole is only a mistake where at most a quarter of the others lack theirs (`SHUT`), an extra hole only where at most 1 in 10 lies off (`LOOSE`). Sound photos: .04 to .17 and 0 to .04. Limits set on these photos.
 - Known photos: the 9 right patterns that were sure stay so, no wrong one new, the 3 real wrong crossings found, nothing false in the 3 new ones. (One wrong pattern still passes `among`, stopped by `ropes`, as before.)
+
+## 2026-12-24: cables of three parts
+
+- '2/1/2 rc' (also lc, rpc, lpc, any sizes): the outer groups change places, the middle stays, behind both; '2/1f/2 rc': the middle in front of both. In the string, the photo tables and the check for a wrong crossing (the outer groups swapped, the middle as it is). A purled middle in front is not known: the build drew it wrong.
+- `BAND` is (.17, .2) now, so that a purled middle is held too; the 36 two-part pieces still are.
+- The swatch left out of the blind test for this (silvana-tim.blogspot.com 2016/02, #368, fluffy yarn, about 28 pixels a stitch), run once, used up: "not sure", nothing named, and rightly so: fit .69, the wrong version with the middle behind leads the right one by 29 nats. The crossings lie on the right columns and lean the right way at 13 of 15. The two holes seen of about 40 yarn overs: the ground is as light as the yarn.
+- Slipped-stitch photos (11) against 21 patterns after judging the place on the sheet: no pattern newly passes as sure, the known ones stay.
+- Mend for one crossed the wrong way: the group in front alone, as with two parts; with the middle in front it goes behind the middle. Checked by `same_but` only, not yet carried out on the 3D string by the two checkers.

@@ -37,3 +37,8 @@ def test_mends_that_failed_on_the_3d_string():
     assert 'below row 3' in fx.fix(dict(name='looks like a purl from the front, the pattern has a knit', row=3))
     for n, o in (('ssk', 'right left'), ('k2tog', 'left right'), ('cdd', 'middle right left'), ('k3tog', 'left middle right'), ('sk2p', 'right left middle'), ('p2tog', 'left right'), ('ssp', 'right left'), ('p3tog', 'left middle right')): assert fx.on_top(n) == o.split(), n
     K = cb.chart(['k1, c6f, k1', 'p8', 'k8', 'p8']); assert 'below row 1' in (t := fx.fix(dict(name='crossed two rows too late', row=1, first=1), K)) and 'at row 3 straight across' in t
+
+def test_cables_of_three_parts():
+    for c, w in (('2/1/2 rc', '2/1/2 lc'), ('2/1f/2 lc', '2/1f/2 rc')):
+        wrong, right = pair(['k7', 'p7', f'k1, {c}, k1', 'p7'], {2: f'k1, {w}, k1'}, 7); assert fx.same_but(wrong, right, 2, 1, 2) and fx.same_but(wrong, right, 2, 4, 2) and not fx.same_but(wrong, right, 2, 1, 1), c          # either outer group, the middle stays
+    d = dict(name='crossed the wrong way', row=1, first=1); assert 'in front of the other 3' in fx.fix(d, cb.chart(['k1, 2/1/2 rc, k1', 'p7'])) and 'behind the 1 in the middle' in fx.fix(d, cb.chart(['k1, 2/1f/2 rc, k1', 'p7']))

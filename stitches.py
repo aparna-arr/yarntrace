@@ -29,13 +29,14 @@ PURLS = {'p', 'p2tog', 'ssp', 'p3tog'} | {f'p{n}tog' for n in range(4, 12)}
 MANY = {'kyok', 'm5', 'm7', 'm9'}                                  # worked as a purl
 
 def cross(s):
-    """A cable: 'c4f' = 2 loops held in front while the next 2 are knit; '2/1 rpc' = 2 knit stitches pass to the right in front of 1, which is purled; lc, rc, lpc, rpc as in charts; 'c4fp': all of it purled, a cable crossed on a wrong side row. As seen from the side being worked. -> loops taken aside first, loops worked before them, are the first ones in front, stitches made in order; None if it is no cable"""
-    if m := re.fullmatch(r'c(\d+)([fb])(p?)', s): a = int(m[1]); return a // 2, a - a // 2, m[2] == 'f', ['p' if m[3] else 'k'] * a
-    if m := re.fullmatch(r'(\d+)/(\d+) ?([rl])(p?)c', s): f, h = int(m[1]), int(m[2]); under = ['p' if m[4] else 'k'] * h; return (f, h, True, under + ['k'] * f) if m[3] == 'l' else (h, f, False, ['k'] * f + under)
+    """A cable: 'c4f' = 2 loops held in front while the next 2 are knit; '2/1 rpc' = 2 knit stitches pass to the right in front of 1, which is purled; lc, rc, lpc, rpc as in charts; 'c4fp': all of it purled, a cable crossed on a wrong side row. '2/1/2 rc', '2/1/2 lpc': three parts, the middle one stays where it is, behind both others, and is purled in rpc, lpc; '2/1f/2 rc': in front of both. As seen from the side being worked. -> loops taken aside first, loops worked before them, are the first ones in front, stitches made in order, loops that stay in the middle, are those in front; None if it is no cable"""
+    if m := re.fullmatch(r'c(\d+)([fb])(p?)', s): a = int(m[1]); return a // 2, a - a // 2, m[2] == 'f', ['p' if m[3] else 'k'] * a, 0, False
+    if m := re.fullmatch(r'(\d+)/(\d+) ?([rl])(p?)c', s): f, h = int(m[1]), int(m[2]); under = ['p' if m[4] else 'k'] * h; return (f, h, True, under + ['k'] * f) + (0, False) if m[3] == 'l' else (h, f, False, ['k'] * f + under, 0, False)
+    if (m := re.fullmatch(r'(\d+)/(\d+)(f?)/(\d+) ?([rl])(p?)c', s)) and not (m[3] and m[6]): f, n, h = int(m[1]), int(m[2]), int(m[4]); mid = ['p' if m[6] else 'k'] * n; return (f, h, True, ['k'] * h + mid + ['k'] * f, n, bool(m[3])) if m[5] == 'l' else (h, f, False, ['k'] * f + mid + ['k'] * h, n, bool(m[3]))
 
 def uses(s):
     """Loops a stitch or cable takes up"""
-    x = cross(s); return x[0] + x[1] if x else ST[s][0]
+    x = cross(s); return x[0] + x[1] + x[4] if x else ST[s][0]
 
 def parse(text):
     """'k2, (yo, ssk) x3, c4f' -> list of stitches. Cables: see cross()."""
@@ -73,8 +74,8 @@ def knit(cast_on, rows):
         short = row[-1] == 'turn'
         for s in row[:-1] if short else row:
             if x := cross(s):                                    # the groups change places, then they are worked
-                h, a = x[0], x[0] + x[1]; grp = left[:a]; assert len(grp) == a, f'row {r}: too few stitches for {s}'
-                left[:a] = grp[h:] + grp[:h]; crossed.append((r, grp[:h], grp[h:], 'front' if x[2] == (r % 2 == 0) else 'back'))          # front as seen from the right side
+                h, mid = x[0], x[4]; a = h + mid + x[1]; grp = left[:a]; assert len(grp) == a, f'row {r}: too few stitches for {s}'
+                A, M, B = grp[:h], grp[h:h + mid], grp[h + mid:]; left[:a] = B + M + A; crossed.append((r, A, B, 'front' if x[2] == (r % 2 == 0) else 'back')); crossed += [(r, q, M, 'front' if (r % 2 == 0) != x[5] else 'back') for q in (A, B) if M]          # front as seen from the right side
                 for q in x[3]: make(q, [left.pop(0)])
                 continue
             use, new, stack = ST[s]

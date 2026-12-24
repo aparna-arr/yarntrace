@@ -68,3 +68,13 @@ def test_both_halves_of_a_cable_are_held():
         for l in L:
             for s in f['through'][l]: assert H[no[l], no[s]] == f['face'][l], (c, l, s)
     f = st.knit(6, P(6) + ['k2, drop, yo, k3', 'p6', 'k6', 'p6']); X, T, _ = b3.string(f); L = f['path']; off = L.index(f['off'][0]); H = f3.held(f3.crossings(X, T), lambda p: int(T[int(p)])); assert not any(j == off and v in ('knit', 'purl') for (_, j), v in H.items())          # nothing is pulled through a dropped loop
+
+def test_cables_of_three_parts():
+    import build3d as b3, cables as cb
+    P = lambda n: [f'k{n}', f'p{n}']
+    for c, a in (('2/1/2 rc', 5), ('2/1/2 lpc', 5), ('2/1f/2 rc', 5), ('3/1/3 lc', 7)):
+        f = st.knit(a + 2, P(a + 2) + [f'k1, {c}, k1', f'p{a + 2}'] + P(a + 2)); X, T, _ = b3.string(f); C = f3.crossings(X, T); H = f3.held(C, lambda p: int(T[int(p)])); L = f['path']; no = {l: i for i, l in enumerate(L)}; assert f3.one_strand(X, C)
+        for l in L:
+            for s in f['through'][l]: assert H[no[l], no[s]] == f['face'][l], (c, l, s)
+        K = cb.chart([f'k1, {c}, k1', f'p{a + 2}']); w = a // 2; assert K['step'][0].tolist() == [0] + [-w - 1] * w + [0] + [w + 1] * w + [0] and abs(K['arm'][0, 1 + w]) == 2
+        R = cb.flip(K, 0); assert (R['arm'][0] * K['arm'][0] == [0] + [-1] * w + [4] + [-1] * w + [0]).all() and R['crossed'][0][3] != K['crossed'][0][3]          # crossed the wrong way: the outer groups, the middle stays

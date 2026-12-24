@@ -35,7 +35,7 @@ ROLL = .8                                                        # how much of a
 LOOKS = [[(w, px, (py + .5) % 1 if f == 0 else py + (.5 if py > .6 else -.5), pa) for w, px, py, pa in tx.MARKS[f]] for f in (0, 1)]
 
 def chart(rows):
-    """rows: one repeat, right side row first; knits, purls, slipped stitches (sl1, sl1 wyif), crosses (stitches.cross), and yarn overs with as many decreases in the same row, '2| ...' as in chart.moved. -> face (rows, columns): 1 = purl as seen from the front, columns left to right; step: how many columns each stitch lies right of the one it is worked into; arm: 1 in front, -1 behind, 0 not crossed there; slip: 1 slipped with the yarn behind, 2 with the yarn in front; crossed: [(row, leftmost column, stitches, 'r' or 'l': where the front group goes)]; over: 1 at a yarn over; behind: {(row, column): steps of the loops behind the front one in a decrease}"""
+    """rows: one repeat, right side row first; knits, purls, slipped stitches (sl1, sl1 wyif), crosses (stitches.cross), and yarn overs with as many decreases in the same row, '2| ...' as in chart.moved. -> face (rows, columns): 1 = purl as seen from the front, columns left to right; step: how many columns each stitch lies right of the one it is worked into; arm: 1 in front, -1 behind, -2 or 2 the middle of three parts, behind or in front of both, 0 not crossed there; slip: 1 slipped with the yarn behind, 2 with the yarn in front; crossed: [(row, leftmost column, stitches, 'r' or 'l': where the front group goes)]; over: 1 at a yarn over; behind: {(row, column): steps of the loops behind the front one in a decrease}"""
     from chart import moved
     P = [moved(r) for r in rows]; W = [sum(st.uses(s) for s in st.parse(t)) for _, t in P]; a, b = W[0], len(P); assert len(set(W)) == 1 and b % 2 == 0, f'rows of one length, an even number of them: {W}'
     assert all(sum(st.uses(s) if st.cross(s) or s[:2] == 'sl' else st.ST[s][1] for s in st.parse(t)) == a for _, t in P), 'as many yarn overs as decreases in every row'
@@ -45,8 +45,8 @@ def chart(rows):
         put = (lambda q: q % a) if r % 2 else (lambda q: (a - 1 - q) % a); way = 1 if r % 2 else -1
         for s in st.parse(t):
             if x := st.cross(s):
-                first, second, front, faces = x; front = front == (r % 2 == 0); n = first + second          # the first group taken aside, the second worked before it
-                for q in range(n): k = r, put(i + q); own = q >= second; face[k] = (faces[q] == 'p') != (r % 2 == 1); step[k] = way * (second if own else -first); arm[k] = 1 if own == front else -1
+                first, second, front, faces, mid, over_ = x; assert not mid or r % 2 == 0, 'three parts only on right side rows'; front = front == (r % 2 == 0); n = first + mid + second          # the first group taken aside, the second worked before it
+                for q in range(n): k = r, put(i + q); own = q >= second + mid; face[k] = (faces[q] == 'p') != (r % 2 == 1); still = second <= q < second + mid; step[k] = way * (second - first if still else second + mid if own else -first - mid); arm[k] = (2 if over_ else -2) if still else 1 if own == front else -1
                 crossed.append((r, min(i, i + n - 1) % a if r % 2 else put(i + n - 1), n, 'l' if (front == (r % 2 == 0)) else 'r'))
             elif s in ('sl', 'slf', 'slb'): slip[r, put(i)] = 1 if s == 'sl' or (s == 'slf') != (r % 2 == 0) else 2
             else:
@@ -73,7 +73,7 @@ def layout(K, ease=1., tight=.6):
     gap = np.array([[tight if (way[r, c] != way[r, (c + 1) % a]).any() and (not open_.any() or meet(r, c) or meet(r, (c + 1) % a)) else 1. for c in range(a)] for r in range(b)]); wide = float(gap.sum(1).mean()); gap += (wide - gap.sum(1, keepdims=True)) / a
     even = np.c_[np.zeros(b), np.cumsum(gap, 1)[:, :-1]]; even -= (even - np.arange(a) * wide / a).mean(1, keepdims=True)
     for r, c in np.ndindex(b, a):
-        for i, w, d in zip(n, g, way[r, c]): q, m = divmod(c + d, a); X[r, c] += w * (even[(r + i) % b, m] + q * wide); z[r, c] += arm[(r + i) % b, m] * np.exp(-abs(i - 1 - (i > 1) * .5) / 1.2)
+        for i, w, d in zip(n, g, way[r, c]): q, m = divmod(c + d, a); X[r, c] += w * (even[(r + i) % b, m] + q * wide); z[r, c] += np.clip(arm[(r + i) % b, m], -1, 1) * np.exp(-abs(i - 1 - (i > 1) * .5) / 1.2)
     return X, wide, z - .3 * (K['face'] == 1)
 
 def rows_high(K, sink=1.):
@@ -199,7 +199,7 @@ def again(R, K):
 
 def flip(K, n):
     """The same stitches with crossing n of the repeat the wrong way: the other group in front"""
-    r, c, m, to = K['crossed'][n]; arm = K['arm'].copy(); i = np.arange(c, c + m) % arm.shape[1]; arm[r, i] *= -1; X = list(K['crossed']); X[n] = r, c, m, 'l' if to == 'r' else 'r'; return dict(K, arm=arm, crossed=X)
+    r, c, m, to = K['crossed'][n]; arm = K['arm'].copy(); i = np.arange(c, c + m) % arm.shape[1]; arm[r, i] *= np.where(np.abs(arm[r, i]) == 1, -1, 1); X = list(K['crossed']); X[n] = r, c, m, 'l' if to == 'r' else 'r'; return dict(K, arm=arm, crossed=X)
 
 def _marks(R):
     """The grid each mark is read by: the nearest patch that explains its marks"""

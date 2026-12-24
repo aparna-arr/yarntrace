@@ -16,6 +16,7 @@ SQUASH = .6                                                      # how much lowe
 NEAR = 6                                                         # rows before and after a crossing that may show it
 SPREAD, TURN = .25, np.radians(20)                                # stitches in a cable lie less evenly than in plain fabric: how far off its place, how far turned a mark may be
 MISPLACED, FORGOTTEN = 8., 12.                                                   # nats for a crossing to be wrong, forgotten, early or late: sound ones reached 6.6 (9 for forgotten), real wrong ones 18 to 23
+LOOK = 4.                                                        # nats for a crossing to be worth a look where the pattern isn't sure
 TOLD, CLEAR, WRONG = 100., 30., 5.                               # nats: for the pattern over marks strewn at random; by which it, or its place, has to lead the next; by which a crossing has to look the other way round (74 sound ones on four photos: the worst had 1.8)
 PLAIN = (['k2', 'p2'], ['p2', 'k2'])
 SHAPE = .4                                                       # rows may look higher or lower than the build has them by this much (log): one mesh of slipped stitches laid as another needs stitches of a shape no yarn makes. Not asked of cables, which draw in
@@ -342,6 +343,10 @@ def faults(R, H, W):
         if x[w] < -WRONG: out.append(dict(at=x['at'], row=x['row'], name='worked instead of slipped' if w == 'worked' else 'the yarn passes on the other side', nats=-x[w]))
     out.sort(key=lambda x: -x['nats']); return S, out + [dict(at=x['at'], row=x['row'], name='no hole at a yarn over' if x['what'] == 'missing' else 'a hole without a yarn over', nats=0.) for x in eyelets(dict(S, sure=True), H, W) or []]
 
+def doubtful(S):
+    """Crossings that look the wrong way round rather than as written, for a sheet from faults() where nothing can be named: places to look at, not mistakes"""
+    return sorted((x for x in crossings(S) if x['nats'] < -LOOK), key=lambda x: x['nats'])
+
 def piece(rows, u, v):
     """u x v repeats as stitches.knit gives them, for rows as in chart(); a repeat that starts later leaves plain stitches at the edges"""
     from chart import moved
@@ -381,5 +386,7 @@ if __name__ == '__main__':                                       # python3 cable
     if R['cross']: print(len(R['cross']), 'crossings,', sum(x['nats'] > WRONG for x in R['cross']), 'surely as written,', sum(abs(x['nats']) <= WRONG for x in R['cross']), 'too close to call which group is in front')
     v = draw(im, R, rows); z = v.shape[0] / im.shape[0]
     for x in D or []: print(x['at'].round().astype(int).tolist(), f"row {x['row']}:", x['name'], f"({x['nats']:.0f} nats)" if x['nats'] else ''); cv2.circle(v, tuple((x['at'] * z).astype(int).tolist()), int(.9 * R['P'] * z), (0, 0, 255), 3, cv2.LINE_AA)
+    if D is None:
+        for x in doubtful(R): print(x['at'].round().astype(int).tolist(), f"row {x['row']}: worth a look, it leans towards the wrong crossing ({-x['nats']:.0f} nats)")
     print("mistakes: can't tell" if D is None else f'{len(D)} mistakes')
     cv2.imwrite(sys.argv[3], v)

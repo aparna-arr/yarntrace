@@ -689,3 +689,19 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Holes: limit for a missing one now 1.1 stitches (`OFF`); sure photo 0 false, 18 of 27 closed ones found. Giving each hole to one yarn over only was worse: ladder holes in shadow then left false gaps. (22 of 27 in the last section: on patches, limit 1.)
 - Slipped stitches: the same as on the patches (right sign 84 to 100%), 0 false on 5 photos; one forgotten slip stays too close to call.
 - No real photo of a forgotten, early or late crossing was looked for.
+
+## 2026-12-24: blind test on real wrong crossings
+
+- Photo pair, link only, used up: paknitwit.blogspot.com 2007/04 "Inside the Sweater ER". A swatch with two plaits and the same wrong crossing in both; then with one of them mended, the page doesn't say which. No rows there: a plait of 6 stitches was seen by eye, the program chose stitches between, ground and rows between crossings from 24 ways (5 garter stitches, 8 rows).
+- Run once, code untouched, laid as one sheet:
+
+| photo | wrong crossings | sound ones | named |
+|---|---|---|---|
+| before | 2 of 2 lean wrong (5 and 7 nats) | 17 of 18 as written, the 18th is cut by the edge | nothing: "not sure" |
+| after | the one left leans wrong (6 nats), the mended one as written (11): the left plait was mended, as seen by eye | 16 of 17 inside as written; one 9 nats wrong; one more at the edge, 1 nat | nothing: "not sure" |
+
+- So the place of a wrong crossing is pointed to, but it can't be told surely from a sound one here.
+- Why the fit is poor (.77 and .92, `FIT` asks 1.2): the cable columns are explained as well as they should be, the fluffy garter ground isn't, its marks lie nearly at random. Tried: hiding the knit rows between purl rows (`texture.MARKS[2]`): no gain, second photo worse. Fit measured on the whole sheet, or on the cable columns only: right patterns 1.1 to 2.3, wrong ones up to 1.5; no limit parts them. Taken back, the limit stays.
+- New: `doubtful`: where the pattern isn't sure, crossings leaning the wrong way by more than `LOOK` (4, set on these two photos) are listed as worth a look, not as mistakes: 3 real ones and 1 sound one here.
+- Known gap: one wrong pattern asked for alone still passes as sure (two 6-stitch cables on the photo of one rope). Give more than one when in doubt.
+- Other pages looked at, not usable: ineedorange 2006/06 (photo host blocked), lawsofgravity 2025/04 (small crossing right under the needle, no rows), fayknits 2015/04 (missed yarn over, blurred, no pattern), jeanmiles 2015/03 (no photo), ablessedday 2017/01, annisknittingblog 2016/08 (no photo of it).

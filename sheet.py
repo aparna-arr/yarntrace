@@ -52,7 +52,7 @@ class Sheet:
         h = e * s.P; B = lambda d: s.basis(p + np.array(d) * h)[0]; O = B((0, 0)); return [(B((1, 0)) + B((-1, 0)) - 2 * O) / e ** 2, (B((0, 1)) + B((0, -1)) - 2 * O) / e ** 2, (B((1, 1)) + B((-1, -1)) - B((1, -1)) - B((-1, 1))) / 4 / e ** 2 * 2 ** .5]
     def start(s, R):
         """The points of a sheet through the patches that cover() read well"""
-        Q = [q for q in R['patches'] if q[2] > .6 * max(x for *_, x in R['patches'])]; d = s.P * np.array([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]); p = np.concatenate([m + d for m, *_ in Q]); u = np.concatenate([(m + d - G[0]) @ np.linalg.inv(G[1:]) for m, G, _ in Q])
+        Q = [q for q in R['patches'] if q[2] > .6 * max(x for *_, x in R['patches'])] or [max(R['patches'], key=lambda q: q[2])]; d = s.P * np.array([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]); p = np.concatenate([m + d for m, *_ in Q]); u = np.concatenate([(m + d - G[0]) @ np.linalg.inv(G[1:]) for m, G, _ in Q])
         A = np.concatenate([s.basis(p)[0]] + [b.numpy() * .5 for b in s.bend]); return np.linalg.lstsq(A, np.concatenate([u, np.zeros((len(A) - len(u), 2))]), rcond=None)[0]
     def seen(s, C, k):
         """Column and row of the marks (k=0) or of the places all over the photo (1); the steps along x and y"""

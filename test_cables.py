@@ -30,6 +30,7 @@ def test_right_cable_and_a_wrong_crossing():
     """Checks the reading, not the photo: marks drawn from the model itself. Photos: see NOTES.md"""
     K = cb.chart(ROPE); M, H, W = drawn(K); O = cb.among([M], H, W, {'f': ROPE, 'b': other(ROPE)}); assert O[0][0] == 'f' and O[0][2]['named'] and O[0][2]['sure'] and cb.mistakes(O[0][2]) == []
     M, H, W = drawn(K, wrong=2); R = cb.among([M], H, W, {'f': ROPE})[0][2]; D = cb.mistakes(R); assert len(D) == 1 and abs(-D[0]['at'][1] + H - (2 * 6 + 4.5) * .72 * 40) < 40 and D[0]['row'] == 5
+    S, none = cb.faults(dict(R, sure=False), H, W); assert none is None and [round(x['at'][1] - D[0]['at'][1], -2) for x in cb.doubtful(S)] == [0]          # not sure: only a place to look at
 
 HALF = ['k1, sl1 wyif', 'p2', 'sl1 wyif, k1', 'p2']
 

@@ -29,8 +29,8 @@ PURLS = {'p', 'p2tog', 'ssp', 'p3tog'} | {f'p{n}tog' for n in range(4, 12)}
 MANY = {'kyok', 'm5', 'm7', 'm9'}                                  # worked as a purl
 
 def cross(s):
-    """A cable: 'c4f' = 2 loops held in front while the next 2 are knit; '2/1 rpc' = 2 knit stitches pass to the right in front of 1, which is purled; lc, rc, lpc, rpc as in charts. As seen from the side being worked. -> loops taken aside first, loops worked before them, are the first ones in front, stitches made in order; None if it is no cable"""
-    if m := re.fullmatch(r'c(\d+)([fb])', s): a = int(m[1]); return a // 2, a - a // 2, m[2] == 'f', ['k'] * a
+    """A cable: 'c4f' = 2 loops held in front while the next 2 are knit; '2/1 rpc' = 2 knit stitches pass to the right in front of 1, which is purled; lc, rc, lpc, rpc as in charts; 'c4fp': all of it purled, a cable crossed on a wrong side row. As seen from the side being worked. -> loops taken aside first, loops worked before them, are the first ones in front, stitches made in order; None if it is no cable"""
+    if m := re.fullmatch(r'c(\d+)([fb])(p?)', s): a = int(m[1]); return a // 2, a - a // 2, m[2] == 'f', ['p' if m[3] else 'k'] * a
     if m := re.fullmatch(r'(\d+)/(\d+) ?([rl])(p?)c', s): f, h = int(m[1]), int(m[2]); under = ['p' if m[4] else 'k'] * h; return (f, h, True, under + ['k'] * f) if m[3] == 'l' else (h, f, False, ['k'] * f + under)
 
 def uses(s):
@@ -47,6 +47,12 @@ def parse(text):
         m = re.fullmatch(r'(k|p|sl) ?(\d+)(?: wyi([fb]))?', w)       # sl1 wyif / wyib: the yarn passes in front of / behind the slipped stitch, as the knitter sees it; sl1 alone: on the wrong side of the fabric
         out += [m[1] + (m[3] or '')] * int(m[2]) if m else [w]
     return out
+
+def flat(rounds):
+    """One repeat worked in the round, every round from the right side -> the same fabric as rows worked back and forth, twice over if the rounds are odd in number"""
+    back = {'k': 'p', 'k2tog': 'p2tog', 'ssk': 'ssp', 'skp': 'ssp', 'k3tog': 'p3tog', 'yo': 'yo'}; back |= {p: k for k, p in back.items() if k != 'skp'}
+    turned = lambda s: s + 'p' if re.fullmatch(r'c\d+[fb]', s) else back[s]          # held in front as the worker sees it both times: the group on the other side then ends up behind
+    return [', '.join([turned(s) for s in parse(t)[::-1]]) if r % 2 else t for r, t in enumerate(rounds * (1 + len(rounds) % 2))]
 
 def knit(cast_on, rows):
     """A row ending in 'turn' leaves the rest unworked (short row), on purpose or by mistake.
@@ -68,7 +74,7 @@ def knit(cast_on, rows):
         for s in row[:-1] if short else row:
             if x := cross(s):                                    # the groups change places, then they are worked
                 h, a = x[0], x[0] + x[1]; grp = left[:a]; assert len(grp) == a, f'row {r}: too few stitches for {s}'
-                left[:a] = grp[h:] + grp[:h]; crossed.append((r, grp[:h], grp[h:], 'front' if x[2] else 'back'))
+                left[:a] = grp[h:] + grp[:h]; crossed.append((r, grp[:h], grp[h:], 'front' if x[2] == (r % 2 == 0) else 'back'))          # front as seen from the right side
                 for q in x[3]: make(q, [left.pop(0)])
                 continue
             use, new, stack = ST[s]

@@ -609,7 +609,7 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
   So 2 of 3 different wrong crossings found, 0 false. For the ropes the purl stitches beside the cable were counted to fit the crop.
 - Wrong patterns asked about alone passed as "sure" at first (six-stitch rows on staghorn and the like). Now the marks must also fit nearly as well as the build itself would give (`FIT`) and do so in nine tenths of the photo (`COVER`). Checked on 17 pairs of photo and pattern: the 8 right ones pass, the 9 wrong ones don't. Set on these photos, not tested on new ones.
 - The drawing always shows the cable as written; a red ring marks where the photo has it the other way.
-- Not yet: 1 over 1 crossings from small photos, cables together with lace.
+- Not yet: 1 over 1 crossings from small photos. Cables together with lace: last section.
 
 ## 2026-12-24: slipped stitches without holes (also cables.py)
 
@@ -653,3 +653,25 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
   - garter block on plain knitting with two purls missing, handmadebystefanie 2018/10, before and after mending, 25 pixels a stitch, an arrow across it: the right two stitches come first, by 4 nats; the mended photo gives up to 5 for sound ones. Too close to call. The block itself isn't placed surely either: 4 ridges, but one ridge up or down is within 10 nats.
 - Looked for more real ones on blogspot and moderndailyknitting: none in a stitch pattern of knits and purls with usable size.
 - Not yet: the sheet for lace, cables and slipped stitches; ribbing drawn together (texture.py finds a wrong purl there).
+
+## 2026-12-24: cables together with lace (cables.py)
+
+- `chart` takes yarn overs with as many decreases in the same row; each decrease keeps which loop lies in front. Mixed patterns build as one string without a knot.
+- `stitches.flat`: a pattern worked in the round, turned into rows; `round: ...` on the command line. `c6fp`: a cable crossed on a wrong side row, all of it purled.
+- Error found that way: on wrong side rows front and back of a crossing were swapped, in `stitches.knit` and in `chart`. No pattern used so far crossed there.
+- Heights (`LOOKS`): a crossing or decrease leans the loops of the row BELOW, for they are moved before they are worked; the hole of a yarn over lies half a row under the middle of its own open loop. Both read off the build. Before, the lean was drawn 1.5 rows too high next to the rest. With cables alone nothing showed it, beside holes it did. Corrected, the right pattern gained on 8 of 8 old cable photos (200 to 264, 655 to 720, 354 to 399 nats) and all stay sure. Where nothing leans and nothing is open the old places stay: sheet.py counts its rows by them (the new ones gave 3 false wrong rows on sound knit and purl photos, and brick stitch was no longer sure).
+- Holes are evidence too (`holey`, `gaps`): a hole should lie at a yarn over, a yarn over should show a hole. Found by colour (`lace.by_colour`). All holes may lie off to one side together (`hangs`), as yarn overs hang differently. A yarn over is a loop too and leaves weak marks (`OPEN`). Marks inside a hole belong to what is seen through it (hair, once) and are dropped.
+- `onto`: each pattern also starts from where the best ones lie, so none leads only by a luckier start.
+- Photos, link only, rows on their pages; all used up:
+
+| photo | result |
+|---|---|
+| hat, jlyarnworks.blogspot.com 2008/07, front (worked on) | right one first: 9 nats before eyelets slanting the other way (too close to call), 30 before no eyelets, 84 before the reversed crossing; crossings 5 of 5 |
+| the same hat from the side, turned upright by eye (blind) | reversed crossing 108 nats behind, crossings 5 of 5; the eyelets not settled ("no eyelets" 33 nats ahead), "not sure": shadows taken for holes |
+| cable and ladder, sacrosetam.blogspot.com 2013/11 (blind) | first, 509 against 390 of 14 patterns, sure; crossings 15 of 15, front and back ones mixed |
+| cable over lace, same page (blind) | first, 470 against 419 of 14 patterns, "not sure" (fits only .7 of what is expected); crossings 15 of 15 |
+| cable and hole scarf, olivemermaids 2010/02 (mohair); cable scarf, knitpurladdict 2010/10 (480 pixels); waistcoat, dianne-jones 2013/04 (7 pixels a stitch) | can't tell |
+
+- Crossings count as right when the nats speak for the way that is written; no wrong crossing was in these photos.
+- By eye the drawn string has its decreases between the holes and its crossings on the ropes.
+- Not yet: holes in shadowed photos; mistakes in the lace part of such a pattern (chart.py does lace alone); the sheet for lace, cables and slipped stitches.

@@ -41,3 +41,21 @@ def test_where_the_yarn_passes_a_slipped_stitch():
 def test_slipped_stitches_are_one_string_without_a_knot(rows):
     f = st.knit(8, ['k8', 'p8'] + [f'k1, {r}, k1' if i % 2 == 0 else f'p1, {r}, p1' for i, r in enumerate(rows * 2)] + ['k8', 'p8']); X, T, _ = b3.string(f); C = f3.crossings(X, T); J, of, _ = f3.cross_table(f); assert f3.one_strand(X, C) and f3.ravel(J, of) is None
     a, b = f3.held(C, lambda p: int(T[int(p)])), f3.held(J, of); assert np.mean([a.get(k) == v for k, v in b.items()]) > .95
+
+MIXED = ['p2, c4f, p2, yo, k2tog', 'k4, p4, k2', 'p2, k4, p2, ssk, yo', 'k4, p4, k2']
+
+def test_cables_with_lace():
+    K = cb.chart(MIXED); assert K['crossed'] == [(0, 4, 4, 'l')] and np.argwhere(K['over']).tolist() == [[0, 1], [2, 0]] and K['behind'] == {(0, 0): [-1], (2, 1): [1]}          # k2tog: the left loop in front, ssk: the right one
+    f, _ = cb.piece(MIXED, 1, 2); X, T, _ = b3.string(f); C = f3.crossings(X, T); J, of, _ = f3.cross_table(f); assert f3.one_strand(X, C) and f3.ravel(J, of) is None
+
+def test_rounds_and_rows_are_the_same_fabric():
+    ROUND = ['k6, p1, yo, p2tog, p2', 'k6, p5', 'c6f, p5']; K = cb.chart(st.flat(ROUND)); assert len(K['face']) == 6 and [x[1:] for x in K['crossed']] == [(5, 6, 'l')] * 2          # crossed once on a right side row, once on a wrong side row
+    for k in ('face', 'step', 'arm', 'over'): assert (K[k][:3] == K[k][3:]).all()
+    a, b = (cb.piece(R, 1, 1)[0]['crossed'][0] for R in (['p1, c4f, p1', 'k1, p4, k1'], ['p1, k4, p1', 'k1, c4fp, k1'])); assert (a[3], b[3]) == ('front', 'back')
+
+def test_holes_tell_which_way_the_eyelets_go():
+    """Marks and holes drawn from the model itself, what is seen through a hole among them"""
+    R = ['p3, c4f, p2, yo, k2tog, k1', 'k3, p3, k2, p4, k3'.replace('k3, p3, k2', 'p3, k2'), 'p3, k4, p2, k1, yo, k2tog', 'p3, k2, p4, k3']; other_ = [R[0].replace('yo, k2tog, k1', 'k1, yo, k2tog'), R[1], R[2].replace('k1, yo, k2tog', 'yo, k2tog, k1'), R[3]]
+    K = cb.chart(R); M, H, W = drawn(K); T = cb.table(K, stray=.01); wide = T['wide']; H_ = np.array([(x * 40, H - (y + j * T['high']) * .72 * 40, 9.) for x, y in T['open'] for j in range(5)]); through = H_[:, :2] * [1, -1]
+    M = np.r_[M[0], through], np.r_[M[1], np.zeros(len(through))], np.r_[M[2], np.ones(len(through))], M[3]; assert not np.isnan(cb.holey(M, H_)[1][:-len(H_)]).any() and len(cb.holey(M, H_)[0]) <= len(M[0])
+    O = cb.among([M], H, W, {'right': R, 'other': other_, 'none': [r.replace('yo, k2tog', 'k2') for r in R]}, H_); assert O[0][0] == 'right' and O[0][2]['named'] and all(x['nats'] > 0 for x in O[0][2]['cross'])

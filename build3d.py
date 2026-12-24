@@ -11,6 +11,7 @@ from fabric3d import LEAN, TALL, DEEP
 from stitches import PURLS, MANY
 
 RHO = .72
+ARM, BAND = 2.2 * DEEP, (.24, .26)                                # how far in front of or behind the fabric half a cable passes, and over which part of its loops
 RISE = .2                                                        # how far along a decrease comes through to its own face; a plain loop does so at .125
 HEAD, START = .45, .4                                            # how far apart in depth loops held together lie, and how far below the middle that begins
 MOUTH = .42                                                      # room between the legs of a loop for all that is made from it
@@ -47,7 +48,7 @@ def together(f, a, b):
 
 def string(f, N=None, n=24, even=False):
     """-> X (points in yarn order: across, up, towards the viewer), T (loop number of each point), S (place along the loop, 0 to 1). even: rows spaced by ranks() and every loop stepping sideways at one height, so that neighbours can't cross"""
-    even = even or bool(f.get('around') or f.get('inside')); L = f['path']; no = {l: i for i, l in enumerate(L)}; slim = np.ones(len(L))
+    even = even or bool(f.get('around') or f.get('inside') or f.get('crossed')); L = f['path']; no = {l: i for i, l in enumerate(L)}; slim = np.ones(len(L))
     if even and N is None: N, slim = ranks(f)
     N = layout(f) if N is None else N; kid = {}; order = {}; up = np.array([0, RHO])
     for l in L:
@@ -61,6 +62,8 @@ def string(f, N=None, n=24, even=False):
     ring = {}                                                    # loops a slipped stitch was lifted over: its head lies round all of them
     for l, a in f.get('inside', {}).items(): ring.setdefault(a, []).append(l)
     group |= ring; n = 4 * n if even else n                          # close turns there
+    arm = {}                                                     # cables: loops that change places before they are worked again. The front half passes in front of the other as a whole
+    for _, a, b, where in f.get('crossed', []): arm |= {l: 1. if where == 'front' else -1. for l in a} | {l: -1. if where == 'front' else 1. for l in b}
     s = np.linspace(.07, .93, n); u, y = s + LEAN * np.sin(4 * np.pi * s) - .5, -TALL / 2 * np.cos(2 * np.pi * s); d = -np.cos(4 * np.pi * s); body = []
     for i, l in enumerate(L):
         S = f['through'][l]; low = N[i] - np.mean([N[no[a]] for a in S], 0) if S else .8 * up; high = np.mean([N[no[k]] for k in group.get(l, [kid[l]])], 0) - N[i] if l in kid else up; mate = next((m for m in ((a, group[a]) for a in ([f['around'][l]] if l[0] == 'wrap' else S[:1])) if len(m[1]) > 1), None) if l[0] == 'wrap' or l[0] in MANY else None
@@ -74,6 +77,7 @@ def string(f, N=None, n=24, even=False):
         w = np.minimum(s, 1 - s); t = np.clip((w - .23) / .02 if even and l in kid and len(f['through'][kid[l]]) > 1 else (w - .19) / .12, 0, 1); t = t * t * (3 - 2 * t);          # loops held together turn to one face before they come together
         e = d if len(S) < 2 else -np.cos(4 * np.pi * np.interp(w, (0, RISE, .25, .5), (0, .125, .25, .5))); z = DEEP * e * (g * (1 - t) + h * t)       # a decrease must stay behind all the loops it goes through until it is inside every one of them
         if l in order: z = z + HEAD * DEEP * order[l] * np.clip((y + (.6 if tied else START)) / (.15 if tied else .4), 0, 1)
+        if l in arm: z = z + ARM * arm[l] * np.clip(np.minimum((y + BAND[0]) / .1, (BAND[1] - y) / .1), 0, 1)
         wide = 1 + (0, 0, *FOOT)[min(len(S), 3)] * np.clip((-y - .2) / .5, 0, 1)                                                # the foot reaches round all the loops it goes through
         if l in f.get('inside', {}): wide = 1.
         if l in ring: wide = 1 + (1.5 * np.ptp([N[no[m]][0] for m in ring[l]]) / slim[i] + .3) * np.clip((y + .3) / .3, 0, 1)

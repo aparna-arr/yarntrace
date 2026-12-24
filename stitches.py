@@ -28,8 +28,17 @@ for _n, _s in OVER.items(): ST[_n] = (1 + _s.count('k'), len(_s), tuple(range(1 
 PURLS = {'p', 'p2tog', 'ssp', 'p3tog'} | {f'p{n}tog' for n in range(4, 12)}
 MANY = {'kyok', 'm5', 'm7', 'm9'}                                  # worked as a purl
 
+def cross(s):
+    """A cable: 'c4f' = 2 loops held in front while the next 2 are knit; '2/1 rpc' = 2 knit stitches pass to the right in front of 1, which is purled; lc, rc, lpc, rpc as in charts. As seen from the side being worked. -> loops taken aside first, loops worked before them, are the first ones in front, stitches made in order; None if it is no cable"""
+    if m := re.fullmatch(r'c(\d+)([fb])', s): a = int(m[1]); return a // 2, a - a // 2, m[2] == 'f', ['k'] * a
+    if m := re.fullmatch(r'(\d+)/(\d+) ?([rl])(p?)c', s): f, h = int(m[1]), int(m[2]); under = ['p' if m[4] else 'k'] * h; return (f, h, True, under + ['k'] * f) if m[3] == 'l' else (h, f, False, ['k'] * f + under)
+
+def uses(s):
+    """Loops a stitch or cable takes up"""
+    x = cross(s); return x[0] + x[1] if x else ST[s][0]
+
 def parse(text):
-    """'k2, (yo, ssk) x3, c4f' -> list of stitches. cNf / cNb = cable of N stitches, half in front / behind."""
+    """'k2, (yo, ssk) x3, c4f' -> list of stitches. Cables: see cross()."""
     while m := re.search(r'\(([^()]*)\)\s*x\s*(\d+)', text): text = text[:m.start()] + ', '.join([m[1]] * int(m[2])) + text[m.end():]
     for n, s in OVER.items():                                    # sl1 is as if to purl, sl1k as if to knit
         if n[-1] == 't': text = re.sub(r'\bsl ?1(k?), (' + ', '.join(f'(?:{q}|{q}1)' for q in s) + '|' + (f'k{len(s)}' if set(s) == {'k'} else '-') + r'), psso\b', lambda m: n[:-1] if m[1] else n, text)
@@ -56,10 +65,10 @@ def knit(cast_on, rows):
             right.append(l)
         short = row[-1] == 'turn'
         for s in row[:-1] if short else row:
-            if m := re.fullmatch(r'c(\d+)([fb])', s):            # cable: swap halves, then knit
-                a = int(m[1]); h = a // 2; grp = left[:a]; assert len(grp) == a, f'row {r}: too few stitches for {s}'
-                left[:a] = grp[h:] + grp[:h]; crossed.append((r, grp[:h], grp[h:], 'front' if m[2] == 'f' else 'back'))
-                for _ in range(a): make('k', [left.pop(0)])
+            if x := cross(s):                                    # the groups change places, then they are worked
+                h, a = x[0], x[0] + x[1]; grp = left[:a]; assert len(grp) == a, f'row {r}: too few stitches for {s}'
+                left[:a] = grp[h:] + grp[:h]; crossed.append((r, grp[:h], grp[h:], 'front' if x[2] else 'back'))
+                for q in x[3]: make(q, [left.pop(0)])
                 continue
             use, new, stack = ST[s]
             assert len(left) >= use, f'row {r}: ran out of stitches at {s}'

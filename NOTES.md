@@ -576,3 +576,37 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Check on six of these photos with the final version: the right pattern sure on all six; two wrong ones asked about alone (plain, 5 by 6 checks) on each photo: none passed.
 - `mistakes`: a knit where the rows have a purl or the other way round. Only where the grid fits very closely (.9 nats per mark, as in texture.py): wide basket weave at .63 gave 7 false marks in rows at the edge of a block. No photo of a real mistake with its rows was looked for yet; tested on built fabric only. Vertical zigzag, uncropped: 0 marks at .91, "can't tell" at .87.
 - Not yet: double basket weave (curved on the needle: too few stitches read), cables and slipped stitches without holes, photos turned by more than about 30 degrees.
+
+## 2026-12-24: cables (cables.py)
+
+- `python3 cables.py weights.pth in.jpg out.jpg "row 1 / row 2 / ..."`: one repeat, right side row first; knits, purls and crosses: `c4f`, `c6b`, `2/1 rpc`, `2/2 lc` (`stitches.cross`), `2| ...` for a repeat that starts later (as in chart.py).
+- Knitting: a cable is only loops taken out of turn, one group passing before the other. `build3d.string` puts the front group in front and the other behind where they pass. Without that c6 was knotted. Now `one_strand` and `ravel` hold for c2 to c8, both ways, 2/1 and 1/1 over purl, staghorn, hugs and kisses, lattice.
+- What to expect in a photo (`layout`, `looks`): columns don't jump, they slant over about 4 rows, the stitches turn with them, the group behind is hidden, and the fabric draws in (measured on one photo: 8 stitches take the room of 6). Tried and dropped: springs between neighbours (the groups fell onto each other).
+- Lay: the marks folded into one repeat, against the table of the repeat, all places at once (FFT); then followed over the photo with texture.cover. `crossings`: at each crossing, the same grid once as written and once with the other group in front. Under 5 nats: too close to call.
+- Photos, link only, rows on their pages; all used up. TK = texturedknits, MDN = makedoandmendnovice, TKN = TECHknitting (all blogspot).
+
+| photo | right pattern among those tried | crossings that look as written |
+|---|---|---|
+| six-stitch cable, TK 2013/10 (tuned on) | first of 11, 200 against 188 | 10 of 10 |
+| staghorn, TK 2015/05 | first of 11, 674 against 475 | 39 of 40 |
+| hugs and kisses, TK 2016/05 | first of 11, 322 against 267 | 20 of 21 |
+| rope, MDN 2015/08 | behind the same cable with a narrower gap, 118 against 133 | 3 of 3 |
+| lattice, MDN 2021/03 (first run) | first of 12, 359 against 152 | 57 of 66, the others within 3 nats |
+
+- Blind run, nothing changed after it but the `fit` rule below:
+
+| photo | result |
+|---|---|
+| rope with one wrong crossing, TKN 2022/10 "unlatching" | direction right, sure; the wrong crossing found, no other marked |
+| the same fabric in the before-picture | the same |
+| the same after mending | sure, nothing marked |
+| rope with two wrong crossings, TKN 2022/10 "I-cord" | direction right, sure; one found, the other .4 nats: too close to call |
+| crossed arrow, knitting2008 2009/02 | "not sure"; reads the crossings the other way round than the page's rows, and by eye the photo does show them so |
+| twisted-stitch lattice, TK 2013/03 | first, "not sure"; 1 over 1 crossings are too small to tell (77 of 136) |
+| woven lattice, kakascrazyblog 2014/08 (blurred, many colours) | first by 13, "not sure" |
+| spine stitch, TK 2016/02 (391 pixels wide) | not told: under 100 nats |
+
+  So 2 of 3 different wrong crossings found, 0 false. For the ropes the purl stitches beside the cable were counted to fit the crop.
+- Wrong patterns asked about alone passed as "sure" at first (six-stitch rows on staghorn and the like). Now the marks must also fit nearly as well as the build itself would give (`FIT`): right ones 1.27 to 1.93, wrong ones up to 1.25. The limit was set on these photos and is tight; not tested on new ones.
+- The drawing always shows the cable as written; a red ring marks where the photo has it the other way.
+- Not yet: 1 over 1 crossings from small photos, cables together with lace, slipped stitches without holes.

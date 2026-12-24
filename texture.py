@@ -25,16 +25,25 @@ def shows(face):
         if all(max(abs(o[0] - q[0]), abs(o[1] - q[1])) > .03 for q in seen): seen.append(o)
     return seen
 
+def pieces():
+    """[(weight, across, up, direction)] for each of the three looks: the marks one stitch leaves, see tables()"""
+    L = [[], [], []]
+    for o in shows(0):
+        for f, y0 in ((0, o[1]), (2, .5)): L[f].append((.8, o[0], y0, np.pi / 2 + np.sign(o[2] - np.pi / 2) * np.radians(22)))
+    head, foot = max(shows(1), key=lambda o: o[1]), min(shows(1), key=lambda o: o[1]); low = np.mean([o[1] for o in shows(1) if o is not head])
+    for px, py, bow in ((head[0], head[1], -1), (foot[0], low, 1)):          # an arch bows up, the strand between two stitches hangs down
+        L[1].append((.45, px, py, 0.))
+        for d in (-1, 1): L[1].append((.2, px + .22 * d, py - .1, (bow * d * np.radians(35)) % np.pi) if bow < 0 else (.2, px + .22 * d, py + .1, (d * np.radians(35)) % np.pi))
+    return L
+
+MARKS = pieces()
+
 def tables():
     """-> (3, NA, NY, NX): how many marks to expect per stitch, spread over place and direction. 0 knit among knit: a leg shows from one crossing to the next. 1 purl. 2 a knit row between purl rows: its legs show only about the crossing itself. The legs lean as photos show them, 10 to 35 degrees; an arc is seen whole or as two halves."""
     G = np.zeros((3, NA, NY, NX)); a, y, x = np.meshgrid((np.arange(NA) + .5) * np.pi / NA, (np.arange(NY) + .5) / NY, (np.arange(NX) + .5) / NX, indexing='ij')
     def add(f, w, px, py, pa, s=SPREAD, t=TURN): dx, dy, da = (x - px + .5) % 1 - .5, ((y - py + .5) % 1 - .5) * RHO, (a - pa + np.pi / 2) % np.pi - np.pi / 2; g = np.exp(-(dx ** 2 + dy ** 2) / 2 / s ** 2 - da ** 2 / 2 / t ** 2); G[f] += w * g / g.sum()
-    for o in shows(0):
-        for f, y0 in ((0, o[1]), (2, .5)): add(f, .8, o[0], y0, np.pi / 2 + np.sign(o[2] - np.pi / 2) * np.radians(22))
-    head, foot = max(shows(1), key=lambda o: o[1]), min(shows(1), key=lambda o: o[1]); low = np.mean([o[1] for o in shows(1) if o is not head])
-    for px, py, bow in ((head[0], head[1], -1), (foot[0], low, 1)):          # an arch bows up, the strand between two stitches hangs down
-        add(1, .45, px, py, 0.)
-        for d in (-1, 1): add(1, .2, px + .22 * d, py - .1, (bow * d * np.radians(35)) % np.pi) if bow < 0 else add(1, .2, px + .22 * d, py + .1, (d * np.radians(35)) % np.pi)
+    for f, L in enumerate(MARKS):
+        for m in L: add(f, *m)
     return G * NA * NY * NX                                      # times the area of a stitch in (stitches x rows x half turns) = density
 
 TAB = tables()

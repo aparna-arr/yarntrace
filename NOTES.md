@@ -742,3 +742,30 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Why a reversed 2 over 2 crossing is mostly missed (lattice 20 of 72): from the table itself one is worth 2 to 6 nats at 2 marks a stitch (3 over 3: 8 to 15), and that is what is seen; `MISPLACED` asks 8. Nothing is lost on the way, one small crossing just shows no more.
 - So: the same crossing of the repeat is added up over the photo. At least 3 in sight, 7 in 10 leaning wrong, more than 12 nats together: each one that leans wrong is named. Written the other way round in every repeat, on 9 known photos, 27 crossings of the patterns: all 23 that are in sight 3 times or more named, at 173 of 182 places, 0 elsewhere; as written: 0. Not blind, and with the sheet kept where the sound pattern lay.
 - One alone between 4 and 8 nats is printed as worth a look also where the pattern is sure: reversed one at a time 49 of 190 more (92 named), sound ones 1 of 190.
+
+## 2026-12-24: the mends carried out on the 3D string, twice
+
+- Asked for by the owner: are the mending steps right? Two checkers, each with its own simulator, neither seeing the other nor fixes.py, got a wrong piece, the right piece and the text. They carried the text out literally on the wrong piece's one string (loops off, loops undone, strands hooked up; no strand may pass through another, nothing cut), then compared every crossing with the right piece. Cases: `examples/mends.json`, small made-up pieces.
+
+| | right | right in one reading only | wrong or can't be done |
+|---|---|---|---|
+| texts as they were, 29 cases, run 1 | 15 | 11 | 3 |
+| the same, run 2 | 21 | 4 | 4 |
+| corrected texts, 35 cases (6 new), run 1 | 35 | 0 | 0 |
+| the same, run 2 | 35 | 0 | 0 |
+
+- Steps made wrong on purpose (other side, wrong half, a row short, strands swapped): none passed, 82 and 89 of them in the last round.
+- The runs agreed on 22 of 29 at first. The other 7: "down to row 3" (is its own stitch undone?) 4 times, which strand changes sides at a slipped stitch twice, a dropped stitch that closed up once.
+- Really wrong: missed yarn over (its name holds "the pattern has a", so it got the text for a wrong purl); dropped stitch with a yarn over above it (stopped at catching the loop); dropped stitch that closed up (sewing it down only sets the count right; the strands between its neighbours are still there to hook up through, tight). Unclear: the order of three loops in a double decrease (now `on_top`).
+- After the second round only wording was added, both checkers had taken it so: knit and purl are meant as seen from the front (in garter stitch it goes wrong otherwise), which way the strand is pulled, "work the rows again".
+- Flaw in the 3D build that both found: the back half of a cable lay wholly behind the row above, not held by it, and `one_strand` can't see that (nothing held is no knot either). `BAND` was too long: .2 now, all crossings of 36 cable pieces held as the rows say. And a stitch made above a dropped loop seemed to be pulled through it; the dropped loop shrinks back now. cables.py reads photos with its own tables, not with this; only its drawing changes.
+- Not covered: whether there is yarn enough, tension, sewing; if a stitch was made elsewhere to keep the count, nothing in the count shows it.
+
+## 2026-12-24: blind test, cables with lace
+
+- Six swatches with charts on silvana-tim.blogspot.com, unseen; rows read from the charts before any result (not kept here: published patterns). Left out: 2016/02 (three-part cross), 2017/03 (stitches 14 pixels wide), 2016/01 (less than one repeat in sight). Run once each, now used up: 2015/12 (cables with ladders), 2015/02 (openwork plait), 2016/07 ("ADN").
+- Blind: right pattern first on 3 of 3, before the same with crossings reversed or left out (by 29, 123, 168 nats), 45 of 48 crossings read the right way; but "not sure" on all three, so no mistakes named.
+- Causes, fixed (so no longer blind): `lead` was judged on the patches, where neighbours can slip by whole stitches; on the whole sheet the right place leads by 141, 275 and 60 nats, not -36, 106 and 11. White paper round a swatch was taken for the ground, 2 holes seen instead of 108: where fewer than half the yarn overs show a hole (`SEEN`), three colours are tried; that pattern then leads by 91 nats, not 29.
+- Now 1 of 3 sure. The other two fit too poorly (1.08 and .75, `FIT` asks 1.2): small or blurred stitches.
+- The sure one showed 4 false hole mistakes: its cables pull 38 in 100 yarn overs shut. So a single one without a hole is only a mistake where at most a quarter of the others lack theirs (`SHUT`), an extra hole only where at most 1 in 10 lies off (`LOOSE`). Sound photos: .04 to .17 and 0 to .04. Limits set on these photos.
+- Known photos: the 9 right patterns that were sure stay so, no wrong one new, the 3 real wrong crossings found, nothing false in the 3 new ones. (One wrong pattern still passes `among`, stopped by `ropes`, as before.)

@@ -25,6 +25,7 @@ FIT, COVER = 1.2, .9                                             # how well the 
 BEHIND = .4                                                      # how much is seen of a loop behind another one in a decrease
 EDGE = 1.5                                                       # nothing is said about holes closer to the edge of the photo, in stitches
 DARK, AGAINST = .1, 30.                                             # share of places in the fabric with a gap as dark; nats of marks one yarn over without its hole weighs
+SEEN, SHUT, LOOSE = .5, .25, .1                                  # share of the yarn overs that must show a hole, else the ground is taken another way; share of them without one, and of holes without a yarn over, above which a single one more isn't a mistake (sound photos .04 to .17 and 0 to .04; where cables pull the lace shut .38 to .59 and .19 to .47)
 OFF = 1.                                                        # stitches from a yarn over to the nearest hole, for its own to be missing
 OPEN = .5                                                        # a yarn over is a loop too, only wide open: how much of a stitch's marks it leaves about its hole
 HOLE, NEAR_HOLE, STRAY = .7, .5, .2; HANG, CLOSE = np.linspace(-.8, .8, 9), .3                              # share of yarn overs that show as a hole; how far from its place, in stitches; share of the holes seen that are something else; see hangs()
@@ -304,7 +305,7 @@ def among(sizes, H, W, patterns, holes=()):
             if Q is not R and Q['chart']['face'].shape == R['chart']['face'].shape and v > out[0][1] - 3 * CLEAR and (new := onto(R['chart'], Q, H, W)) and new['told'] > out[i][1]: out[i] = n, new['told'], new
     out.sort(key=lambda o: -o[1])
     for n, v, R in out[:1]:
-        R['cross'] = crossings(R); R['slip'] = slipped(R); R['lead'] = lead(R); told_by = [q for q in ([x['nats'] > 0 for x in R['cross']], [x['worked'] > 0 for x in R['slip']], [x['yarn'] > 0 for x in R['slip']]) if q]
+        R['cross'] = crossings(R); R['slip'] = slipped(R); R['lead'] = lead(spread(R, H, W)); told_by = [q for q in ([x['nats'] > 0 for x in R['cross']], [x['worked'] > 0 for x in R['slip']], [x['yarn'] > 0 for x in R['slip']]) if q]
         bare = max((r['told'] for M in sizes if len(M[0]) >= 12 for p in PLAIN if (r := lay(chart(p), M, H, W))), default=0.) if R['chart']['slip'].any() else -np.inf          # nothing slipped at all: that must explain the photo clearly less well
         R['named'] = bool(v >= TOLD and (len(out) < 2 or v - out[1][1] >= CLEAR)); T = R['table']['log'][:NA]; R['fit'] = R['share'] / float((np.exp(T) * T).mean()); R['sure'] = bool(v >= max(TOLD, bare + CLEAR) and R['fit'] >= FIT and np.mean([g > .1 for *_, g in R['patches']]) >= COVER and R['lead'] >= CLEAR and all(np.mean(q) > .6 for q in told_by) and len(told_by))          # a pattern that lies wrong has crossings and slipped stitches that say this and that
     return out
@@ -312,7 +313,13 @@ def among(sizes, H, W, patterns, holes=()):
 def which(net, im, patterns, p=None):
     """patterns: {name: rows as in chart()}. -> [(name, nats, lay()'s dict)], best first. For the first one also named: does it fit, and better than the next; sure: is there only one place it can lie; cross: from crossings()"""
     import legnet, lace
-    Z = None if p else legnet.sizes(net, im); return among([tx.marks(net, im, z) for z in ([p] if p else legnet.span(*Z[::2]))], *im.shape[:2], patterns, lace.by_colour(im))
+    Z = None if p else legnet.sizes(net, im); M = [tx.marks(net, im, z) for z in ([p] if p else legnet.span(*Z[::2]))]; H, W = im.shape[:2]; P = {n: chart(r) for n, r in patterns.items()}; G = lace.by_colour(im); O = among(M, H, W, P, G)
+    R = next((r for *_, r in O if holed(r['chart'])[0].any()), None)
+    if R and (~np.isnan(R['a'])).any() and len(G) < SEEN * H * W / RHO / R['P'] ** 2 * holed(R['chart'])[0].mean():          # paper round the swatch, or shadow, taken for the ground: the real holes are missed
+        for k in (0, 2):
+            h = lace.by_colour(im, kinds=3, which=k); Q = among(M, H, W, P, h) if len(h) > max(5, len(G)) else []
+            if Q and Q[0][1] >= O[0][1] + CLEAR: O = Q
+    return O
 
 def mistakes(R):
     """Cables crossed the wrong way: the group that should pass in front lies behind. -> [dict of crossings()], None if the place isn't sure"""
@@ -348,8 +355,12 @@ def eyelets(R, H, W, any_place=False, im=None):
     move = np.zeros_like(at); move[i] = h[j] - at[i]; there = at + np.array([np.mean([move[q] for q in far(p)[1:5] if near[q] < .8] or [[0., 0.]], 0) for p in at])          # where its hole should be: as the holes round about lie
     shut = gap(im, P, h * [1, -1]) if im is not None else lambda p: False
     out = [dict(what='closed' if shut(there[i] * [1, -1]) else 'missing', at=there[i] * [1, -1], row=int(row[i]), off=float(near[i])) for i in np.flatnonzero(near > OFF) if good(far(at[i])[1:5])]
+    many = False
+    if im is not None:                                           # where many yarn overs are drawn shut, as beside a cable that pulls, or many gaps are none, one more says nothing
+        if (near > OFF).sum() - 1 > SHUT * len(near): out = [dict(x, what='closed') for x in out]
+        p = h * [1, -1]; own = ((p > 1.5 * P) & (p < np.array([W, H]) - 1.5 * P)).all(1); stray = D.min(0)[own] > OFF; many = stray.sum() - 1 > LOOSE * len(stray)
     inside = lambda p: len(set(np.sign((at - p)[far(p)[:6]]).astype(int).ravel().tolist()) - {0}) == 2 and all(np.ptp(np.sign((at - p)[far(p)[:6], n])) > 0 for n in (0, 1))
-    return out + [dict(what='extra', at=h[j] * [1, -1], row=0, off=float(D[:, j].min())) for j in np.flatnonzero(D.min(0) > 1.5) if good(far(h[j])[:4]) and inside(h[j])]
+    return out + [dict(what='extra', at=h[j] * [1, -1], row=0, off=float(D[:, j].min())) for j in np.flatnonzero(D.min(0) > 1.5) if not many and good(far(h[j])[:4]) and inside(h[j])]
 
 def ropes(S):
     """Is every cable of the pattern there? How well the marks about each fit, 1 as the build itself would. Cables that touch count as one. -> [(first column, last column, fit)]"""

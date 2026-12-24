@@ -12,6 +12,7 @@ from stitches import PURLS, MANY
 
 RHO = .72
 ARM, BAND = 2.2 * DEEP, (.24, .26)                                # how far in front of or behind the fabric half a cable passes, and over which part of its loops
+PAST, ASIDE = .4, .6                                             # how far in front of or behind a slipped stitch the yarn passes, and how far to each side of its middle
 RISE = .2                                                        # how far along a decrease comes through to its own face; a plain loop does so at .125
 HEAD, START = .45, .4                                            # how far apart in depth loops held together lie, and how far below the middle that begins
 MOUTH = .42                                                      # room between the legs of a loop for all that is made from it
@@ -24,7 +25,7 @@ def layout(f, side=1.):
     for i, l in enumerate(L):
         S = f['through'][l]
         for a in S: rows.append((i, no[a], 0., RHO, 1.))
-        if i and L[i - 1][1] == l[1]: rows.append((i, i - 1, 1. if l[1] % 2 else -1., 0., side))         # right side rows run right to left
+        if i and L[i - 1][1] == l[1]: rows.append((i, i - 1, (1. if l[1] % 2 else -1.) * (1 + len(f.get('passed', {}).get(l, ()))), 0., side))         # right side rows run right to left
         if l[1] == -1 and i == 0: rows.append((i, None, 0., 0., 1.))
     A, b = np.zeros((len(rows), n)), np.zeros((len(rows), 2))
     for k, (i, j, x, y, w) in enumerate(rows):
@@ -36,7 +37,7 @@ def ranks(f):
     """Middle of every loop with each row evenly spaced, the row as a whole above what it is worked into: for pieces that gain and lose stitches, where springs push neighbours over each other. A row with more stitches is no wider, its stitches are narrower. -> (n, 2), width of each loop"""
     L = f['path']; no = {l: i for i, l in enumerate(L)}; row = np.array([l[1] for l in L]); way = np.where(row % 2, 1., -1.); at = np.zeros(len(L))
     for i in range(1, len(L)):
-        if row[i] == row[i - 1]: at[i] = at[i - 1] + way[i] * (.1 if together(f, L[i], L[i - 1]) else 1.)
+        if row[i] == row[i - 1]: at[i] = at[i - 1] + way[i] * (.1 if together(f, L[i], L[i - 1]) else 1. + len(f.get('passed', {}).get(L[i], ())))
     long = {r: np.ptp(at[row == r]) + 1 for r in set(row)}; slim = np.median(list(long.values())) / np.array([long[r] for r in row]); x = at * slim
     for r in range(row.max() + 1):
         g = np.flatnonzero(row == r); x[g] += np.mean([np.mean([x[no[a]] for a in f['through'][L[i]]]) - x[i] for i in g if f['through'][L[i]]])
@@ -48,7 +49,7 @@ def together(f, a, b):
 
 def string(f, N=None, n=24, even=False):
     """-> X (points in yarn order: across, up, towards the viewer), T (loop number of each point), S (place along the loop, 0 to 1). even: rows spaced by ranks() and every loop stepping sideways at one height, so that neighbours can't cross"""
-    even = even or bool(f.get('around') or f.get('inside') or f.get('crossed')); L = f['path']; no = {l: i for i, l in enumerate(L)}; slim = np.ones(len(L))
+    even = even or bool(f.get('around') or f.get('inside') or f.get('crossed') or f.get('passed')); L = f['path']; no = {l: i for i, l in enumerate(L)}; slim = np.ones(len(L))
     if even and N is None: N, slim = ranks(f)
     N = layout(f) if N is None else N; kid = {}; order = {}; up = np.array([0, RHO])
     for l in L:
@@ -90,7 +91,10 @@ def string(f, N=None, n=24, even=False):
         X.append(P); T += [i] * n; S += list(s if L[i][1] % 2 else s[::-1])
         if i + 1 < len(body):
             p, q = P[-1], body[i + 1][0]; gap = np.linalg.norm(q - p); k = gap / 3 if L[i][1] == L[i + 1][1] else max(TURN, gap / 3); v, w = P[-1] - P[-2], body[i + 1][1] - q; v, w = v / np.linalg.norm(v), w / np.linalg.norm(w); t = np.linspace(0, 1, max(4, int(gap / .06)))[1:-1, None]
-            B = (1 - t) ** 3 * p + 3 * t * (1 - t) ** 2 * (p + v * k) + 3 * t ** 2 * (1 - t) * (q - w * k) + t ** 3 * q; X.append(B); T += [i if x < .5 else i + 1 for x in t[:, 0]]; S += [-1.] * len(t)
+            B = (1 - t) ** 3 * p + 3 * t * (1 - t) ** 2 * (p + v * k) + 3 * t ** 2 * (1 - t) * (q - w * k) + t ** 3 * q
+            for m, r, where in f.get('passed', {}).get(L[i + 1], ()):          # past a slipped stitch, in front of it or behind: well clear of it
+                e = np.clip((ASIDE - np.abs(B[:, 0] - N[no[m]][0])) / .15, 0, 1); e = e * e * (3 - 2 * e); B[:, 2] += e * ((PAST if where == 'front' else -PAST) - B[:, 2])
+            X.append(B); T += [i if x < .5 else i + 1 for x in t[:, 0]]; S += [-1.] * len(t)
     for at, p, way in ((0, body[0][0], -1 if L[0][1] % 2 else 1), (len(X), body[-1][-1], 1 if L[-1][1] % 2 else -1)):                       # both ends run on past the edge
         e = p + np.array([.8 * way, 1.2 if at else -1.2, 0]) * np.linspace(0, 1, 8)[1:, None]; e = e[::-1] if at == 0 else e; X.insert(at and len(X), e); T = [0] * len(e) + T if at == 0 else T + [len(L) - 1] * len(e); S = [-1.] * len(e) + S if at == 0 else S + [-1.] * len(e)
     return np.concatenate(X), np.array(T), np.array(S)

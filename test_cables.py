@@ -30,3 +30,14 @@ def test_right_cable_and_a_wrong_crossing():
     """Checks the reading, not the photo: marks drawn from the model itself. Photos: see NOTES.md"""
     K = cb.chart(ROPE); M, H, W = drawn(K); O = cb.among([M], H, W, {'f': ROPE, 'b': other(ROPE)}); assert O[0][0] == 'f' and O[0][2]['named'] and O[0][2]['sure'] and cb.mistakes(O[0][2]) == []
     M, H, W = drawn(K, wrong=2); R = cb.among([M], H, W, {'f': ROPE})[0][2]; D = cb.mistakes(R); assert len(D) == 1 and abs(-D[0]['at'][1] + H - (2 * 6 + 4.5) * .72 * 40) < 40 and D[0]['row'] == 5
+
+HALF = ['k1, sl1 wyif', 'p2', 'sl1 wyif, k1', 'p2']
+
+def test_where_the_yarn_passes_a_slipped_stitch():
+    f = st.knit(3, ['k1, sl1 wyif, k1', 'p1, sl1 wyif, p1', 'k1, sl1, k1', 'p1, sl1, p1']); assert [w for q in f['passed'].values() for _, _, w in q] == ['front', 'back', 'back', 'back']          # in front for the knitter is behind on a wrong side row
+    K = cb.chart(HALF); assert K['slip'].tolist() == [[2, 0], [0, 0], [0, 2], [0, 0]] and cb.runs(K) == [(0, 0, 1), (2, 1, 1)]
+
+@pytest.mark.parametrize('rows', [['(sl1, k1) x3', 'p6'], ['(k1, sl1 wyif) x3', 'p6', '(sl1 wyif, k1) x3', 'p6'], ['(k1, sl1 wyif) x3', '(p1, sl1 wyib) x3'], ['k2, sl1, k3', 'k3, sl1, k2', 'p2, sl1, p3', 'k3, sl1, k2', 'k6', 'p6']])
+def test_slipped_stitches_are_one_string_without_a_knot(rows):
+    f = st.knit(8, ['k8', 'p8'] + [f'k1, {r}, k1' if i % 2 == 0 else f'p1, {r}, p1' for i, r in enumerate(rows * 2)] + ['k8', 'p8']); X, T, _ = b3.string(f); C = f3.crossings(X, T); J, of, _ = f3.cross_table(f); assert f3.one_strand(X, C) and f3.ravel(J, of) is None
+    a, b = f3.held(C, lambda p: int(T[int(p)])), f3.held(J, of); assert np.mean([a.get(k) == v for k, v in b.items()]) > .95

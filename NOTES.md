@@ -607,6 +607,33 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 | spine stitch, TK 2016/02 (391 pixels wide) | not told: under 100 nats |
 
   So 2 of 3 different wrong crossings found, 0 false. For the ropes the purl stitches beside the cable were counted to fit the crop.
-- Wrong patterns asked about alone passed as "sure" at first (six-stitch rows on staghorn and the like). Now the marks must also fit nearly as well as the build itself would give (`FIT`): right ones 1.27 to 1.93, wrong ones up to 1.25. The limit was set on these photos and is tight; not tested on new ones.
+- Wrong patterns asked about alone passed as "sure" at first (six-stitch rows on staghorn and the like). Now the marks must also fit nearly as well as the build itself would give (`FIT`) and do so in nine tenths of the photo (`COVER`). Checked on 17 pairs of photo and pattern: the 8 right ones pass, the 9 wrong ones don't. Set on these photos, not tested on new ones.
 - The drawing always shows the cable as written; a red ring marks where the photo has it the other way.
-- Not yet: 1 over 1 crossings from small photos, cables together with lace, slipped stitches without holes.
+- Not yet: 1 over 1 crossings from small photos, cables together with lace.
+
+## 2026-12-24: slipped stitches without holes (also cables.py)
+
+- Notation: `sl1 wyif` / `sl1 wyib` as the knitter sees it, on either side of the work; `sl1` alone: yarn on the wrong side of the fabric.
+- Knitting: a slipped stitch is not worked. Its loop reaches on up to the row where it is worked, and the yarn goes past it, behind or in front. `stitches.knit` keeps where the yarn passes (`passed`), `build3d.string` leads it clear of the loop on that side. Before, the strand was not led past at all, and a stitch slipped over three rows came out knotted. Heel stitch, half linen, linen and a stitch slipped over four rows: one strand, ravels, 95% or more of the loop pairs as in the table.
+- In a photo (`shown`): the two legs of the slipped loop span all its rows; yarn in front shows as a bar. Rows come out lower the more is slipped (`SQUASH`); knit rows between purl ridges fall back (`SINK`): in brick stitch 3 of 6 rows take about a fifth of the height, measured on the photo.
+- `slipped`: every slipped stitch, once as written, once worked, once with the yarn on the other side. The sign is right for 88 to 100% of them on the right pattern, about half on a wrong one. But one stitch weighs only 2 to 5 nats, so a single forgotten slip is mostly too close to call; 5 nats are asked before a stitch is marked. No photo of a real one was looked for.
+- Photos, link only, rows on their pages; all used up. TK = texturedknits, KSK = knitslipknit, PP = patriciaspatchwork (all blogspot). 10 to 18 patterns to choose from.
+
+| photo | result |
+|---|---|
+| half linen, TK 2014/03 (worked on) | first, 673 against 402, sure |
+| linen (woven) stitch, theyarnmonkey 2011/03 (worked on) | first, 617 against 375, sure; at first half linen won with rows a third of a stitch high, now not allowed (`SHAPE`) |
+| two-colour brick, TK 2015/04 (worked on) | first, 310 against 272 for the same with the yarn in front, sure |
+| tweed stitch (half linen), PP 2015/01, close-up (blind) | first, 285 against 152, sure |
+| the same swatch from further away (blind) | first, 514 against 324, sure |
+| linen stitch, theyarnmonkey, second photo (blind) | first by 12, "not sure" |
+| half linen, KSK, 400 pixels wide (blind) | second, "not sure" |
+| honeycomb, KSK, 400 pixels wide (blind) | not among the first, "not sure" |
+| heel stitch and slipped ribs, KSK (blind) | within 3 nats of other patterns, "not sure" |
+| linen stitch scarf, olivemermaids 2010/02, from the side, many colours (blind) | wrong one first, "not sure" |
+
+  So 2 of 8 unseen photos named (one fabric), 0 surely wrong.
+- After the blind run: a pattern with slipped stitches must beat plain fabric and its purl side by 30 nats (`PLAIN`); honeycomb had passed as sure on the tweed photo when asked about alone. Still open: relatives with their slipped stitches in the same places pass alone (honeycomb and dots on half linen), though never ahead of the right one. Give more than one pattern when in doubt.
+- Tried and taken back: reading at smaller stitch sizes too (marks on the strands of the yarn made plain fabric win), counting less of the worked columns in heel stitch (no gain).
+- Overlay looked at for half linen and brick: the slipped loops lie on the red columns, the garter rows on the bricks.
+- Not yet: slipped stitches together with lace, a real photo of a forgotten slip.

@@ -10,7 +10,7 @@ import re
 
 # name: (loops used, loops made, stack). stack = used loops from front to back as seen from the side being worked,
 # counted in the order they are worked (0 = first). On a wrong side row the right side shows the reverse. Sources in KNITTING.md; those marked ? are derived from the needle's path, not seen in a diagram.
-ST = {'k': (1, 1, (0,)), 'p': (1, 1, (0,)), 'yo': (0, 1, ()), 'sl': (1, 0, (0,)),
+ST = {'k': (1, 1, (0,)), 'p': (1, 1, (0,)), 'yo': (0, 1, ()), 'sl': (1, 0, (0,)), 'slf': (1, 0, (0,)), 'slb': (1, 0, (0,)),
       'k2tog': (2, 1, (1, 0)), 'ssk': (2, 1, (0, 1)), 'skp': (2, 1, (0, 1)), 'p2tog': (2, 1, (1, 0)), 'ssp': (2, 1, (0, 1)),
       'p3tog': (3, 1, (2, 1, 0)), 
       'k3tog': (3, 1, (2, 1, 0)), 'sssk': (3, 1, (0, 1, 2)), 'sk2p': (3, 1, (0, 2, 1)), 'ssksp': (3, 1, (2, 0, 1)), 'cdd': (3, 1, (1, 0, 2)),      # ? except the top loop
@@ -44,15 +44,15 @@ def parse(text):
         if n[-1] == 't': text = re.sub(r'\bsl ?1(k?), (' + ', '.join(f'(?:{q}|{q}1)' for q in s) + '|' + (f'k{len(s)}' if set(s) == {'k'} else '-') + r'), psso\b', lambda m: n[:-1] if m[1] else n, text)
     out = []
     for w in filter(None, (t.strip() for t in text.split(','))):
-        m = re.fullmatch(r'(k|p|sl)(\d+)', w)
-        out += [m[1]] * int(m[2]) if m else [w]
+        m = re.fullmatch(r'(k|p|sl) ?(\d+)(?: wyi([fb]))?', w)       # sl1 wyif / wyib: the yarn passes in front of / behind the slipped stitch, as the knitter sees it; sl1 alone: on the wrong side of the fabric
+        out += [m[1] + (m[3] or '')] * int(m[2]) if m else [w]
     return out
 
 def knit(cast_on, rows):
     """A row ending in 'turn' leaves the rest unworked (short row), on purpose or by mistake.
-    -> dict(path, through, face, crossed, live, around). through[loop] = loops it is pulled through, front first if known. around[loop]: the loop a 'wrap' lies behind, between two others made from it. inside[loop]: the slipped loop that was lifted over it, see OVER. bent: those of them whose legs are crossed."""
+    -> dict(path, through, face, crossed, live, around). through[loop] = loops it is pulled through, front first if known. around[loop]: the loop a 'wrap' lies behind, between two others made from it. inside[loop]: the slipped loop that was lifted over it, see OVER. bent: those of them whose legs are crossed. passed[loop]: the slipped stitches the yarn went past on its way to this loop, [(slipped loop, row, 'front' or 'back')], front as seen from the right side."""
     path = [('co', -1, i) for i in range(cast_on)]
-    through, face, crossed, off, around = {l: [] for l in path}, {}, [], [], {}; inside = {}; bent = set()
+    through, face, crossed, off, around = {l: [] for l in path}, {}, [], [], {}; inside = {}; bent = set(); passed = {}; past = []
     left, right = [], list(path)                                 # needle tips: left[0] and right[-1]
     for r, row in enumerate(rows):
         row = parse(row) if isinstance(row, str) else row
@@ -61,6 +61,7 @@ def knit(cast_on, rows):
             nonlocal n
             l = (name, r, n); n += 1
             path.append(l); through[l] = src
+            if past: passed[l] = past[:]; past.clear()
             face[l] = 'over' if name in ('yo', 'wrap') else 'knit' if ((name not in PURLS) == (r % 2 == 0)) != turned else 'purl'
             right.append(l)
         short = row[-1] == 'turn'
@@ -73,7 +74,7 @@ def knit(cast_on, rows):
             use, new, stack = ST[s]
             assert len(left) >= use, f'row {r}: ran out of stitches at {s}'
             got = [left.pop(0) for _ in range(use)]
-            if s == 'sl': right += got; continue
+            if s in ('sl', 'slf', 'slb'): right += got; past.append((got[0], r, 'back' if s == 'sl' or (s == 'slf') != (r % 2 == 0) else 'front')); continue
             if s == 'drop': off += got; continue
             if s in OVER:
                 own = iter(got[1:])
@@ -89,7 +90,7 @@ def knit(cast_on, rows):
                 continue
             for q in range(new): make(s, got, turned=q == 1)               # kfb: its second stitch is worked through the back and shows as a purl bump
         assert short or not left, f'row {r}: {len(left)} stitches not worked'
-    return dict(path=path, through=through, face=face, crossed=crossed, live=right + left, off=off, around=around, inside=inside, bent=bent)
+    return dict(path=path, through=through, face=face, crossed=crossed, live=right + left, off=off, around=around, inside=inside, bent=bent, passed=passed)
 
 def unheld(f):
     """Loops that nothing holds although they are not on the needle: dropped stitches."""

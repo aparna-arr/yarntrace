@@ -67,7 +67,7 @@ def mistakes(R, H, W):
     return out
 
 if __name__ == '__main__':                                       # python3 written.py weights.pth in.jpg out.jpg "row 1 / row 2 / ..."      one repeat, knits and purls only, right side row first
-    import sys, cv2, eval_legs
+    import sys, cv2, eval_legs, fixes
     im = cv2.imread(sys.argv[2]); W = which(eval_legs.load(sys.argv[1]), im, {'yours': [r.strip() for r in sys.argv[4].split('/')]})
     if not W: sys.exit("can't tell: too few stitches found")
     R = W[0][2]; import sheet; D = mistakes(R, *im.shape[:2]); R = sheet.whole(R, *im.shape[:2]); v = tx.draw(im, dict(R, **tx.string(R))); print(len(R['E']), 'stitches laid on the pattern;', ('sure' if R['sure'] else f"not sure: {'it fits the photo badly' if not R['fits'] else 'it could lie elsewhere as well'}") + (', seen from the wrong side' if R['back'] else '')); z = v.shape[0] / im.shape[0]
@@ -76,5 +76,5 @@ if __name__ == '__main__':                                       # python3 writt
         row = d['name'].startswith('the whole'); beside = f" and {d['many'] - 1} next to it" if d['many'] > 1 else ''
         if row: cv2.polylines(v, [on(sorted(d['stitches']))], False, (255, 0, 255), 4, cv2.LINE_AA)
         else: cv2.circle(v, tuple(int(q * z) for q in d['at']), int(.8 * R['unit'] * z), (255, 0, 255), 3, cv2.LINE_AA)
-        print(n, d['at'].round().astype(int).tolist(), f"row {d['row']}" + ('' if row else f", stitch {d['stitch']}{beside}") + ':', d['name'], '' if d['sure'] else '(not sure)')
+        print(n, d['at'].round().astype(int).tolist(), f"row {d['row']}" + ('' if row else f", stitch {d['stitch']}{beside}") + ':', d['name'], '' if d['sure'] else '(not sure)', '\n   mend: ' + t if d['sure'] and (t := fixes.fix(d)) else '')
     print("mistakes: can't tell" if D is None else '' if D else 'no mistake found'); cv2.imwrite(sys.argv[3], v)

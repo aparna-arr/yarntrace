@@ -343,13 +343,13 @@ def faults(R, H, W):
     import sheet
     S = sheet.cloth(R, H, W)
     if not R['sure'] or any(f < THERE for *_, f in ropes(S)): S['sure'] = False; return S, None          # one cable that lies well can carry another that isn't there
-    out = [dict(at=x['at'], row=x['row'], name='crossed the wrong way', nats=-x['nats']) for x in crossings(S) if x['nats'] < -MISPLACED]; taken = [x['at'] for x in out]
+    out = [dict(at=x['at'], row=x['row'], first=x['first'], name='crossed the wrong way', nats=-x['nats']) for x in crossings(S) if x['nats'] < -MISPLACED]; taken = [x['at'] for x in out]
     for x in misplaced(S):
         w = min(x['nats'], key=x['nats'].get); v = -x['nats'][w]
-        if v > (FORGOTTEN if w == 'forgotten' else MISPLACED) and all(np.hypot(*(x['at'] - t)) > R['P'] for t in taken): out.append(dict(at=x['at'], row=x['row'], name={'forgotten': 'not crossed here', 'early': 'crossed two rows too early', 'late': 'crossed two rows too late'}[w], nats=v))
+        if v > (FORGOTTEN if w == 'forgotten' else MISPLACED) and all(np.hypot(*(x['at'] - t)) > R['P'] for t in taken): out.append(dict(at=x['at'], row=x['row'], first=x['first'], name={'forgotten': 'not crossed here', 'early': 'crossed two rows too early', 'late': 'crossed two rows too late'}[w], nats=v))
     for x in slipped(S):
         w = min(('worked', 'yarn'), key=x.get)
-        if x[w] < -WRONG: out.append(dict(at=x['at'], row=x['row'], name='worked instead of slipped' if w == 'worked' else 'the yarn passes on the other side', nats=-x[w]))
+        if x[w] < -WRONG: out.append(dict(at=x['at'], row=x['row'], column=x['column'], name='worked instead of slipped' if w == 'worked' else 'the yarn passes on the other side', nats=-x[w]))
     out.sort(key=lambda x: -x['nats']); return S, out + [dict(at=x['at'], row=x['row'], name='no hole at a yarn over' if x['what'] == 'missing' else 'a hole without a yarn over', nats=0.) for x in eyelets(dict(S, sure=True), H, W) or []]
 
 def doubtful(S):
@@ -388,7 +388,7 @@ def draw(im, R, rows, size=1000):
     return v
 
 if __name__ == '__main__':                                       # python3 cables.py weights.pth in.jpg out.jpg "row 1 / row 2 / ..."      one repeat, right side row first; knits, purls, sl1, sl1 wyif, c4f, 2/1 rpc, yo, k2tog, ssk ...; 'round: round 1 / round 2 ...' for a piece worked in the round
-    import sys, cv2, eval_legs
+    import sys, cv2, eval_legs, fixes
     im = cv2.imread(sys.argv[2]); t = sys.argv[4]; rows = [r.strip() for r in t.removeprefix('round:').split('/')]; rows = st.flat(rows) if t.startswith('round:') else rows; O = which(eval_legs.load(sys.argv[1]), im, {'yours': rows})
     if not O: sys.exit("can't tell: too few stitches found")
     R, D = faults(O[0][2], *im.shape[:2]); R['cross'], R['slip'] = crossings(R), []; print('laid;', 'sure' if R['sure'] else 'not sure: it fits badly, or it could lie elsewhere as well')
@@ -396,7 +396,7 @@ if __name__ == '__main__':                                       # python3 cable
         if q[2] < THERE: print(f'the cable in columns {q[0] + 1} to {q[1] + 1} of the repeat, from the left, is not seen')
     if R['cross']: print(len(R['cross']), 'crossings,', sum(x['nats'] > WRONG for x in R['cross']), 'surely as written,', sum(abs(x['nats']) <= WRONG for x in R['cross']), 'too close to call which group is in front')
     v = draw(im, R, rows); z = v.shape[0] / im.shape[0]
-    for x in D or []: print(x['at'].round().astype(int).tolist(), f"row {x['row']}:", x['name'], f"({x['nats']:.0f} nats)" if x['nats'] else ''); cv2.circle(v, tuple((x['at'] * z).astype(int).tolist()), int(.9 * R['P'] * z), (0, 0, 255), 3, cv2.LINE_AA)
+    for x in D or []: print(x['at'].round().astype(int).tolist(), f"row {x['row']}:", x['name'], f"({x['nats']:.0f} nats)" if x['nats'] else '', '\n   mend:', fixes.fix(x, R['chart'])); cv2.circle(v, tuple((x['at'] * z).astype(int).tolist()), int(.9 * R['P'] * z), (0, 0, 255), 3, cv2.LINE_AA)
     if D is None:
         for x in doubtful(R): print(x['at'].round().astype(int).tolist(), f"row {x['row']}: worth a look, it leans towards the wrong crossing ({-x['nats']:.0f} nats)")
     print("mistakes: can't tell" if D is None else f'{len(D)} mistakes')

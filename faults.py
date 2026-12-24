@@ -142,9 +142,9 @@ def draw(im, D, P, size=1000):
     return v
 
 if __name__ == '__main__':                                       # python3 faults.py weights.pth in.jpg out.jpg
-    import sys, eval_legs
+    import sys, eval_legs, fixes
     im = cv2.imread(sys.argv[2]); R = follow.trace(eval_legs.load(sys.argv[1]), im); D = look(im, R); cv2.imwrite(sys.argv[3], draw(im, D, R.get('P', 1)))
     if R.get('sure', 0) < follow.SURE: print("can't tell: the knitting in this photo isn't followed surely enough")
     N = [d for d in D if d['name']]
-    for n, d in enumerate(N, 1): print(n, d['at'].round().astype(int).tolist(), d['name'])
+    for n, d in enumerate(N, 1): print(n, d['at'].round().astype(int).tolist(), d['name'], '\n   mend: ' + t if (t := fixes.fix(d)) else '')
     if R.get('sure', 0) >= follow.SURE: print('' if N else 'nothing wrong found;', len(D) - len(N), "dark spots where the stitches can't be counted safely")

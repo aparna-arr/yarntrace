@@ -257,10 +257,10 @@ def draw(im, R, size=1000):
 
 if __name__ == '__main__':                                       # python3 chart.py weights.pth in.jpg out.jpg "row 1 / row 2 / ..."      one repeat, right side row first, the last row leaving as many stitches as the first starts with; '1| ...': the row's repeat starts 1 stitch later, see moved()
     import sys, eval_legs
-    import follow, legnet
+    import fixes, follow, legnet
     im = cv2.imread(sys.argv[2]); rows = [r.strip() for r in sys.argv[4].split('/')]; wide = sum(st.ST[s][0] for s in st.parse(moved(rows[0])[1])); net = eval_legs.load(sys.argv[1]); p = legnet.stitch(net, im)[0]; piece = tile(wide, rows); W = which(net, im, {'yours': (wide, rows, piece)}, p)
     if not W: sys.exit("can't tell: too few holes found")
     R = W[0][2]; v = draw(im, R); D = mistakes(im, R, piece, *follow.pool(net, im, [p])); z = v.shape[0] / im.shape[0]; print(len(R['at']), 'of', len(R['holes']), 'holes laid on the pattern;', 'sure' if R['sure'] else "not sure: it could lie on other stitches of the pattern as well")
     for t in twins(piece)[1:]: k = next(iter(t)); print(f'the same fabric again {(t[k][0] - k[0]) % len(rows)} rows on: rows may be counted from there as well')
-    for n, d in enumerate(D or [], 1): c = tuple(int(q * z) for q in d['at']); cv2.circle(v, c, int(.8 * R['unit'] * z), (255, 0, 255), 3, cv2.LINE_AA); cv2.putText(v, str(n), (c[0] + 12, c[1]), 0, 1, (255, 0, 255), 2, cv2.LINE_AA); print(n, d['at'].round().astype(int).tolist(), f"row {d['row']}, stitch {d['stitch']}:", d['name'])
+    for n, d in enumerate(D or [], 1): c = tuple(int(q * z) for q in d['at']); cv2.circle(v, c, int(.8 * R['unit'] * z), (255, 0, 255), 3, cv2.LINE_AA); cv2.putText(v, str(n), (c[0] + 12, c[1]), 0, 1, (255, 0, 255), 2, cv2.LINE_AA); print(n, d['at'].round().astype(int).tolist(), f"row {d['row']}, stitch {d['stitch']}:", d['name'], '\n   mend:', fixes.fix(d))
     print("mistakes: can't tell" if D is None else '' if D else 'no mistake found'); cv2.imwrite(sys.argv[3], v)

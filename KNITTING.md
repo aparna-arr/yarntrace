@@ -94,6 +94,23 @@ Rows marked * are checked in stitches.py (`signs`, `diagnose`). Count is stitche
 - Garter and seed runs: one strand per row; each loop is drawn through from the side its neighbours show. [T4]
 - Seeing count, new columns or a wrong cross needs the plan or enough clean fabric around the spot.
 
+## Mending: what comes off the needle, and how it goes back
+What has to come off is worked out in fixes.py from the yarn path and checked there; how it is worked up again is from the pages named.
+
+| Mistake | Comes off | Then |
+|---|---|---|
+| Cable crossed the wrong way [T5] | only the half that should lie in front, to below the crossing | lay it in front, work it up with its own strands, lowest first. The half behind would do too, but is worked blind |
+| Cable not crossed, or in the wrong row | both halves, to below the lower of the two rows | the yarn reaches the halves in the other order, so one half alone can't be put right |
+| Knit for purl [M1] | that column, to that stitch | knit: strand behind, hook from the front; purl: strand in front, hook from behind |
+| k2tog for ssk [S9] | the one column above it and the decrease | other loop on top, strand through both |
+| Worked instead of slipped, or the yarn on the other side | that column | leave the strand lying in front or behind, hook up through the next one |
+| Missed yarn over [T2, S9] | nothing | lift the strand, work it up as a new column, ease yarn in |
+| Extra yarn over, dropped stitch [T1] | that column, or nothing | see T1; the count tells which it is |
+
+- Ladder over several stitches at once: on two thin double-pointed needles, strands kept in order. [T5, S9, M2]
+- M1 dummies.com, "How to fix an incorrect stitch" (only one row down is described there). M2 ktslowcloset.com/2017/03/09/hot-tip-if-it-aint-broke-dont-rip-it
+- Wide lace: a stitch let down takes with it every decrease that stands on it; many rows down, ripping back is less work.
+
 ## The sample project (test only: nothing here is a general rule)
 - Chart strip, bottom to top: mesh of O and \ pairs. The OO + double-decrease group moves TWO squares to the right per
   charted row and replaces one O\ pair each time, leaving plain squares behind it. (Earlier note said one stitch: wrong.)

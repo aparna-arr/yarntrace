@@ -363,7 +363,8 @@ def faults(R, H, W, im=None):
     """All mistakes that are looked for, R from among(), laid as one sheet first (sheet.cloth). -> (R on the sheet, [dict(at (x, y), row, name, nats)] clearest first); None in place of the list if the place isn't sure"""
     S = spread(R, H, W)
     if not R['sure'] or any(f < THERE for *_, f in ropes(S)): S['sure'] = False; return S, None          # one cable that lies well can carry another that isn't there
-    out = [dict(at=x['at'], row=x['row'], first=x['first'], name='crossed the wrong way', nats=-x['nats']) for x in crossings(S) if x['nats'] < -MISPLACED]; taken = [x['at'] for x in out]
+    X = crossings(S); each = [[x for x in X if x['n'] == n] for n in range(len(S['chart']['crossed']))]; other = [q for q in each if len(q) >= 3 and sum(x['nats'] for x in q) < -FORGOTTEN and np.mean([x['nats'] < 0 for x in q]) > .7]          # small crossings are worth 2 to 6 nats each: one alone can't be told, the same one wrong in every repeat can
+    out = [dict(at=x['at'], row=x['row'], first=x['first'], name='crossed the wrong way', nats=-x['nats']) for x in X if x['nats'] < -MISPLACED or any(x is y and x['nats'] < 0 for q in other for y in q)]; taken = [x['at'] for x in out]
     for x in misplaced(S):
         w = min(x['nats'], key=x['nats'].get); v = -x['nats'][w]
         if v > (FORGOTTEN if w == 'forgotten' else MISPLACED) and all(np.hypot(*(x['at'] - t)) > R['P'] for t in taken): out.append(dict(at=x['at'], row=x['row'], first=x['first'], name={'forgotten': 'not crossed here', 'early': 'crossed two rows too early', 'late': 'crossed two rows too late'}[w], nats=v))
@@ -372,9 +373,9 @@ def faults(R, H, W, im=None):
         if x[w] < -WRONG: out.append(dict(at=x['at'], row=x['row'], column=x['column'], name='worked instead of slipped' if w == 'worked' else 'the yarn passes on the other side', nats=-x[w]))
     out.sort(key=lambda x: -x['nats']); return S, out + [dict(at=x['at'], row=x['row'], name='no hole at a yarn over' if x['what'] == 'missing' else 'a hole without a yarn over', nats=0.) for x in eyelets(dict(S, sure=True), H, W, im=im) or [] if x['what'] != 'closed']
 
-def doubtful(S):
-    """Crossings that look the wrong way round rather than as written, for a sheet from faults() where nothing can be named: places to look at, not mistakes"""
-    return sorted((x for x in crossings(S) if x['nats'] < -LOOK), key=lambda x: x['nats'])
+def doubtful(S, named=()):
+    """Crossings that look the wrong way round rather than as written, without being sure, for a sheet from faults(): places to look at, not mistakes. named: the mistakes found, left out"""
+    return sorted((x for x in crossings(S) if x['nats'] < -LOOK and all(np.hypot(*(x['at'] - d['at'])) > S['P'] for d in named)), key=lambda x: x['nats'])
 
 def piece(rows, u, v):
     """u x v repeats as stitches.knit gives them, for rows as in chart(); a repeat that starts later leaves plain stitches at the edges"""
@@ -417,7 +418,6 @@ if __name__ == '__main__':                                       # python3 cable
     if R['cross']: print(len(R['cross']), 'crossings,', sum(x['nats'] > WRONG for x in R['cross']), 'surely as written,', sum(abs(x['nats']) <= WRONG for x in R['cross']), 'too close to call which group is in front')
     v = draw(im, R, rows); z = v.shape[0] / im.shape[0]
     for x in D or []: print(x['at'].round().astype(int).tolist(), f"row {x['row']}:", x['name'], f"({x['nats']:.0f} nats)" if x['nats'] else '', '\n   mend:', fixes.fix(x, R['chart'])); cv2.circle(v, tuple((x['at'] * z).astype(int).tolist()), int(.9 * R['P'] * z), (0, 0, 255), 3, cv2.LINE_AA)
-    if D is None:
-        for x in doubtful(R): print(x['at'].round().astype(int).tolist(), f"row {x['row']}: worth a look, it leans towards the wrong crossing ({-x['nats']:.0f} nats)")
+    for x in doubtful(R, D or []): print(x['at'].round().astype(int).tolist(), f"row {x['row']}: worth a look, it leans towards the wrong crossing ({-x['nats']:.0f} nats)")
     print("mistakes: can't tell" if D is None else f'{len(D)} mistakes')
     cv2.imwrite(sys.argv[3], v)

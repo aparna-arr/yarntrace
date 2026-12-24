@@ -90,3 +90,10 @@ def test_the_sheet_keeps_count_of_the_holes():
         D = cb.eyelets(S, H, W, im=im); assert [d['what'] for d in D] == ['missing'] and np.hypot(*(D[0]['at'] - h[out])) < 20, D
         cv2.circle(im, tuple(h[out].astype(int).tolist()), 5, (20, 20, 20), -1); assert [d['what'] for d in cb.eyelets(S, H, W, im=im)] == ['closed']
     finally: cb.EDGE = cb_edge
+
+def test_small_crossings_wrong_in_every_repeat():
+    """One crossing of 2 over 2 is worth a few nats in thin marks, all of them together are told"""
+    K = cb.chart(['p3, k4, p3', 'k3, p4, k3', 'p3, c4f, p3', 'k3, p4, k3']); (c, a, w, u), H, W = drawn(K); k = np.random.default_rng(2).random(len(c)) < .6; R = dict(cb.lay(K, (c[k], a[k], w[k], u), H, W), sure=True); F = cb.flip(K, 0); there, cb.THERE = cb.THERE, -9.
+    try: right, wrong = ([d['nats'] for d in cb.faults(X, H, W)[1] if d['name'] == 'crossed the wrong way'] for X in (R, dict(R, chart=F, table=cb.again(R, F))))
+    finally: cb.THERE = there
+    assert right == [] and len(wrong) >= 3 and min(wrong) < cb.MISPLACED, (right, wrong)

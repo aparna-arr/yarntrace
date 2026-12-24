@@ -736,3 +736,9 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 
 - The sure photo now has one mark of its own, (1061, 499): by eye there is no hole either, between two holes twice as far apart as the rest; whether missed or drawn shut can't be seen. The mend says to stretch the fabric there first. Not sure photos would have 3 and 1 false marks at the edges, but there nothing is said.
 - Other known photos unchanged: 8 right cable patterns, the 3 real wrong crossings, nothing false.
+
+## 2026-12-24: small crossings
+
+- Why a reversed 2 over 2 crossing is mostly missed (lattice 20 of 72): from the table itself one is worth 2 to 6 nats at 2 marks a stitch (3 over 3: 8 to 15), and that is what is seen; `MISPLACED` asks 8. Nothing is lost on the way, one small crossing just shows no more.
+- So: the same crossing of the repeat is added up over the photo. At least 3 in sight, 7 in 10 leaning wrong, more than 12 nats together: each one that leans wrong is named. Written the other way round in every repeat, on 9 known photos, 27 crossings of the patterns: all 23 that are in sight 3 times or more named, at 173 of 182 places, 0 elsewhere; as written: 0. Not blind, and with the sheet kept where the sound pattern lay.
+- One alone between 4 and 8 nats is printed as worth a look also where the pattern is sure: reversed one at a time 49 of 190 more (92 named), sound ones 1 of 190.

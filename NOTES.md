@@ -637,3 +637,19 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Tried and taken back: reading at smaller stitch sizes too (marks on the strands of the yarn made plain fabric win), counting less of the worked columns in heel stitch (no gain).
 - Overlay looked at for half linen and brick: the slipped loops lie on the red columns, the garter rows on the bricks.
 - Not yet: slipped stitches together with lace, a real photo of a forgotten slip.
+
+## 2026-12-24: a wrong knit or purl on real photos (sheet.py, written.py)
+
+- Why `mistakes` never judged real photos: the pattern was carried on patch by patch and a patch that fits badly ended it. So it stopped at the mistake. But columns and rows go on there: each loop is pulled through the one below.
+- `sheet.py`: the whole photo as one bent sheet, a smooth map from the photo to columns and rows (cubic splines, 2 by 1.5 stitches apart). All marks pull on it at once, moved by gradient (`lay`), about 3 seconds a photo. A stitch may show the other face at a price (`ODDS`), so the sheet holds at a mistake. Garter rows rest closer than plain ones (`HIGH`).
+- Placing (`written.lay`) now uses the tables of cables.py: the whole repeat asked for in every place at once. The old way needed a reading without the pattern first and had none where ribs draw together. Right pattern first and sure on all six old photos and a waffle cloth: 1.38 to 2.6 times what is expected of such fabric (`FIT`), wrong ones up to 1.2, but for a check on a much like basket weave (1.42, passes if asked about alone).
+- Trap: in cables.py a column's number is its middle, here its left edge. Half a stitch aside the sheet still settled, one stitch off in places, and gave false wrong rows on 3 of 6 sound photos.
+- `against`, `wrong`: nats of each stitch for the other face, stitches side by side taken together. Over six in one place, or a doubtful surrounding: "the fabric is not what the rows say here" (a border).
+- `rows`: a whole row worked another way. The sheet is laid again with that row changed and again unchanged; 15 nats to report, 20 to call it sure.
+- Sound photos (the six of written.py, limits set on them): nothing surely wrong inside the patterns, 4 marked "not sure"; on diagonal zigzag the garter border is reported, rightly.
+- Rows changed on purpose, photo as it is: a whole row found 18 of 18; three stitches side by side 49% (surely 33%), two 44% (24%), one 26% (10%). A single stitch leaves about 3 marks, often too few.
+- Real mistakes, link only, both used up now:
+  - waffle dishcloth, projectsbyjane.blogspot.com 2013/01: the page says knits and purls were swapped, not where; no rows there, read off the photo: k1, p2 / k2, p1 / k / p. Old version: no answer. New: 1105 stitches laid, one row near the top named as not as written, 44 nats, sure. By eye that is right: there the ribs show a purl bump and the valleys are smooth. Developed on this photo, so not blind. Two single marks at the lower right edge called sure look false: the sheet is up to half a stitch off there.
+  - garter block on plain knitting with two purls missing, handmadebystefanie 2018/10, before and after mending, 25 pixels a stitch, an arrow across it: the right two stitches come first, by 4 nats; the mended photo gives up to 5 for sound ones. Too close to call. The block itself isn't placed surely either: 4 ridges, but one ridge up or down is within 10 nats.
+- Looked for more real ones on blogspot and moderndailyknitting: none in a stitch pattern of knits and purls with usable size.
+- Not yet: the sheet for lace, cables and slipped stitches; ribbing drawn together (texture.py finds a wrong purl there).

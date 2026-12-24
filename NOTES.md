@@ -675,4 +675,17 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Crossings count as right when the nats speak for the way that is written; no wrong crossing was in these photos.
 - By eye the drawn string has its decreases between the holes and its crossings on the ropes.
 - `eyelets`: yarn overs without a hole, holes without a yarn over. Only where the pattern surely lies and the four nearest holes are in place. Sure photo (cable and ladder, limits set on it): 0 false; its holes taken away one at a time, 22 of 27 found, nothing marked elsewhere; a hole added at a random spot, 12 of 60 (most spots are too near a yarn over or outside the lace). On the photos not surely laid it would mark 1 or 2 falsely each, so it says nothing there. No photo of a real one.
-- Not yet: holes in shadowed photos; wrong leans in the lace part of such a pattern (chart.py does lace alone); the sheet for lace, cables and slipped stitches.
+- Not yet: holes in shadowed photos; wrong leans in the lace part of such a pattern (chart.py does lace alone).
+
+## 2026-12-24: the whole photo as one sheet for cables, holes and slipped stitches (sheet.cloth, cables.faults)
+
+- `sheet.Cloth`: the bent sheet of sheet.py with the tables of cables.py, so crossings, holes and slipped stitches hold it too. It gives every mark its own grid (`grids`); `crossings`, `slipped`, `eyelets`, `misplaced` read that instead of the patches. About a second a photo.
+- Against the patches, on the 11 photos with a known pattern (8 cables, 3 cables with lace): more nats on every one (1 to 26% for marks). Crossings cut by the edge are left out, they say little.
+- Real wrong crossings (TKN 2022/10, both ropes, no longer blind): 3 of 3, 18 to 23 nats; before, one was too close to call. No sound crossing is marked on the 11 photos, limit 8 nats (`MISPLACED`), sound ones reached 6.6.
+- `misplaced`: a crossing forgotten, or made two rows early or late (crossings fall on right side rows). Only where the columns about it are all knit or all purl and no other crossing is in the way; not in the lattice.
+- Trap: a repeat without its crossing doesn't draw in, so its table is wider; compared unscaled, forgotten crossings looked clearer than they are. Sound crossings still lean up to 9 nats to "forgotten" (cable and ladder), so 12 are asked (`FORGOTTEN`).
+- Changed on purpose, one written crossing at a time, the sheet kept where the sound pattern had laid it (so easier than laying it anew): early or late 136 of 166, forgotten 18 of 22, reversed 92 of 190 (lattice of 2 over 2: 20 of 72; the rest 72 of 118).
+- Laying a doubled repeat with one change anew is no test: the changed crossing slides out of the picture, and the fit is perfect.
+- Holes: limit for a missing one now 1.1 stitches (`OFF`); sure photo 0 false, 18 of 27 closed ones found. Giving each hole to one yarn over only was worse: ladder holes in shadow then left false gaps. (22 of 27 in the last section: on patches, limit 1.)
+- Slipped stitches: the same as on the patches (right sign 84 to 100%), 0 false on 5 photos; one forgotten slip stays too close to call.
+- No real photo of a forgotten, early or late crossing was looked for.

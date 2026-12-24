@@ -61,3 +61,14 @@ def test_holes_tell_which_way_the_eyelets_go():
     O = cb.among([M], H, W, {'right': R, 'other': other_, 'none': [r.replace('yo, k2tog', 'k2') for r in R]}, H_); assert O[0][0] == 'right' and O[0][2]['named'] and all(x['nats'] > 0 for x in O[0][2]['cross'])
     S = O[0][2]; assert S['sure'] and cb.eyelets(S, H, W) == []; j = np.flatnonzero(np.isnan(S['a'])); p = S['c'][j]; j = j[np.argmin(np.hypot(*(p - p.mean(0)).T))]; q = np.arange(len(S['a'])) != j          # one hole closed
     D = cb.eyelets(dict(S, c=S['c'][q], a=S['a'][q], w=S['w'][q]), H, W); assert [d['what'] for d in D] == ['missing'] and np.hypot(*(D[0]['at'] - S['c'][j] * [1, -1])) < 40
+
+def test_a_crossing_in_the_wrong_row_and_none_at_all():
+    """Marks drawn from the model with one of five crossings changed; laid as one sheet the pattern goes on past it"""
+    K = cb.chart(ROPE); assert cb.recrossed(K, 0, 2)['crossed'] == [(0, 3, 6, 'l')] and not cb.recrossed(K, 0)['step'].any() and cb.recrossed(cb.chart(['2/2 rpc, k2', 'k4, p2', 'k2, 2/2 lpc', 'p2, k2, p2']), 0) is None          # knits and purls change places
+    long = [r for _ in range(5) for r in ROPE[:4] + ['p3, k6, p3', 'k3, p6, k3']]; at = lambda *rows: [r.replace('k6', 'c6f') if i in rows else r for i, r in enumerate(long)]
+    for rows, name in (((4, 10, 16, 22, 28), None), ((4, 10, 22, 28), 'not crossed here'), ((4, 10, 14, 22, 28), 'crossed two rows too early'), ((4, 10, 18, 22, 28), 'crossed two rows too late')):
+        L = cb.chart(at(*rows)); g = np.random.default_rng(1); P, wide = cb.looks(L); P = P[g.random(len(P)) < P[:, 3]]; H, W = int(30 * .72 * 40), int(wide * 40); M = P[:, :2] * [40, .72 * 40] + g.normal(0, 3, (len(P), 2)) - [0, H], (P[:, 2] + g.normal(0, .15, len(P))) % np.pi, np.ones(len(P)), 40.
+        R = cb.among([M], H, W, {'rope': ROPE})[0][2]; assert R['sure']; S, D = cb.faults(R, H, W); x = min(cb.misplaced(S), key=lambda x: min(x['nats'].values()))
+        if name == 'not crossed here': assert min(x['nats'], key=x['nats'].get) == 'forgotten' and x['nats']['forgotten'] < -cb.WRONG and abs(-x['at'][1] + H - 16 * .72 * 40) < 60; continue          # few marks on one rope: it leans that way, but not past the limit
+        assert [d['name'] for d in D] == [name][:name is not None]
+        if name: assert abs(-D[0]['at'][1] + H - 16 * .72 * 40) < 60

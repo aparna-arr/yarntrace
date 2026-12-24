@@ -15,12 +15,14 @@ SINK = .3                                                        # how high rows
 SQUASH = .6                                                      # how much lower rows come out, by the share of slipped stitches
 NEAR = 6                                                         # rows before and after a crossing that may show it
 SPREAD, TURN = .25, np.radians(20)                                # stitches in a cable lie less evenly than in plain fabric: how far off its place, how far turned a mark may be
+MISPLACED, FORGOTTEN = 8., 12.                                                   # nats for a crossing to be wrong, forgotten, early or late: sound ones reached 6.6 (9 for forgotten), real wrong ones 18 to 23
 TOLD, CLEAR, WRONG = 100., 30., 5.                               # nats: for the pattern over marks strewn at random; by which it, or its place, has to lead the next; by which a crossing has to look the other way round (74 sound ones on four photos: the worst had 1.8)
 PLAIN = (['k2', 'p2'], ['p2', 'k2'])
 SHAPE = .4                                                       # rows may look higher or lower than the build has them by this much (log): one mesh of slipped stitches laid as another needs stitches of a shape no yarn makes. Not asked of cables, which draw in
 FIT, COVER = 1.2, .9                                             # how well the marks fit, against what the build itself would give, and in how much of the photo they fit at all: right cables had 1.25 to 1.93 and .94 to 1; wrong ones that seemed to lie in one place only had up to 1.3 but there .75, or up to 1.18
 BEHIND = .4                                                      # how much is seen of a loop behind another one in a decrease
 EDGE = 1.5                                                       # nothing is said about holes closer to the edge of the photo, in stitches
+OFF = 1.1                                                        # stitches from a yarn over to the nearest hole, for its own to be missing
 OPEN = .5                                                        # a yarn over is a loop too, only wide open: how much of a stitch's marks it leaves about its hole
 HOLE, NEAR_HOLE, STRAY = .7, .5, .2; HANG, CLOSE = np.linspace(-.8, .8, 9), .3                              # share of yarn overs that show as a hole; how far from its place, in stitches; share of the holes seen that are something else; see hangs()
 ROLL = .8                                                        # how much of a column's slant its stitches turn with
@@ -198,7 +200,15 @@ def flip(K, n):
 def _marks(R):
     """The grid each mark is read by: the nearest patch that explains its marks"""
     from scipy.spatial import cKDTree
+    if 'grids' in R: return R['grids']                           # laid as one sheet, sheet.cloth()
     P = [q for q in R['patches'] if q[2] > .1] or R['patches']; i = cKDTree(np.array([m for m, *_ in P])).query(R['c'])[1]; return np.array([G for _, G, _ in P])[i]
+
+def in_sight(R):
+    """-> function: is this place of the photo (y up) on fabric that was read?"""
+    from scipy.spatial import cKDTree
+    P = [m for m, _, g in R['patches'] if g > .1]
+    if 'grids' in R: near = cKDTree(R['c']); return lambda p: near.query(p)[0] < R['P']
+    return lambda p: bool(P) and min(np.abs(p - s).max() for s in P) < 1.5 * R['P']
 
 def _each(T, G, c, a):
     B = np.linalg.inv(G[:, 1:]); uv = np.einsum('ni,nij->nj', c - G[:, 0], B); ang = bins(a, np.arctan2(G[:, 1, 1], G[:, 1, 0]), T); _, ny, nx = T['log'].shape; at = lambda di=0, dj=0: T['log'][ang, ((uv[:, 1] % T['high'] / T['high'] * ny).astype(int) + dj) % ny, ((uv[:, 0] % T['wide'] / T['wide'] * nx).astype(int) + di) % nx]; return uv, at
@@ -214,13 +224,37 @@ def lead(R):
 
 def crossings(R):
     """Every crossing in the photo: which group is in front? The same grid, the same stitches, once as written and once the other way. -> [dict(at (x, y), nats for as written, goes ('r': the front group goes right, going up), row, first (column), size, n (which of the repeat))]"""
-    K, T = R['chart'], R['table']; G = _marks(R); uv, at = _each(T, G, R['c'], R['a']); own = at(); a = K['face'].shape[1]; wide, b = T['wide'], T['high']; place = where(R); X, _, _ = layout(K, *R['build'][:2]); out = []; seen = [m for m, _, g in R['patches'] if g > .1]
+    K, T = R['chart'], R['table']; G = _marks(R); uv, at = _each(T, G, R['c'], R['a']); own = at(); a = K['face'].shape[1]; wide, b = T['wide'], T['high']; place = where(R); X, _, _ = layout(K, *R['build'][:2]); out = []; seen = in_sight(R)
     for n, (r, c, m, to) in enumerate(K['crossed']):
         d = (own - _each(again(R, flip(K, n)), G, R['c'], R['a'])[1]()) * R['w']; low = [X[(r - 1) % b, (c + i) % a] + (c + i) // a * wide for i in (0, m - 1)]; mid = r - .5; x = np.mean(low); half = np.ptp(low) / 2 + .8
         i, j = np.round((uv[:, 0] - x) / wide), np.round((uv[:, 1] - mid) / b); near = (np.abs(uv[:, 0] - x - i * wide) < half) & (np.abs(uv[:, 1] - mid - j * b) < NEAR / 2)
         for q in sorted(set(zip(i[near].astype(int).tolist(), j[near].astype(int).tolist()))):
-            k = near & (i == q[0]) & (j == q[1]); p = place([[x + q[0] * wide, mid + q[1] * b]])[0][0]
-            if k.sum() >= m and seen and min(np.abs(p - s).max() for s in seen) < 1.5 * R['P']: out.append(dict(at=p * [1, -1], nats=float(d[k].sum()), goes=to, row=r + 1, first=c, size=m, n=n))
+            k = near & (i == q[0]) & (j == q[1]); e = half - .8 if 'grids' in R else 0.; P = place([[x + q[0] * wide + d, mid + q[1] * b] for d in (0, e, -e)])[0]; p = P[0]          # on a sheet every place has a grid, but a crossing cut by the edge says little
+            if k.sum() >= m and all(map(seen, P)): out.append(dict(at=p * [1, -1], nats=float(d[k].sum()), goes=to, row=r + 1, first=c, size=m, n=n))
+    return out
+
+def recrossed(K, n, rows=None):
+    """The same stitches with crossing n of the repeat made some rows later (or earlier, less than 0), None: not at all. -> chart, or None where the rows about it don't allow that: other crossings of these stitches in the way, or knits and purls that change places"""
+    r, c, m, to = K['crossed'][n]; b, a = K['face'].shape; i = np.arange(c, c + m) % a; near = np.arange(r - 3, r + 4) % b
+    if np.ptp(K['face'][:, i][near], 1).any() or np.ptp(K['face'][:, i][near], 0).any() or K['slip'][:, i][near].any() or holed(K)[0][:, i][near].any(): return None
+    step, arm = K['step'].copy(), K['arm'].copy(); own, of = step[r, i], arm[r, i]; step[r, i] = arm[r, i] = 0; X = list(K['crossed']); X.pop(n)
+    if rows is not None:
+        q = (r + rows) % b; between = [(r + d) % b for d in range(min(rows, 0), max(rows, 0) + 1)]
+        if step[between][:, i].any(): return None
+        step[q, i], arm[q, i] = own, of; X.insert(n, (q, c, m, to))
+    return dict(K, step=step, arm=arm, crossed=X)
+
+def misplaced(R):
+    """Every crossing in the photo: was it made at all, or two rows early or late (cables are crossed on right side rows)? The same grid, the stitches about it once as written, once so. -> [dict(at (x, y), row, first, size, nats {'forgotten', 'early', 'late'}: for as written over each)]"""
+    K, T = R['chart'], R['table']; G = _marks(R); uv, at = _each(T, G, R['c'], R['a']); own = at(); a = K['face'].shape[1]; wide, b = T['wide'], T['high']; place = where(R); X, _, _ = layout(K, *R['build'][:2]); out = []; seen = in_sight(R)
+    over = lambda V: _each(V, np.stack([G[:, 0], G[:, 1] * wide / V['wide'], G[:, 2]], 1), R['c'], R['a'])[1]()          # a repeat without its crossing doesn't draw in and is wider
+    for n, (r, c, m, to) in enumerate(K['crossed']):
+        ways = {w: q for w, d in (('forgotten', None), ('early', -2), ('late', 2)) if (q := recrossed(K, n, d))}; ways = {w: (own - over(again(R, q))) * R['w'] for w, q in ways.items()}
+        low = [X[(r - 1) % b, (c + i) % a] + (c + i) // a * wide for i in (0, m - 1)]; mid = r - .5; x = np.mean(low); half = np.ptp(low) / 2 + .8; tall = min(NEAR / 2 + 2, b / 2)
+        i, j = np.round((uv[:, 0] - x) / wide), np.round((uv[:, 1] - mid) / b); near = (np.abs(uv[:, 0] - x - i * wide) < half) & (np.abs(uv[:, 1] - mid - j * b) < tall)
+        for q in sorted(set(zip(i[near].astype(int).tolist(), j[near].astype(int).tolist()))) if ways else ():
+            k = near & (i == q[0]) & (j == q[1]); p = place([[x + q[0] * wide + d, mid + q[1] * b + e] for d, e in ((0, 0), (half, 0), (-half, 0), (0, 3), (0, -3))])[0]
+            if k.sum() >= m and all(map(seen, p)): out.append(dict(at=p[0] * [1, -1], row=r + 1, first=c, size=m, nats={w: float(v[k].sum()) for w, v in ways.items()}))
     return out
 
 def runs(K):
@@ -236,17 +270,18 @@ def instead(K, r, c, n, what):
 
 def slipped(R):
     """Every slipped stitch in the photo: was it slipped, and on which side does the yarn pass it? The same grid, once as written, once worked, once with the yarn on the other side. -> [dict(at (x, y), row, column, rows, worked, yarn: nats for as written over each)]"""
-    K, T = R['chart'], R['table']; G = _marks(R); uv, at = _each(T, G, R['c'], R['a']); own = at(); wide, b = T['wide'], T['high']; tall = rows_high(K, *R['build'][2:]); up = np.r_[0, np.cumsum(np.tile(tall, 3))] / tall.mean(); place = where(R); out = []; seen = [m for m, _, g in R['patches'] if g > .1]
+    K, T = R['chart'], R['table']; G = _marks(R); uv, at = _each(T, G, R['c'], R['a']); own = at(); wide, b = T['wide'], T['high']; tall = rows_high(K, *R['build'][2:]); up = np.r_[0, np.cumsum(np.tile(tall, 3))] / tall.mean(); place = where(R); out = []; seen = in_sight(R)
     for r, c, n in runs(K):
         d = {what: (own - _each(again(R, instead(K, r, c, n, what)), G, R['c'], R['a'])[1]()) * R['w'] for what in ('worked', 'yarn')}; lo, hi = up[r], up[r + n]; x, y = layout(K, *R['build'][:2])[0][r, c], (lo + hi) / 2
         i, j = np.round((uv[:, 0] - x) / wide), np.round((uv[:, 1] - y) / b); near = (np.abs(uv[:, 0] - x - i * wide) < 1) & (np.abs(uv[:, 1] - y - j * b) < (hi - lo) / 2 + 1)
         for q in sorted(set(zip(i[near].astype(int).tolist(), j[near].astype(int).tolist()))):
             k = near & (i == q[0]) & (j == q[1]); p = place([[x + q[0] * wide, y + q[1] * b]])[0][0]
-            if k.sum() > 1 and seen and min(np.abs(p - s).max() for s in seen) < 1.5 * R['P']: out.append(dict(at=p * [1, -1], row=r + 1, column=c, rows=n, **{w: float(v[k].sum()) for w, v in d.items()}))
+            if k.sum() > 1 and seen(p): out.append(dict(at=p * [1, -1], row=r + 1, column=c, rows=n, **{w: float(v[k].sum()) for w, v in d.items()}))
     return out
 
 def where(R):
-    """-> function: place of the grid (stitches across, rows up) -> point of the photo (y up); the patches round about, blended"""
+    """-> function: place of the grid (stitches across, rows up) -> point of the photo (y up); the patches round about, blended, or the sheet's"""
+    if 'place' in R: return R['place']
     return tx.stitches(dict(R, c=R['c'][:1], a=R['a'][:1], w=R['w'][:1]))[1]
 
 def holey(M, holes):
@@ -289,9 +324,23 @@ def eyelets(R, H, W, any_place=False):
     k = ((at * [1, -1] > EDGE * P) & (at * [1, -1] < np.array([W, H]) - EDGE * P)).all(1); at, row = at[k], row[k]
     if len(at) < 5: return []
     D = np.hypot(*(at[:, None] - h[None]).transpose(2, 0, 1)) / P; near = D.min(1); far = lambda p: np.argsort(np.hypot(*(at - p).T)); good = lambda i: (near[i] < .8).all() and (np.hypot(*(at[i] - at[i].mean(0)).T) < 6 * P).all()          # the four nearest yarn overs have their holes
-    out = [dict(what='missing', at=at[i] * [1, -1], row=int(row[i]), off=float(near[i])) for i in np.flatnonzero(near > 1.) if good(far(at[i])[1:5])]
+    out = [dict(what='missing', at=at[i] * [1, -1], row=int(row[i]), off=float(near[i])) for i in np.flatnonzero(near > OFF) if good(far(at[i])[1:5])]
     inside = lambda p: len(set(np.sign((at - p)[far(p)[:6]]).astype(int).ravel().tolist()) - {0}) == 2 and all(np.ptp(np.sign((at - p)[far(p)[:6], n])) > 0 for n in (0, 1))
     return out + [dict(what='extra', at=h[j] * [1, -1], row=0, off=float(D[:, j].min())) for j in np.flatnonzero(D.min(0) > 1.5) if good(far(h[j])[:4]) and inside(h[j])]
+
+def faults(R, H, W):
+    """All mistakes that are looked for, R from among(), laid as one sheet first (sheet.cloth). -> (R on the sheet, [dict(at (x, y), row, name, nats)] clearest first); None in place of the list if the place isn't sure"""
+    import sheet
+    S = sheet.cloth(R, H, W)
+    if not R['sure']: return S, None
+    out = [dict(at=x['at'], row=x['row'], name='crossed the wrong way', nats=-x['nats']) for x in crossings(S) if x['nats'] < -MISPLACED]; taken = [x['at'] for x in out]
+    for x in misplaced(S):
+        w = min(x['nats'], key=x['nats'].get); v = -x['nats'][w]
+        if v > (FORGOTTEN if w == 'forgotten' else MISPLACED) and all(np.hypot(*(x['at'] - t)) > R['P'] for t in taken): out.append(dict(at=x['at'], row=x['row'], name={'forgotten': 'not crossed here', 'early': 'crossed two rows too early', 'late': 'crossed two rows too late'}[w], nats=v))
+    for x in slipped(S):
+        w = min(('worked', 'yarn'), key=x.get)
+        if x[w] < -WRONG: out.append(dict(at=x['at'], row=x['row'], name='worked instead of slipped' if w == 'worked' else 'the yarn passes on the other side', nats=-x[w]))
+    out.sort(key=lambda x: -x['nats']); return S, out + [dict(at=x['at'], row=x['row'], name='no hole at a yarn over' if x['what'] == 'missing' else 'a hole without a yarn over', nats=0.) for x in eyelets(dict(S, sure=True), H, W) or []]
 
 def piece(rows, u, v):
     """u x v repeats as stitches.knit gives them, for rows as in chart(); a repeat that starts later leaves plain stitches at the edges"""
@@ -328,11 +377,9 @@ if __name__ == '__main__':                                       # python3 cable
     import sys, cv2, eval_legs
     im = cv2.imread(sys.argv[2]); t = sys.argv[4]; rows = [r.strip() for r in t.removeprefix('round:').split('/')]; rows = st.flat(rows) if t.startswith('round:') else rows; O = which(eval_legs.load(sys.argv[1]), im, {'yours': rows})
     if not O: sys.exit("can't tell: too few stitches found")
-    R = O[0][2]; D = mistakes(R); print('laid;', 'sure' if R['sure'] else 'not sure: it fits badly, or it could lie elsewhere as well')
-    for x in R['cross']: print(x['at'].round().astype(int).tolist(), f"row {x['row']}: written with the front group going {'right' if x['goes'] == 'r' else 'left'};", 'so it looks' if x['nats'] > WRONG else 'looks the other way round' if x['nats'] < -WRONG else 'too close to call')
-    if R['slip']: print(len(R['slip']), 'slipped stitches;', ', '.join(f"{sum(x[q] < -WRONG for x in R['slip'])} look {t}" for q, t in (('worked', 'worked instead'), ('yarn', 'as if the yarn passed on the other side'))))
-    print("mistakes: can't tell" if D is None else f'{len(D)} crossed the wrong way')
-    v = draw(im, R, rows); E = eyelets(R, *im.shape[:2])
-    for x in E or []: print(x['at'].round().astype(int).tolist(), f"row {x['row']}: no hole where a yarn over is written" if x['what'] == 'missing' else 'a hole where no yarn over is written'); cv2.circle(v, tuple((x['at'] * v.shape[0] / im.shape[0]).astype(int).tolist()), int(.5 * R['P'] * v.shape[0] / im.shape[0]), (0, 0, 255), 2, cv2.LINE_AA)
-    if E is not None: print(len(E), 'holes not as written')
+    R, D = faults(O[0][2], *im.shape[:2]); R['cross'], R['slip'] = crossings(R), []; print('laid;', 'sure' if R['sure'] else 'not sure: it fits badly, or it could lie elsewhere as well')
+    if R['cross']: print(len(R['cross']), 'crossings,', sum(x['nats'] > WRONG for x in R['cross']), 'surely as written,', sum(abs(x['nats']) <= WRONG for x in R['cross']), 'too close to call which group is in front')
+    v = draw(im, R, rows); z = v.shape[0] / im.shape[0]
+    for x in D or []: print(x['at'].round().astype(int).tolist(), f"row {x['row']}:", x['name'], f"({x['nats']:.0f} nats)" if x['nats'] else ''); cv2.circle(v, tuple((x['at'] * z).astype(int).tolist()), int(.9 * R['P'] * z), (0, 0, 255), 3, cv2.LINE_AA)
+    print("mistakes: can't tell" if D is None else f'{len(D)} mistakes')
     cv2.imwrite(sys.argv[3], v)

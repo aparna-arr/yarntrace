@@ -94,6 +94,28 @@ class Sheet:
             return x, yarn.query(x)[0]
         return at
 
+class Cloth(Sheet):
+    """The same for a repeat with cables, holes or slipped stitches: T from cables.table(). Columns are counted by their middles, a row starts where cables.py has it"""
+    def __init__(s, M, H, W, P, T):
+        super().__init__(M, H, W, P); t = lambda A: torch.tensor(A, dtype=torch.float64); hole = np.isnan(M[1]); s.T, s.hole = T, hole; s.log = t(T['log'][:tx.NA]); s.gaps = t(T['log'][tx.NA]) if hole.any() and 'holes' in T else None; s.k, s.h = (torch.tensor(np.flatnonzero(q)) for q in (~hole, hole)); s.ta = torch.nan_to_num(s.ta)
+    def fabric(s, C):
+        U, X, Y = s.seen(C, 1); D = (X[:, 0] * Y[:, 1] - X[:, 1] * Y[:, 0]).clamp(min=1e-3 / s.P ** 2); gu, gv = torch.stack([Y[:, 1], -X[:, 1]], 1) / D[:, None], torch.stack([-Y[:, 0], X[:, 0]], 1) / D[:, None]; wide, high = gu.norm(dim=1), gv.norm(dim=1)
+        r = (torch.log(high / wide) - np.log(s.T['rho'])) / STIFF; x = (gu * gv).sum(1) * D / .12; z = torch.log(wide / s.P) / .2; share = s.cell / (EVEN * s.P) ** 2
+        return -(s.T['cost'] + (s.T['holes'] if s.gaps is not None else 0.)) * D.sum() * s.cell - share * (r * r + x * x + z * z).sum() / 2 - sum(((b @ C) ** 2).sum() for b in s.bend) * s.part / BEND ** 2 / 2 / 9
+    def nats(s, C, T=None, move=None):
+        U, A, D = s.marks(C); _, ny, nx = s.log.shape; y, x = U[:, 1] / s.T['high'] * ny, U[:, 0] / s.T['wide'] * nx; out = s.fabric(C); size = len(s.q) * s.cell
+        for k, L, cost in ((s.k, s.log, s.T['cost']), (s.h, s.gaps, s.T.get('holes'))):
+            if L is None or not len(k): continue
+            n = s.tw[k].sum(); at = (y[k], x[k]) if L.dim() == 2 else (A[k] * tx.NA, y[k], x[k]); out = out + (s.tw[k] * (blend(L, at) + torch.log(D[k] * cost))).sum() - n * torch.log(n / size) + n
+        return out
+    def grids(s, C):
+        """The stitch under each mark: lower left corner of the repeat, step to the next stitch, to the next row; as the patches of cables.lay() have them"""
+        B, X, Y = (b.numpy() for b in s.at[0]); J = np.stack([X @ C, Y @ C], 1); G = np.linalg.inv(J); return np.concatenate([(s.c - np.einsum('ni,nij->nj', B @ C, G))[:, None], G], 1)
+
+def cloth(R, H, W):
+    """R: from cables.among() or lay(). -> the same, laid as one sheet; crossings(), slipped() and eyelets() then read it instead of the patches, also where a patch didn't fit"""
+    S = Cloth((R['c'], R['a'], R['w']), H, W, R['P'], R['table']); v, C = S.lay(S.start(R), None, None); return dict(R, sheet=v, sheet_at=(S, C), grids=S.grids(C), place=S.place(C))
+
 def whole(R, H, W):
     """R: from written.which(). -> the same, laid as one sheet: the stitches and places are the sheet's"""
     S = Sheet(R['marks'], H, W, R['P']); v, C = S.lay(S.start(R), ready(R['repeat']), R['at']); E = S.stitches(C); K = np.array(list(E)); lo, hi = K.min(0), K.max(0); F, (j, i) = R['repeat'], R['at']; b, a = F.shape

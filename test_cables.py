@@ -56,6 +56,8 @@ def test_rounds_and_rows_are_the_same_fabric():
 def test_holes_tell_which_way_the_eyelets_go():
     """Marks and holes drawn from the model itself, what is seen through a hole among them"""
     R = ['p3, c4f, p2, yo, k2tog, k1', 'k3, p3, k2, p4, k3'.replace('k3, p3, k2', 'p3, k2'), 'p3, k4, p2, k1, yo, k2tog', 'p3, k2, p4, k3']; other_ = [R[0].replace('yo, k2tog, k1', 'k1, yo, k2tog'), R[1], R[2].replace('k1, yo, k2tog', 'yo, k2tog, k1'), R[3]]
-    K = cb.chart(R); M, H, W = drawn(K); T = cb.table(K, stray=.01); wide = T['wide']; H_ = np.array([(x * 40, H - (y + j * T['high']) * .72 * 40, 9.) for x, y in T['open'] for j in range(5)]); through = H_[:, :2] * [1, -1]
+    K = cb.chart(R); M, H, W = drawn(K); T = cb.table(K, stray=.01); wide = T['wide']; M = np.concatenate([M[0] + [i * W, 0] for i in range(3)]), np.tile(M[1], 3), np.tile(M[2], 3), M[3]; W *= 3; H_ = np.array([((x + i * wide) * 40, H - (y + j * T['high']) * .72 * 40, 9.) for x, y in T['open'] for j in range(5) for i in range(3)]); through = H_[:, :2] * [1, -1]
     M = np.r_[M[0], through], np.r_[M[1], np.zeros(len(through))], np.r_[M[2], np.ones(len(through))], M[3]; assert not np.isnan(cb.holey(M, H_)[1][:-len(H_)]).any() and len(cb.holey(M, H_)[0]) <= len(M[0])
     O = cb.among([M], H, W, {'right': R, 'other': other_, 'none': [r.replace('yo, k2tog', 'k2') for r in R]}, H_); assert O[0][0] == 'right' and O[0][2]['named'] and all(x['nats'] > 0 for x in O[0][2]['cross'])
+    S = O[0][2]; assert S['sure'] and cb.eyelets(S, H, W) == []; j = np.flatnonzero(np.isnan(S['a'])); p = S['c'][j]; j = j[np.argmin(np.hypot(*(p - p.mean(0)).T))]; q = np.arange(len(S['a'])) != j          # one hole closed
+    D = cb.eyelets(dict(S, c=S['c'][q], a=S['a'][q], w=S['w'][q]), H, W); assert [d['what'] for d in D] == ['missing'] and np.hypot(*(D[0]['at'] - S['c'][j] * [1, -1])) < 40

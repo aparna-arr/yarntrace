@@ -674,4 +674,5 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 
 - Crossings count as right when the nats speak for the way that is written; no wrong crossing was in these photos.
 - By eye the drawn string has its decreases between the holes and its crossings on the ropes.
-- Not yet: holes in shadowed photos; mistakes in the lace part of such a pattern (chart.py does lace alone); the sheet for lace, cables and slipped stitches.
+- `eyelets`: yarn overs without a hole, holes without a yarn over. Only where the pattern surely lies and the four nearest holes are in place. Sure photo (cable and ladder, limits set on it): 0 false; its holes taken away one at a time, 22 of 27 found, nothing marked elsewhere; a hole added at a random spot, 12 of 60 (most spots are too near a yarn over or outside the lace). On the photos not surely laid it would mark 1 or 2 falsely each, so it says nothing there. No photo of a real one.
+- Not yet: holes in shadowed photos; wrong leans in the lace part of such a pattern (chart.py does lace alone); the sheet for lace, cables and slipped stitches.

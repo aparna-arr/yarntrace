@@ -42,3 +42,7 @@ def test_cables_of_three_parts():
     for c, w in (('2/1/2 rc', '2/1/2 lc'), ('2/1f/2 lc', '2/1f/2 rc')):
         wrong, right = pair(['k7', 'p7', f'k1, {c}, k1', 'p7'], {2: f'k1, {w}, k1'}, 7); assert fx.same_but(wrong, right, 2, 1, 2) and fx.same_but(wrong, right, 2, 4, 2) and not fx.same_but(wrong, right, 2, 1, 1), c          # either outer group, the middle stays
     d = dict(name='crossed the wrong way', row=1, first=1); assert 'in front of the other 3' in fx.fix(d, cb.chart(['k1, 2/1/2 rc, k1', 'p7'])) and 'behind the 1 in the middle' in fx.fix(d, cb.chart(['k1, 2/1f/2 rc, k1', 'p7']))
+
+def test_a_dropped_column_in_a_mesh_lets_go_of_two_loops_a_row():
+    M = ['p10', 'k2, (ssk, yo) x3, k2']; f = st.knit(10, ['k10'] + M * 5); L = lambda r, n: next(l for l in f['path'] if l[1] == r and l[2] == n); gone, free = st.drop(f, L(10, 4), 4)
+    assert sorted((l[1], l[0]) for l in gone if l[0] != 'yo') == [(7, 'p'), (7, 'p'), (8, 'ssk'), (9, 'p'), (9, 'p'), (10, 'ssk')] and [l[0] for l in free if l[0] != 'yo'] == ['ssk'] and 'a separate loop for each stitch' in fx.fix(dict(name='dropped stitch: one stitch fewer', row=3))

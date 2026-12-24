@@ -1094,6 +1094,506 @@
     "right",
     "right"
    ]
+  },
+  {
+   "id": "three-part-reversed-2-1-2-rc",
+   "cast_on": 7,
+   "wrong_rows": [
+    "k7",
+    "p7",
+    "k1, 2/1/2 lc, k1",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "right_rows": [
+    "k7",
+    "p7",
+    "k1, 2/1/2 rc, k1",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "mistake": "crossed the wrong way",
+   "row": 3,
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "three-part-reversed-2-1-2-lc",
+   "cast_on": 7,
+   "wrong_rows": [
+    "k7",
+    "p7",
+    "k1, 2/1/2 rc, k1",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "right_rows": [
+    "k7",
+    "p7",
+    "k1, 2/1/2 lc, k1",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "mistake": "crossed the wrong way",
+   "row": 3,
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "three-part-reversed-2-1-2-rpc",
+   "cast_on": 7,
+   "wrong_rows": [
+    "p1, k2, p1, k2, p1",
+    "k1, p2, k1, p2, k1",
+    "p1, 2/1/2 lpc, p1",
+    "k1, p2, k1, p2, k1",
+    "p1, k2, p1, k2, p1",
+    "k1, p2, k1, p2, k1",
+    "p1, k2, p1, k2, p1",
+    "k1, p2, k1, p2, k1"
+   ],
+   "right_rows": [
+    "p1, k2, p1, k2, p1",
+    "k1, p2, k1, p2, k1",
+    "p1, 2/1/2 rpc, p1",
+    "k1, p2, k1, p2, k1",
+    "p1, k2, p1, k2, p1",
+    "k1, p2, k1, p2, k1",
+    "p1, k2, p1, k2, p1",
+    "k1, p2, k1, p2, k1"
+   ],
+   "mistake": "crossed the wrong way",
+   "row": 3,
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "three-part-reversed-2-1f-2-rc",
+   "cast_on": 7,
+   "wrong_rows": [
+    "k7",
+    "p7",
+    "k1, 2/1f/2 lc, k1",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "right_rows": [
+    "k7",
+    "p7",
+    "k1, 2/1f/2 rc, k1",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "mistake": "crossed the wrong way",
+   "row": 3,
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "three-part-reversed-2-1f-2-lc",
+   "cast_on": 7,
+   "wrong_rows": [
+    "k7",
+    "p7",
+    "k1, 2/1f/2 rc, k1",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "right_rows": [
+    "k7",
+    "p7",
+    "k1, 2/1f/2 lc, k1",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "mistake": "crossed the wrong way",
+   "row": 3,
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "three-part-reversed-3-1-3-lc",
+   "cast_on": 9,
+   "wrong_rows": [
+    "k9",
+    "p9",
+    "k1, 3/1/3 rc, k1",
+    "p9",
+    "k9",
+    "p9",
+    "k9",
+    "p9"
+   ],
+   "right_rows": [
+    "k9",
+    "p9",
+    "k1, 3/1/3 lc, k1",
+    "p9",
+    "k9",
+    "p9",
+    "k9",
+    "p9"
+   ],
+   "mistake": "crossed the wrong way",
+   "row": 3,
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "three-part-reversed-1-2-1-rc",
+   "cast_on": 6,
+   "wrong_rows": [
+    "k6",
+    "p6",
+    "k1, 1/2/1 lc, k1",
+    "p6",
+    "k6",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "right_rows": [
+    "k6",
+    "p6",
+    "k1, 1/2/1 rc, k1",
+    "p6",
+    "k6",
+    "p6",
+    "k6",
+    "p6"
+   ],
+   "mistake": "crossed the wrong way",
+   "row": 3,
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "three-part-reversed-under-another",
+   "cast_on": 7,
+   "wrong_rows": [
+    "k7",
+    "p7",
+    "k1, 2/1/2 lc, k1",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7",
+    "k1, 2/1/2 rc, k1",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "right_rows": [
+    "k7",
+    "p7",
+    "k1, 2/1/2 rc, k1",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7",
+    "k1, 2/1/2 rc, k1",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "mistake": "crossed the wrong way",
+   "row": 3,
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "three-part-not-crossed",
+   "cast_on": 7,
+   "wrong_rows": [
+    "k7",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "right_rows": [
+    "k7",
+    "p7",
+    "k1, 2/1/2 rc, k1",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "mistake": "not crossed here",
+   "row": 3,
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "three-part-front-not-crossed",
+   "cast_on": 7,
+   "wrong_rows": [
+    "k7",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "right_rows": [
+    "k7",
+    "p7",
+    "k1, 2/1f/2 lc, k1",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "mistake": "not crossed here",
+   "row": 3,
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "three-part-two-rows-early",
+   "cast_on": 7,
+   "wrong_rows": [
+    "k7",
+    "p7",
+    "k1, 2/1/2 rc, k1",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "right_rows": [
+    "k7",
+    "p7",
+    "k7",
+    "p7",
+    "k1, 2/1/2 rc, k1",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "mistake": "crossed two rows too early",
+   "row": 5,
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "three-part-two-rows-late",
+   "cast_on": 7,
+   "wrong_rows": [
+    "k7",
+    "p7",
+    "k7",
+    "p7",
+    "k1, 2/1f/2 lc, k1",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "right_rows": [
+    "k7",
+    "p7",
+    "k1, 2/1f/2 lc, k1",
+    "p7",
+    "k7",
+    "p7",
+    "k7",
+    "p7"
+   ],
+   "mistake": "crossed two rows too late",
+   "row": 3,
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "shawl-dropped-column",
+   "cast_on": 10,
+   "wrong_rows": [
+    "k10",
+    "p10",
+    "k2, (ssk, yo) x3, k2",
+    "p10",
+    "k2, (ssk, yo) x3, k2",
+    "p10",
+    "k2, (ssk, yo) x3, k2",
+    "p10",
+    "k2, (ssk, yo) x3, k2",
+    "p10",
+    "k2, (ssk, yo) x3, k2"
+   ],
+   "right_rows": [
+    "k10",
+    "p10",
+    "k2, (ssk, yo) x3, k2",
+    "p10",
+    "k2, (ssk, yo) x3, k2",
+    "p10",
+    "k2, (ssk, yo) x3, k2",
+    "p10",
+    "k2, (ssk, yo) x3, k2",
+    "p10",
+    "k2, (ssk, yo) x3, k2"
+   ],
+   "mistake": "dropped column in mesh",
+   "row": 7,
+   "before": [
+    "right in one reading",
+    "right in one reading"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
+  },
+  {
+   "id": "shawl-dropped-column-yarn-over-kept",
+   "cast_on": 10,
+   "wrong_rows": [
+    "k10",
+    "p10",
+    "k2, (ssk, yo) x3, k2",
+    "p10",
+    "k2, (ssk, yo) x3, k2",
+    "p10",
+    "k2, (ssk, yo) x3, k2",
+    "p10",
+    "k2, (ssk, yo) x3, k2",
+    "p10",
+    "k2, (ssk, yo) x3, k2"
+   ],
+   "right_rows": [
+    "k10",
+    "p10",
+    "k2, (ssk, yo) x3, k2",
+    "p10",
+    "k2, (ssk, yo) x3, k2",
+    "p10",
+    "k2, (ssk, yo) x3, k2",
+    "p10",
+    "k2, (ssk, yo) x3, k2",
+    "p10",
+    "k2, (ssk, yo) x3, k2"
+   ],
+   "mistake": "dropped column in mesh",
+   "row": 7,
+   "before": [
+    "right in one reading",
+    "right in one reading"
+   ],
+   "after": [
+    "right",
+    "right"
+   ]
   }
  ]
 }

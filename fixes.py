@@ -46,7 +46,7 @@ def _crossed(d, K, all_):
 
 COLUMN = 'let the one column above it down to '
 KNIT, PURL = 'for a knit keep the strand behind and pull it through to the front', 'for a purl keep the strand in front and pull it through to the back'
-MISSED = 'let nothing down that is already worked: lift the strand between the two stitches in that row onto a hook and work it up as a new column, one strand a row; then ease yarn into the hole from the stitches beside it. If a stitch was made elsewhere to keep the count, take that one out'
+MISSED = 'stretch the fabric there first: if a hole opens it was only drawn shut. If not, let nothing down that is already worked: lift the strand between the two stitches in that row onto a hook and work it up as a new column, one strand a row; then ease yarn into the hole from the stitches beside it. If a stitch was made elsewhere to keep the count, take that one out'
 EXTRA = 'if the count is one too many, an accidental yarn over: let that one column down to the hole and spread the slack, or sew the hole shut and work two stitches together. If the count is right or one too few, a dropped stitch: catch the free loop at the foot of the hole first'
 DROPPED = 'catch the free loop with a hook before it runs. If the strands above it still lie loose, hook it up through them, one strand a row; if the stitches have closed over it, sew it to a neighbour from behind and make one stitch near the side'
 WAYS = (('no hole, but a column ends here', DROPPED), ('yarn over missing', MISSED), ('no hole', MISSED), ('hole where the pattern has none', EXTRA), ('a hole the pattern does not have', EXTRA), ('a hole without a yarn over', EXTRA),

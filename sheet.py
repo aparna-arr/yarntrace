@@ -15,6 +15,7 @@ STIFF = .15                                                      # how far, as a
 DOUBT = 3.                                                       # nats against a stitch that sound ones reach too
 MANY = 6                                                         # more wrong stitches in one place than that are no slip: another fabric, or the rows are not these
 LONG = 8                                                         # stitches of a row that have to be in sight to judge it as a whole
+SURE = 3.                                                       # a hole tells more than one mark of the yarn: it is wide, and there is only one to a yarn over
 HIGH = .68, .5                                                  # height of a row in stitch widths: plain fabric, garter
 
 def spline(x, n):
@@ -97,7 +98,7 @@ class Sheet:
 class Cloth(Sheet):
     """The same for a repeat with cables, holes or slipped stitches: T from cables.table(). Columns are counted by their middles, a row starts where cables.py has it"""
     def __init__(s, M, H, W, P, T):
-        super().__init__(M, H, W, P); t = lambda A: torch.tensor(A, dtype=torch.float64); hole = np.isnan(M[1]); s.T, s.hole = T, hole; s.log = t(T['log'][:tx.NA]); s.gaps = t(T['log'][tx.NA]) if hole.any() and 'holes' in T else None; s.k, s.h = (torch.tensor(np.flatnonzero(q)) for q in (~hole, hole)); s.ta = torch.nan_to_num(s.ta)
+        super().__init__(M, H, W, P); t = lambda A: torch.tensor(A, dtype=torch.float64); hole = np.isnan(M[1]); s.T, s.hole = T, hole; s.log = t(T['log'][:tx.NA]); s.gaps = t(T['log'][tx.NA]) if hole.any() and 'holes' in T else None; s.k, s.h = (torch.tensor(np.flatnonzero(q)) for q in (~hole, hole)); s.ta = torch.nan_to_num(s.ta); s.tw[s.h] *= SURE
     def fabric(s, C):
         U, X, Y = s.seen(C, 1); D = (X[:, 0] * Y[:, 1] - X[:, 1] * Y[:, 0]).clamp(min=1e-3 / s.P ** 2); gu, gv = torch.stack([Y[:, 1], -X[:, 1]], 1) / D[:, None], torch.stack([-Y[:, 0], X[:, 0]], 1) / D[:, None]; wide, high = gu.norm(dim=1), gv.norm(dim=1)
         r = (torch.log(high / wide) - np.log(s.T['rho'])) / STIFF; x = (gu * gv).sum(1) * D / .12; z = torch.log(wide / s.P) / .2; share = s.cell / (EVEN * s.P) ** 2
@@ -112,9 +113,33 @@ class Cloth(Sheet):
         """The stitch under each mark: lower left corner of the repeat, step to the next stitch, to the next row; as the patches of cables.lay() have them"""
         B, X, Y = (b.numpy() for b in s.at[0]); J = np.stack([X @ C, Y @ C], 1); G = np.linalg.inv(J); return np.concatenate([(s.c - np.einsum('ni,nij->nj', B @ C, G))[:, None], G], 1)
 
-def cloth(R, H, W):
-    """R: from cables.among() or lay(). -> the same, laid as one sheet; crossings(), slipped() and eyelets() then read it instead of the patches, also where a patch didn't fit"""
-    S = Cloth((R['c'], R['a'], R['w']), H, W, R['P'], R['table']); v, C = S.lay(S.start(R), None, None); return dict(R, sheet=v, sheet_at=(S, C), grids=S.grids(C), place=S.place(C))
+    def threaded(s, C, open_, reach=8., most=.8, ways=3):
+        """Points of sheets that have every hole at a yarn over (open_: where they are in the repeat): from the place where holes and yarn overs meet best, hole by hole to the neighbours, a stretch of fabric at a time. Each step is short, so none is counted twice or left out, which the sheet as a whole can do over many rows. Where a step, across a cable say, comes out between two yarn overs, both ways are given. -> [points], the closest first"""
+        import heapq
+        h = np.flatnonzero(s.hole); p = s.c[h]; B, X, Y = (q.numpy()[h] for q in s.at[0]); U, J = B @ C, np.stack([X @ C, Y @ C], 1); size = np.array([s.T['wide'], s.T['high']]); O = np.array(open_); O = np.concatenate([O + np.array([i, j]) * size for i in (-1, 0, 1) for j in (-1, 0, 1)])
+        def near(u): q = np.round((u - O[4 * len(open_):5 * len(open_)].mean(0)) / size) * size + O; d = np.hypot(*((q - u) * [1, s.T['rho']]).T); i = np.argsort(d); return q[i[:2]], d[i[:2]]
+        D = np.hypot(*(p[:, None] - p[None]).transpose(2, 0, 1)) / s.P; off = np.array([near(u)[1][0] for u in U]); first = min(range(len(h)), key=lambda i: off[np.argsort(D[i])[:7]].mean())
+        def thread(other=None):
+            got, up, todo = {}, {}, [(0., first, tuple(near(U[first])[0][0]), first, 9.)]
+            while todo:
+                _, i, q, of, gap = heapq.heappop(todo)
+                if i in got: continue
+                got[i] = np.array(q); up[i] = of, gap
+                for j in np.flatnonzero(D[i] < reach):
+                    if j not in got:
+                        q, e = near(got[i] + (p[j] - p[i]) @ (J[i] + J[j]) / 2); n = int((i, j) == other)
+                        if e[0] < most: heapq.heappush(todo, (e[0] + .12 * D[i, j] if not other or i != other[0] or n else 1e3 + e[0], int(j), tuple(q[n]), i, e[1] - e[0]))
+            return got, up
+        def sheet(got): k = list(got); b = np.concatenate([q.numpy() for q in s.bend]); d = np.array([got[i] for i in k]) - U[k]; A = np.concatenate([B[k] * 2, b * .5, np.eye(b.shape[1]) * .02]); return C + np.linalg.lstsq(A, np.concatenate([d * 2, np.zeros((len(b) + b.shape[1], 2))]), rcond=None)[0]
+        got, up = thread(); behind = {i: 0 for i in got}
+        for i in got:
+            k = i
+            while k != first: behind[k] += 1; k = up[k][0]
+        doubt = sorted((up[i][1], up[i][0], i) for i in got if behind[i] >= 5 and up[i][1] < .7); return [sheet(got)] + [sheet(thread((a, b))[0]) for _, a, b in doubt[:ways]]
+
+def cloth(R, H, W, start=None):
+    """R: from cables.among() or lay(). -> the same, laid as one sheet; crossings(), slipped() and eyelets() then read it instead of the patches, also where a patch didn't fit. start: points to begin from, else where the patches lie"""
+    S = Cloth((R['c'], R['a'], R['w']), H, W, R['P'], R['table']); v, C = S.lay(S.start(R) if start is None else start, None, None); return dict(R, sheet=v, sheet_at=(S, C), grids=S.grids(C), place=S.place(C))
 
 def whole(R, H, W):
     """R: from written.which(). -> the same, laid as one sheet: the stitches and places are the sheet's"""

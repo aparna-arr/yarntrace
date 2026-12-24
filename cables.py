@@ -24,7 +24,8 @@ SHAPE = .4                                                       # rows may look
 FIT, COVER = 1.2, .9                                             # how well the marks fit, against what the build itself would give, and in how much of the photo they fit at all: right cables had 1.25 to 1.93 and .94 to 1; wrong ones that seemed to lie in one place only had up to 1.3 but there .75, or up to 1.18
 BEHIND = .4                                                      # how much is seen of a loop behind another one in a decrease
 EDGE = 1.5                                                       # nothing is said about holes closer to the edge of the photo, in stitches
-OFF = 1.1                                                        # stitches from a yarn over to the nearest hole, for its own to be missing
+DARK, AGAINST = .1, 30.                                             # share of places in the fabric with a gap as dark; nats of marks one yarn over without its hole weighs
+OFF = 1.                                                        # stitches from a yarn over to the nearest hole, for its own to be missing
 OPEN = .5                                                        # a yarn over is a loop too, only wide open: how much of a stitch's marks it leaves about its hole
 HOLE, NEAR_HOLE, STRAY = .7, .5, .2; HANG, CLOSE = np.linspace(-.8, .8, 9), .3                              # share of yarn overs that show as a hole; how far from its place, in stitches; share of the holes seen that are something else; see hangs()
 ROLL = .8                                                        # how much of a column's slant its stitches turn with
@@ -317,16 +318,36 @@ def mistakes(R):
     """Cables crossed the wrong way: the group that should pass in front lies behind. -> [dict of crossings()], None if the place isn't sure"""
     return sorted((x for x in R['cross'] if x['nats'] < -WRONG), key=lambda x: x['nats']) if R['sure'] else None
 
-def eyelets(R, H, W, any_place=False):
-    """Yarn overs without a hole and holes without a yarn over. Judged only where the pattern surely lies (any_place: also where not) and the holes round about are in their places: loops shift, so a hole may lie up to a stitch off. A hole that isn't there may also just be closed up. -> [dict(what 'missing' or 'extra', at (x, y), row (0 for extra), off: stitches to the nearest partner)], None if the place isn't sure"""
+def gap(im, P, holes, n=400):
+    """-> function: is there a dark gap at (x, y), as only DARK of the places in the fabric have one?"""
+    import cv2
+    L = cv2.GaussianBlur(cv2.cvtColor(im, cv2.COLOR_BGR2LAB)[..., 0].astype(np.float32), (0, 0), .08 * P); H, W = L.shape; r = .7 * P
+    def dark(p): (x0, y0), (x1, y1) = np.maximum(np.asarray(p) - r, 0).astype(int), (np.asarray(p) + r).astype(int) + 1; q = L[y0:y1, x0:x1]; y, x = np.mgrid[y0:y0 + q.shape[0], x0:x0 + q.shape[1]]; return q[np.hypot(x - p[0], y - p[1]) < r].min()
+    g = np.random.default_rng(0).random((4 * n, 2)) * [W - 2 * P, H - 2 * P] + P; g = g[np.hypot(*(g[:, None] - holes[None]).transpose(2, 0, 1)).min(1) > 1.5 * P][:n]
+    if len(g) < 20: return lambda p: True
+    lim = np.quantile([dark(p) for p in g], DARK); return lambda p: bool(dark(p) <= lim)
+
+def spread(R, H, W):
+    """R laid as one sheet. With yarn overs also hole by hole, see sheet.threaded(). The one with the fewest yarn overs left without a hole and holes without a yarn over is right, unless the marks speak much against it"""
+    import sheet
+    S = sheet.cloth(R, H, W); T = R['table']
+    if not T.get('open') or np.isnan(R['a']).sum() < 5: return S
+    dx, dy, _ = R.get('hang', (0., 0., 0.)); A, C = S['sheet_at']; Q = [S] + [sheet.cloth(R, H, W, q) for q in A.threaded(C, [(x + dx, y + dy / T['rho']) for x, y in T['open']])]; top = max(q['sheet'] for q in Q)
+    return min(Q, key=lambda X: (len(eyelets(X, H, W, True) or []) + (top - X['sheet']) / AGAINST, -X['sheet']))
+
+def eyelets(R, H, W, any_place=False, im=None):
+    """Yarn overs without a hole and holes without a yarn over. Judged only where the pattern surely lies (any_place: also where not) and the holes round about are in their places: loops shift, so a hole may lie up to a stitch off. A hole that isn't there may also just be closed up. -> [dict(what 'missing', 'extra', or with the photo im 'closed': as missing, but there is a gap as dark as few in the fabric, so it may be drawn shut or lie in shadow, at (x, y), row (0 for extra), off: stitches to the nearest partner)], None if the place isn't sure"""
+    from scipy.optimize import linear_sum_assignment
     hole = np.isnan(R['a'])
     if not hole.any() or not R['table'].get('open') or not (R.get('sure') or any_place): return None
     T, P, h = R['table'], R['P'], R['c'][hole]; dx, dy, _ = R.get('hang', (0., 0., 0.)); uv = _each(T, _marks(R), R['c'], R['a'])[0] / [T['wide'], T['high']]; lo, hi = np.floor(uv.min(0)).astype(int) - 1, np.ceil(uv.max(0)).astype(int) + 1; rows = np.argwhere(holed(R['chart'])[0])[:, 0]
     Q = [(x + dx + i * T['wide'], y + dy / T['rho'] + j * T['high'], r) for i in range(lo[0], hi[0] + 1) for j in range(lo[1], hi[1] + 1) for (x, y), r in zip(T['open'], rows)]; at = where(R)(np.array(Q)[:, :2])[0]; row = np.array([q[2] for q in Q]) + 1
     k = ((at * [1, -1] > EDGE * P) & (at * [1, -1] < np.array([W, H]) - EDGE * P)).all(1); at, row = at[k], row[k]
     if len(at) < 5: return []
-    D = np.hypot(*(at[:, None] - h[None]).transpose(2, 0, 1)) / P; near = D.min(1); far = lambda p: np.argsort(np.hypot(*(at - p).T)); good = lambda i: (near[i] < .8).all() and (np.hypot(*(at[i] - at[i].mean(0)).T) < 6 * P).all()          # the four nearest yarn overs have their holes
-    out = [dict(what='missing', at=at[i] * [1, -1], row=int(row[i]), off=float(near[i])) for i in np.flatnonzero(near > OFF) if good(far(at[i])[1:5])]
+    D = np.hypot(*(at[:, None] - h[None]).transpose(2, 0, 1)) / P; i, j = linear_sum_assignment(np.minimum(D, OFF) ** 2); near = D.min(1); near[i] = np.maximum(near[i], np.where(D[i, j] < OFF, D[i, j], OFF + 1e-3)); far = lambda p: np.argsort(np.hypot(*(at - p).T)); good = lambda i: (near[i] < .8).sum() >= 3 and (np.hypot(*(at[i] - at[i].mean(0)).T) < 6 * P).all()          # of the four nearest yarn overs three have their holes: one shut hole doesn't hide the next
+    move = np.zeros_like(at); move[i] = h[j] - at[i]; there = at + np.array([np.mean([move[q] for q in far(p)[1:5] if near[q] < .8] or [[0., 0.]], 0) for p in at])          # where its hole should be: as the holes round about lie
+    shut = gap(im, P, h * [1, -1]) if im is not None else lambda p: False
+    out = [dict(what='closed' if shut(there[i] * [1, -1]) else 'missing', at=there[i] * [1, -1], row=int(row[i]), off=float(near[i])) for i in np.flatnonzero(near > OFF) if good(far(at[i])[1:5])]
     inside = lambda p: len(set(np.sign((at - p)[far(p)[:6]]).astype(int).ravel().tolist()) - {0}) == 2 and all(np.ptp(np.sign((at - p)[far(p)[:6], n])) > 0 for n in (0, 1))
     return out + [dict(what='extra', at=h[j] * [1, -1], row=0, off=float(D[:, j].min())) for j in np.flatnonzero(D.min(0) > 1.5) if good(far(h[j])[:4]) and inside(h[j])]
 
@@ -338,10 +359,9 @@ def ropes(S):
         k, q = on & np.isin(mine, g), np.isin(near, g); p = np.exp(L[:, q]); out.append((int(g[0]), int(g[-1]), float((v * S['w'])[k].sum() / max(S['w'][k].sum(), 1e-9) / ((p * L[:, q]).sum() / p.sum()))))
     return out
 
-def faults(R, H, W):
+def faults(R, H, W, im=None):
     """All mistakes that are looked for, R from among(), laid as one sheet first (sheet.cloth). -> (R on the sheet, [dict(at (x, y), row, name, nats)] clearest first); None in place of the list if the place isn't sure"""
-    import sheet
-    S = sheet.cloth(R, H, W)
+    S = spread(R, H, W)
     if not R['sure'] or any(f < THERE for *_, f in ropes(S)): S['sure'] = False; return S, None          # one cable that lies well can carry another that isn't there
     out = [dict(at=x['at'], row=x['row'], first=x['first'], name='crossed the wrong way', nats=-x['nats']) for x in crossings(S) if x['nats'] < -MISPLACED]; taken = [x['at'] for x in out]
     for x in misplaced(S):
@@ -350,7 +370,7 @@ def faults(R, H, W):
     for x in slipped(S):
         w = min(('worked', 'yarn'), key=x.get)
         if x[w] < -WRONG: out.append(dict(at=x['at'], row=x['row'], column=x['column'], name='worked instead of slipped' if w == 'worked' else 'the yarn passes on the other side', nats=-x[w]))
-    out.sort(key=lambda x: -x['nats']); return S, out + [dict(at=x['at'], row=x['row'], name='no hole at a yarn over' if x['what'] == 'missing' else 'a hole without a yarn over', nats=0.) for x in eyelets(dict(S, sure=True), H, W) or []]
+    out.sort(key=lambda x: -x['nats']); return S, out + [dict(at=x['at'], row=x['row'], name='no hole at a yarn over' if x['what'] == 'missing' else 'a hole without a yarn over', nats=0.) for x in eyelets(dict(S, sure=True), H, W, im=im) or [] if x['what'] != 'closed']
 
 def doubtful(S):
     """Crossings that look the wrong way round rather than as written, for a sheet from faults() where nothing can be named: places to look at, not mistakes"""
@@ -391,7 +411,7 @@ if __name__ == '__main__':                                       # python3 cable
     import sys, cv2, eval_legs, fixes
     im = cv2.imread(sys.argv[2]); t = sys.argv[4]; rows = [r.strip() for r in t.removeprefix('round:').split('/')]; rows = st.flat(rows) if t.startswith('round:') else rows; O = which(eval_legs.load(sys.argv[1]), im, {'yours': rows})
     if not O: sys.exit("can't tell: too few stitches found")
-    R, D = faults(O[0][2], *im.shape[:2]); R['cross'], R['slip'] = crossings(R), []; print('laid;', 'sure' if R['sure'] else 'not sure: it fits badly, or it could lie elsewhere as well')
+    R, D = faults(O[0][2], *im.shape[:2], im); R['cross'], R['slip'] = crossings(R), []; print('laid;', 'sure' if R['sure'] else 'not sure: it fits badly, or it could lie elsewhere as well')
     for q in ropes(R):
         if q[2] < THERE: print(f'the cable in columns {q[0] + 1} to {q[1] + 1} of the repeat, from the left, is not seen')
     if R['cross']: print(len(R['cross']), 'crossings,', sum(x['nats'] > WRONG for x in R['cross']), 'surely as written,', sum(abs(x['nats']) <= WRONG for x in R['cross']), 'too close to call which group is in front')

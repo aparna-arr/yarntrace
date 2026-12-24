@@ -79,3 +79,14 @@ def test_a_crossing_in_the_wrong_row_and_none_at_all():
         if name == 'not crossed here': assert min(x['nats'], key=x['nats'].get) == 'forgotten' and x['nats']['forgotten'] < -cb.WRONG and abs(-x['at'][1] + H - 16 * .72 * 40) < 60; continue          # few marks on one rope: it leans that way, but not past the limit
         assert [d['name'] for d in D] == [name][:name is not None]
         if name: assert abs(-D[0]['at'][1] + H - 16 * .72 * 40) < 60
+
+def test_the_sheet_keeps_count_of_the_holes():
+    """One yarn over drawn shut in a ladder of them: named there and nowhere else, and not at all where the photo has a dark gap in its place"""
+    import cv2
+    K = cb.chart(['p3, k4, yo, k2tog, p3', 'k3, p6, k3', 'p3, c4f, yo, k2tog, p3', 'k3, p6, k3']); (c, a, w, u), H, W = drawn(K, unit=40.); g = np.random.default_rng(1); T = cb.table(K, stray=cb.STRAY)
+    h = np.array([(x * u, H - (y + j * 4) * T['rho'] * u) for x, y in T['open'] for j in range(5)]) + g.normal(0, 3, (10, 2)); im = g.integers(150, 200, (H, W, 3)).astype(np.uint8); out = np.argsort(h[:, 1])[4]
+    M = cb.holey((c, a, w, u), [(*p, 9.) for p in np.delete(h, out, 0)]); R = dict(cb.lay(K, M, H, W), sure=True); S = cb.spread(R, H, W); cb_edge, cb.EDGE = cb.EDGE, .3
+    try:
+        D = cb.eyelets(S, H, W, im=im); assert [d['what'] for d in D] == ['missing'] and np.hypot(*(D[0]['at'] - h[out])) < 20, D
+        cv2.circle(im, tuple(h[out].astype(int).tolist()), 5, (20, 20, 20), -1); assert [d['what'] for d in cb.eyelets(S, H, W, im=im)] == ['closed']
+    finally: cb.EDGE = cb_edge

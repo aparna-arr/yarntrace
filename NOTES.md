@@ -720,3 +720,19 @@ Running log: what was tried, what was seen, what was decided. Newest at the bott
 - Run on the two known photos of wrong crossings: 3 of 3 named with the mend, "the 3 that go to the left" for the front cross, "to the right" for the back cross.
 - Not known from the photo: how many rows there are up to the needle. Not said for a mistake that isn't sure, or where the fabric just isn't what the rows say.
 - check.py: one command for all fabrics, `python3 check.py weights.pth in.jpg out.jpg "row 1 / row 2 / ..."`: cables, slipped stitches and rounds go to cables.py, lace to chart.py, knits and purls to written.py; without rows faults.py reads it as plain knitting. Run on three known photos (waffle cloth with a wrong row, garland lace, rope with a wrong crossing): the known mistakes named with their mend, none in the lace; the cloth also shows its 2 known false marks at the edge.
+
+## 2026-12-24: holes and yarn overs counted one by one
+
+- Cause of the missed holes "in shadow" (18 of 27): not the shadow, `lace.by_colour` finds them. The bent sheet lay wrong: in the right half of the sure photo it had ten yarn overs in a ladder where nine holes can be counted by eye. Row by row the marks can't tell that, over 18 rows the sheet slips by two.
+- Now: a hole weighs three marks (`SURE`; there is one to a yarn over). And `Cloth.threaded`: from the place where holes and yarn overs meet best, hole by hole to the neighbours, each step short, so none is counted twice or left out. Across a cable a step can come out right between two yarn overs (0 or 2 rows): both are laid. `cables.spread` keeps the sheet with the fewest yarn overs without a hole and holes without a yarn over, one of them against 30 nats of marks. Sure photo: 537 nats before, 631 with both changes (hole weight included, so not quite the same scale), ladders counted right, a crossing that one way across had called two rows early is sound.
+- `eyelets`: one hole to one yarn over (that failed before only because the sheet lay wrong), three of the four neighbours have to be in place, not all four, place corrected by how the neighbours lie. With the photo: a gap as dark as 1 place in 10 of the fabric means drawn shut or in shadow, 'closed', not a mistake.
+- Holes covered with fabric from elsewhere in the same photo, one at a time (limits set on these photos, not blind):
+
+| photo | found | called drawn shut | before |
+|---|---|---|---|
+| cable and ladder (sure) | 24 of 27 | 2 | 18 |
+| ropes and mesh (not sure) | 66 of 82 | 6 | 59 |
+| hat (not sure) | 9 of 10 | 0 | 5 |
+
+- The sure photo now has one mark of its own, (1061, 499): by eye there is no hole either, between two holes twice as far apart as the rest; whether missed or drawn shut can't be seen. The mend says to stretch the fabric there first. Not sure photos would have 3 and 1 false marks at the edges, but there nothing is said.
+- Other known photos unchanged: 8 right cable patterns, the 3 real wrong crossings, nothing false.
